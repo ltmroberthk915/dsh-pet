@@ -1,0 +1,139 @@
+[
+  {
+    "id": "gemini",
+    "name": "Gemini酱",
+    "palette": "ds",
+    "kind": "primary",
+    "match": ["gemini", "google", "vertex"],
+    "avatarBytes": 118261
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi酱",
+    "palette": "kimi",
+    "kind": "primary",
+    "match": ["kimi", "moonshot"],
+    "avatarBytes": 127681
+  },
+  {
+    "id": "chatgpt",
+    "name": "GPT龙娘",
+    "palette": "gpt",
+    "kind": "primary",
+    "match": ["gpt", "openai", "codex", "o1", "o3", "o4"],
+    "avatarBytes": 124043
+  },
+  {
+    "id": "claude",
+    "name": "Claude酱",
+    "palette": "claude",
+    "kind": "primary",
+    "match": ["claude", "anthropic"],
+    "avatarBytes": 114156
+  },
+  {
+    "id": "grok",
+    "name": "Grok酱",
+    "palette": "ds",
+    "hue": 320,
+    "kind": "primary",
+    "match": ["grok", "xai"],
+    "avatarBytes": 130736
+  },
+  {
+    "id": "qwen",
+    "name": "千问酱",
+    "palette": "ds",
+    "hue": 275,
+    "kind": "primary",
+    "match": ["qwen", "tongyi", "dashscope"],
+    "avatarBytes": 128132
+  },
+  {
+    "id": "glm",
+    "name": "GLM酱",
+    "palette": "glm",
+    "kind": "primary",
+    "match": ["glm", "zhipu", "z.ai", "chatglm"],
+    "avatarBytes": 126325
+  },
+  {
+    "id": "doubao",
+    "name": "豆包酱",
+    "palette": "ds",
+    "hue": 12,
+    "kind": "primary",
+    "match": ["doubao", "seed", "bytedance", "volcengine"],
+    "avatarBytes": 75518
+  },
+  {
+    "id": "yuanbao",
+    "name": "元宝酱",
+    "palette": "ds",
+    "hue": 42,
+    "kind": "secondary",
+    "match": ["yuanbao", "hunyuan"],
+    "avatarBytes": 118640
+  },
+  {
+    "id": "nvidia",
+    "name": "CUDA娘",
+    "palette": "ds",
+    "hue": 100,
+    "kind": "secondary",
+    "match": ["nvidia", "nemotron", "cuda"],
+    "avatarBytes": 113850
+  },
+  {
+    "id": "copilot",
+    "name": "Copilot酱",
+    "palette": "ds",
+    "hue": 210,
+    "kind": "secondary",
+    "match": ["copilot", "github"],
+    "avatarBytes": 121058
+  },
+  {
+    "id": "minimax",
+    "name": "海螺酱",
+    "palette": "ds",
+    "hue": 335,
+    "kind": "secondary",
+    "match": ["minimax", "hailuo", "abab"],
+    "avatarBytes": 116996
+  },
+  {
+    "id": "ernie",
+    "name": "文心酱",
+    "palette": "ds",
+    "hue": 190,
+    "kind": "secondary",
+    "match": ["ernie", "wenxin", "baidu"],
+    "avatarBytes": 106554
+  },
+  {
+    "id": "claude-fish",
+    "name": "克劳德鱼",
+    "palette": "claude",
+    "kind": "claude-family",
+    "match": ["claude-haiku", "claude-3-haiku", "haiku"],
+    "avatarBytes": 99547
+  },
+  {
+    "id": "claude-opus",
+    "name": "Opus大小姐",
+    "palette": "claude",
+    "kind": "claude-family",
+    "match": ["claude-opus", "opus"],
+    "avatarBytes": 104425
+  },
+  {
+    "id": "qwq",
+    "name": "QwQ酱",
+    "palette": "ds",
+    "hue": 275,
+    "kind": "secondary",
+    "match": ["qwq", "qvq", "qwen-reason"],
+    "avatarBytes": 112254
+  }
+]

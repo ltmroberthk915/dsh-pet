@@ -1,0 +1,4 @@
+# Keep the pet row identity so existing pet settings and shared affinity survive migration.
+- insert:
+    - id: pet
+      name: 'dsh-pets-multiworkers'

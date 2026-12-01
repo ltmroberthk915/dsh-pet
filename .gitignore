@@ -1,0 +1,15 @@
+node_modules/
+output/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+.DS_Store
+# Commit the entire precompiled JavaScript closure, including vendor chunks.
+lib/**
+!lib/**/
+!lib/**/*.js
+!lib/**/*.d.ts
+assets/run-whale-girl*/
+# Baseline: source-only tracking. Source artwork and build artifacts are not
+# part of the shippable tree and are far larger than the code itself.
+artwork/
