@@ -1128,7 +1128,13 @@ export class PetService extends Service {
         })
       }
       if (!companions.some(c => c.primary)) {
-        const primaryPetId = this.sessionPetId(currentSessionId ?? '')
+        // When the browser has not named a current session, the companion still
+        // stands for the session being displayed. Resolving against '' finds
+        // nothing, so the primary pet would fall back to the global pick while a
+        // secondary companion for the very same session drew the mapped
+        // character — the same conversation showing two different pets.
+        const primarySessionId = currentSessionId ?? (this.displaySession === undefined ? '' : String(this.displaySession.id))
+        const primaryPetId = this.sessionPetId(primarySessionId)
         companions.unshift({
           sessionId: currentSessionId ?? '', primary: true,
           animation: boundAnimation(primaryPetId ?? entry.id, snapshot,

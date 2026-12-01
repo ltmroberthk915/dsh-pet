@@ -26,7 +26,11 @@ describe('installed desktop plugin integration', () => {
   afterAll(async () => { await new Promise<void>(resolve => server.close(()=>resolve())) })
   it('loads the four shipped assets without reading custom user pets', () => {
     expect(registry.entries.map(p=>p.id)).toEqual(expect.arrayContaining(['blue-throated-bee-eater','ouo-neko','whale-girl','whale-girl-refined']))
-    expect(registry.defaultEntry().id).toBe('whale-girl')
+    // The multi-pet registry ships its own assets, so its default is the
+    // refined whale. DEFAULT_PET_ID used to name a bare 'whale-girl' that has no
+    // asset directory; that fallback only appeared to work because the next
+    // candidate happened to be the same character.
+    expect(registry.defaultEntry().id).toBe('whale-girl-refined')
   })
   it('curated deployment exposes the whale and every AI sister, and serves decorations', () => {
     const single = loadPetRegistry({ packageRoot: petPackageRoot(import.meta.url), singlePet: true, petsDir: '', dshPetsDir: '' })

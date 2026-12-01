@@ -98,6 +98,9 @@ describe('Tick settings', () => {
     const host = mockHost(undefined, 293)
     const view = render(<PlaybackSettings />)
     await screen.findByLabelText('斜率 k')
+    // This case is about the running cap being independent of the guard, so
+    // turn the guard off first; otherwise the 60 FPS ceiling clamps the preview.
+    fireEvent.click(screen.getByLabelText('帧率护栏'))
     fireEvent.change(screen.getByLabelText('斜率 k'), { target: { value: '1' } })
     fireEvent.change(screen.getByLabelText('截距 b'), { target: { value: '1' } })
     expect(screen.getByText('预览：293 tok/s → 294.0 FPS')).toBeTruthy()
@@ -190,6 +193,7 @@ describe('Tick settings', () => {
     expect(screen.getByText('预览：264 tok/s → 57.8 FPS')).toBeTruthy()
     await screen.findByText('已保存')
     expect(host.writes).toEqual([{ petId: 'whale-girl-refined', animationMode: 'tick', animationFps: 20, animationRunFpsLimit: 0, animationActionFps: 0,
+      animationRunFpsCeiling: 60, animationRunFpsFloor: 8, perSessionModels: true,
       desktopEnabled: true, multiPetEnabled: false, bubbleOnly: false, hoverPanelEnabled: false, animationTickSlope: 0.2, animationTickIntercept: 5 }])
   })
 
@@ -201,7 +205,11 @@ describe('Tick settings', () => {
     expect(screen.queryByText('保存动画设置')).toBeNull()
     expect(screen.getByRole('alert')).toBeTruthy()
     expect(host.writes).toEqual([])
+    // The guard is on by default, so an unclamped number here would mean the
+    // ceiling is not reaching the preview at all.
     fireEvent.change(screen.getByLabelText('斜率 k'), { target: { value: '1' } })
+    expect(screen.getByText('预览：264 tok/s → 60.0 FPS')).toBeTruthy()
+    fireEvent.click(screen.getByLabelText('帧率护栏'))
     expect(screen.getByText('预览：264 tok/s → 268.0 FPS')).toBeTruthy()
     fireEvent.change(screen.getByLabelText('动画 FPS'), { target: { value: '0' } })
     expect(screen.getByText('帧率需为不小于 1 的有效数字；当前输入尚未提交保存。')).toBeTruthy()
@@ -220,5 +228,60 @@ describe('Tick settings', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
     expect((screen.getByLabelText('斜率 k') as HTMLInputElement).value).toBe('0.3')
     expect((screen.getByLabelText('截距 b') as HTMLInputElement).value).toBe('2')
+  })
+
+  it('defaults the frame guard on even when the host never reports it', async () => {
+    // mockHost's display carries no animationRunFpsCeiling/Floor. An absent
+    // field is "this host predates the guard", not "the user turned it off" —
+    // treating it as off would make the next unrelated edit persist 0/0.
+    const host = mockHost()
+    render(<PlaybackSettings />)
+    await screen.findByLabelText('斜率 k')
+    expect((screen.getByLabelText('帧率护栏') as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByLabelText('帧率上限') as HTMLInputElement).value).toBe('60')
+    expect((screen.getByLabelText('帧率下限') as HTMLInputElement).value).toBe('8')
+    fireEvent.change(screen.getByLabelText('斜率 k'), { target: { value: '0.2' } })
+    await screen.findByText('已保存')
+    expect(host.writes.at(-1)).toMatchObject({ animationRunFpsCeiling: 60, animationRunFpsFloor: 8 })
+  })
+
+  it('writes zeros when the guard is switched off', async () => {
+    const host = mockHost()
+    render(<PlaybackSettings />)
+    await screen.findByLabelText('斜率 k')
+    fireEvent.click(screen.getByLabelText('帧率护栏'))
+    expect(screen.queryByLabelText('帧率上限')).toBeNull()
+    fireEvent.change(screen.getByLabelText('斜率 k'), { target: { value: '0.2' } })
+    await screen.findByText('已保存')
+    expect(host.writes.at(-1)).toMatchObject({ animationRunFpsCeiling: 0, animationRunFpsFloor: 0 })
+  })
+
+  it('saves the per-model switch and starts it on', async () => {
+    const host = mockHost()
+    render(<PlaybackSettings />)
+    await screen.findByLabelText('斜率 k')
+    const toggle = screen.getByLabelText('按模型自动换形象') as HTMLInputElement
+    // The host omits the field when it is at its default, which is ON.
+    expect(toggle.checked).toBe(true)
+    fireEvent.click(toggle)
+    await screen.findByText('已保存')
+    expect(host.writes.at(-1)).toMatchObject({ perSessionModels: false })
+  })
+
+  it('only offers the fallback picker once per-model pets are off', async () => {
+    const host = mockHost()
+    render(<PlaybackSettings />)
+    await screen.findByLabelText('斜率 k')
+    expect(screen.queryByLabelText('统一使用的形象')).toBeNull()
+    fireEvent.click(screen.getByLabelText('按模型自动换形象'))
+    const picker = await screen.findByLabelText('统一使用的形象') as HTMLSelectElement
+    // Falls back to the current selection until the registry list arrives.
+    expect(picker.value).toBe('whale-girl-refined')
+    fireEvent.change(picker, { target: { value: 'gemini' } })
+    await screen.findByText('已保存')
+    // The choice is persisted through the same endpoint the pet card uses, not
+    // through the display config blob.
+    const setPet = (fetch as any).mock.calls.map((c: any[]) => c[0]).filter((url: string) => url.includes('set-pet'))
+    expect(setPet.length).toBeGreaterThan(0)
   })
 })

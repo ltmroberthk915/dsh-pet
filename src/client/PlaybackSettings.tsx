@@ -23,6 +23,14 @@ export function PlaybackSettings() {
   const [actionFps, setActionFps] = useState('12')
   const [slope, setSlope] = useState(String(DEFAULT_TICK_SLOPE))
   const [intercept, setIntercept] = useState(String(DEFAULT_TICK_INTERCEPT))
+  const [guardRunning, setGuardRunning] = useState(true)
+  const [runCeiling, setRunCeiling] = useState('60')
+  const [runFloor, setRunFloor] = useState('8')
+  const [perSession, setPerSession] = useState(true)
+  // Only fetched when the switch is off: with per-model pets on, this choice has
+  // no effect on what is drawn, so there is nothing to pick.
+  const [pets, setPets] = useState<{ id: string; displayName: string }[]>([])
+  const [fallbackBusy, setFallbackBusy] = useState(false)
   const [desktop, setDesktop] = useState(true)
   const [multi, setMulti] = useState(false)
   const [bubbleOnly, setBubbleOnly] = useState(false)
@@ -58,6 +66,17 @@ export function PlaybackSettings() {
         setCustomActions(actions > 0); setActionFps(String(actions || 12))
         setSlope(String(tickSlope(state.display.animationTickSlope)))
         setIntercept(String(tickIntercept(state.display.animationTickIntercept)))
+        // An absent field means this Host never reported the guard, not that the
+        // user disabled it. Treating undefined as "off" would make the first
+        // unrelated edit persist 0/0 and silently remove the protection.
+        const reportsGuards = state.display.animationRunFpsCeiling !== undefined
+          || state.display.animationRunFpsFloor !== undefined
+        const ceiling = optionalFps(state.display.animationRunFpsCeiling)
+        const floor = optionalFps(state.display.animationRunFpsFloor)
+        setGuardRunning(reportsGuards ? (ceiling > 0 || floor > 0) : true)
+        setRunCeiling(String(ceiling || 60))
+        setRunFloor(String(reportsGuards ? floor : 8))
+        setPerSession(state.display.perSessionModels !== false)
         setDesktop(state.display.desktopEnabled !== false)
         setMulti(state.display.multiPetEnabled === true)
         setBubbleOnly(state.display.bubbleOnly === true)
@@ -81,12 +100,16 @@ export function PlaybackSettings() {
   const validFps = positiveFps(fps)
   const validLimit = !limitRunning || positiveFps(runLimit)
   const validActions = !customActions || positiveFps(actionFps)
+  const validCeiling = !guardRunning || positiveFps(runCeiling)
+  const validFloor = !guardRunning || (runFloor.trim() !== '' && Number.isFinite(Number(runFloor)) && Number(runFloor) >= 0)
   const savedLimit = limitRunning ? Number(runLimit) : 0
   const savedActions = customActions ? Number(actionFps) : 0
+  const savedCeiling = guardRunning ? Number(runCeiling) : 0
+  const savedFloor = guardRunning ? Number(runFloor) : 0
   const scaleValue = Number(bubbleScale), scaleSteps = scaleValue / BUBBLE_SCALE_STEP
   const validBubbleScale = bubbleScale.trim() !== '' && Number.isFinite(scaleValue)
     && scaleValue >= BUBBLE_SCALE_MIN && scaleValue <= BUBBLE_SCALE_MAX && Math.abs(scaleSteps - Math.round(scaleSteps)) < 1e-8
-  const valid = validFps && validLimit && validActions && validBubbleScale && (mode !== 'tick' || validLinear)
+  const valid = validFps && validLimit && validActions && validBubbleScale && validCeiling && validFloor && (mode !== 'tick' || validLinear)
   runSave.current = async () => {
     const pending = pendingSave.current
     if (!pending || saveFlight.current || !connected || !mounted.current) return
@@ -118,7 +141,7 @@ export function PlaybackSettings() {
     window.clearTimeout(saveTimer.current)
     if (!valid) { pendingSave.current = undefined; setMessage('输入有效后自动保存'); return }
     const linear = validLinear ? { animationTickSlope: Number(slope), animationTickIntercept: Number(intercept) } : {}
-    pendingSave.current = { revision: editRevision, epoch: epoch.current, payload: { petId: snapshot?.pet.id, animationMode: mode, animationFps: Number(fps), animationRunFpsLimit: savedLimit, animationActionFps: savedActions, desktopEnabled: desktop, multiPetEnabled: multi, bubbleOnly, hoverPanelEnabled: hoverPanel, ...linear,
+    pendingSave.current = { revision: editRevision, epoch: epoch.current, payload: { petId: snapshot?.pet.id, animationMode: mode, animationFps: Number(fps), animationRunFpsLimit: savedLimit, animationActionFps: savedActions, animationRunFpsCeiling: savedCeiling, animationRunFpsFloor: savedFloor, perSessionModels: perSession, desktopEnabled: desktop, multiPetEnabled: multi, bubbleOnly, hoverPanelEnabled: hoverPanel, ...linear,
       ...(bubbleScaleEdited.current ? { bubbleScale: scaleValue } : {}) } }
     setMessage('待自动保存…')
     saveTimer.current = window.setTimeout(() => void runSave.current(), 0)
@@ -139,6 +162,26 @@ export function PlaybackSettings() {
   }
   const rate = snapshot?.performance?.tokensPerSecond
   const desktopStatus = snapshot?.desktop
+  useEffect(() => {
+    if (perSession || pets.length) return
+    let alive = true
+    petJson<{ id: string; displayName: string }[]>('/api/pet/pets')
+      .then(list => { if (alive && Array.isArray(list)) setPets(list) })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [perSession, pets.length])
+  async function chooseFallback(petId: string) {
+    if (busy || fallbackBusy || !connected || snapshot?.pet.id === petId) return
+    setFallbackBusy(true); setMessage('')
+    try {
+      const result = await petJson<{ ok?: boolean; petId?: string }>('/api/pet/set-pet', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ petId }),
+      })
+      if (result.ok !== true || result.petId !== petId) throw new Error('未保存')
+      setMessage('已保存')
+    } catch { setMessage('切换形象失败，请重试。') }
+    finally { setFallbackBusy(false) }
+  }
   async function retryDesktop() {
     if (busy || !connected) return
     setBusy(true)
@@ -172,6 +215,14 @@ export function PlaybackSettings() {
     <label><input aria-label="限制左右跑动帧率" type="checkbox" checked={limitRunning} onChange={e => setLimitRunning(e.target.checked)} /> 限制左右跑动帧率</label>
     {limitRunning && <label>左右跑动最高 FPS <input aria-label="左右跑动最高 FPS" type="number" min="1" step="any" value={runLimit} onChange={e => setRunLimit(e.target.value)} style={{ width: 88 }} /></label>}
     {!validLimit && <div role="alert">左右跑动上限需为不小于 1 的有效数字。</div>}
+    <label><input aria-label="帧率护栏" type="checkbox" checked={guardRunning} onChange={e => setGuardRunning(e.target.checked)} /> 帧率护栏（推荐开启）</label>
+    {guardRunning && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+      <label>下限 <input aria-label="帧率下限" type="number" min="0" step="any" value={runFloor} onChange={e => setRunFloor(e.target.value)} style={{ width: 72 }} /> FPS</label>
+      <label>上限 <input aria-label="帧率上限" type="number" min="1" step="any" value={runCeiling} onChange={e => setRunCeiling(e.target.value)} style={{ width: 72 }} /> FPS</label>
+    </div>}
+    {!validCeiling && <div role="alert">帧率上限需为不小于 1 的有效数字。</div>}
+    {!validFloor && <div role="alert">帧率下限需为不小于 0 的数字（0 表示不设下限）。</div>}
+    <div style={{ opacity: .8, lineHeight: 1.6 }}>Tick 公式没有天然上限：速度很高时它会让渲染器空转解码看不见的帧，速度很低时又慢到几乎不动。下限默认 8 FPS、上限默认 60 FPS，只在左右跑动上生效；设为 0 即关闭对应一侧。关闭护栏则完全按公式计算。</div>
     {snapshot?.pet.id === 'blue-whale-business' && <div style={{ opacity: .8 }}>商务小蓝鲸的形象和占位底板统一为设定大小的 75%，主宠物与后台小宠物均生效。</div>}
     {mode === 'tick' && <>
       <div>FPS = k × 底部 tok/s + b；{limitRunning ? `上限由你设为 ${runLimit} FPS。` : '未设置上限。'}</div>
@@ -179,7 +230,7 @@ export function PlaybackSettings() {
       <label>截距 b（FPS） <input aria-label="截距 b" type="number" min={MIN_TICK_INTERCEPT} max={MAX_TICK_INTERCEPT} step="any" value={intercept} onChange={e => setIntercept(e.target.value)} style={{ width: 96 }} /></label>
       <div style={{ opacity: .8, lineHeight: 1.6 }}>k 控制速度每增加 1 tok/s 时增加多少 FPS；b 控制起始帧率。跟随当前会话底栏统计，步骤完成后更新。</div>
       {!validLinear && <div role="alert">k 需在 {MIN_TICK_SLOPE}–{MAX_TICK_SLOPE} 之间，b 需在 {MIN_TICK_INTERCEPT}–{MAX_TICK_INTERCEPT} 之间。</div>}
-      {validLinear && validLimit && validFps && <div>{rate === undefined ? `底栏暂无速度，使用备用 ${effectiveFps({ animationFps: Number(fps), animationRunFpsLimit: savedLimit })} FPS` : `预览：${rate} tok/s → ${effectiveFps({ animationMode: 'tick', animationTickSlope: Number(slope), animationTickIntercept: Number(intercept), animationRunFpsLimit: savedLimit }, rate)?.toFixed(1)} FPS`}</div>}
+      {validLinear && validLimit && validFps && <div>{rate === undefined ? `底栏暂无速度，使用备用 ${effectiveFps({ animationFps: Number(fps), animationRunFpsLimit: savedLimit, animationRunFpsCeiling: savedCeiling, animationRunFpsFloor: savedFloor })} FPS` : `预览：${rate} tok/s → ${effectiveFps({ animationMode: 'tick', animationTickSlope: Number(slope), animationTickIntercept: Number(intercept), animationRunFpsLimit: savedLimit, animationRunFpsCeiling: savedCeiling, animationRunFpsFloor: savedFloor }, rate)?.toFixed(1)} FPS`}</div>}
     </>}
     <label><input aria-label="自设其他动作速率" type="checkbox" checked={customActions} onChange={e => setCustomActions(e.target.checked)} /> 自设其他动作速率</label>
     {customActions && <label>其他动作 FPS <input aria-label="其他动作 FPS" type="number" min="1" step="any" value={actionFps} onChange={e => setActionFps(e.target.value)} style={{ width: 88 }} /></label>}
@@ -189,6 +240,15 @@ export function PlaybackSettings() {
     <div style={{ opacity: .8, lineHeight: 1.6 }}>{multi
       ? bubbleOnly ? '活跃对话各显示一个状态气泡，分别跟随所属任务。左键点气泡唤出 DSH 并查看对应对话；查看后切到其他对话时回收。' : '活跃对话各一只，分别跟随自己的 tok/s；主对话保持原大小，其余为 52.7% 且不弹气泡。新建、尺寸切换或拖动结束时自动避让。后台对话结束后，小宠物保留等待查看；点开对话或单击小宠物即可查看并变为主宠物，不需要输入文字。查看后切到其他对话时回收。'
       : '仅一只默认 DS 蓝色宠物，动作、气泡和 tok/s 随主窗口当前对话切换。'}</div>
+    <label><input aria-label="按模型自动换形象" type="checkbox" checked={perSession} onChange={e => setPerSession(e.target.checked)} /> 按模型自动换形象</label>
+    <div style={{ opacity: .8, lineHeight: 1.6 }}>{perSession
+      ? '每条对话按自己的模型换角色：DeepSeek → 蓝毛大肥鱼，Gemini → Gemini，Claude → Claude（Opus / Haiku 各有专属），GPT 与 o 系列 → ChatGPT，其余国产与云厂商各有对应角色。未知厂商仍用下面选定的形象。'
+      : `已关闭，所有对话统一使用下面选定的形象。`}</div>
+    {!perSession && <label>统一使用的形象 <select aria-label="统一使用的形象" value={snapshot?.pet.id ?? ''} disabled={!connected || busy || fallbackBusy}
+      onChange={e => void chooseFallback(e.target.value)} style={{ maxWidth: 240 }}>
+      {(pets.length ? pets : [{ id: snapshot?.pet.id ?? '', displayName: snapshot?.pet.displayName ?? '当前形象' }])
+        .map(pet => <option key={pet.id} value={pet.id}>{pet.displayName}</option>)}
+    </select></label>}
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>{[['#c7edcc','GPT · 豆沙绿'],['#d97941','Claude · 橙'],['#24262d','Kimi · 黑'],['#570763','GLM · 暗清华紫'],['#6c9cda','DS · 原色']].map(([color,label]) => <span key={label}><i style={{ display: 'inline-block', width: 12, height: 12, borderRadius: '50%', background: color, border: '1px solid #888', marginRight: 4 }} />{label}</span>)}</div>
     <div style={{ opacity: .8 }}>优先使用模型对应色；已占用时先分配空闲色，第六只起随机分配并尽量拉开色差。关闭多宠物模式不会清除已分配颜色。</div>
     <div style={{ opacity: .8, lineHeight: 1.6 }}>所有宠物共享累计：喂食次数、亲密度和小鱼干统一记录。各对话的完成奖励汇入同一份记录，切换对话、开关多宠物或重启都不会拆分或重置。</div>

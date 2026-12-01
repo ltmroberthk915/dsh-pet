@@ -75,6 +75,25 @@ describe('per-session pets by model vendor', () => {
     }
   })
 
+  it('gives the primary companion the same pet as the session it stands for', async () => {
+    // The desktop overlay polls /api/pet/state with no current session. The
+    // primary companion then has sessionId '', and resolving the pet against ''
+    // found no activity record, so it fell back to the global pick while a
+    // second companion for the SAME conversation drew the mapped character.
+    const f = setup()
+    await f.service.setPetId('chatgpt')
+    await f.service.setConfig({ multiPetEnabled: true, perSessionModels: true })
+    const ds = f.session('s-ds', 'deepseek-v4.1-flash')
+    f.work(ds)
+    const state = await f.service.state()
+    const primary = (state.companions ?? []).find(c => c.primary)
+    expect(primary?.sessionId).toBe('')
+    expect(primary?.petId).toBe('whale-fish')
+    // And it must agree with the secondary companion for that same session.
+    const secondary = (state.companions ?? []).find(c => c.sessionId === 's-ds')
+    expect(secondary?.petId).toBe(primary?.petId)
+  })
+
   it('keeps the subagent hidden and gives the parent its own vendor pet', async () => {
     const f = setup()
     await f.service.setConfig({ multiPetEnabled: true, perSessionModels: true })

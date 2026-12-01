@@ -57,7 +57,7 @@ export declare const PET_FORM_DEFAULTS: {
     readonly perSessionModels: true;
     readonly bubbleOnly: false;
     readonly hoverPanelEnabled: false;
-    readonly petId: "whale-girl";
+    readonly petId: "whale-girl-refined";
     readonly enabled: true;
     readonly decorationEnabled: true;
 };
