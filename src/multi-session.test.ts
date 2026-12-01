@@ -6,7 +6,7 @@ import { Context } from '@deepseek-ai/cordis'
 import { PetService } from './service.ts'
 import { loadPetRegistry, petPackageRoot } from './registry.ts'
 import { chooseSessionColor, loadSessionColors, modelPalette, type SessionColor } from './session-colors.ts'
-import { effectiveFps } from './animation.ts'
+import { effectiveFps, DEFAULT_RUN_FPS_CEILING } from './animation.ts'
 
 afterEach(() => vi.useRealTimers())
 function setup() {
@@ -30,12 +30,12 @@ describe('per-conversation desktop pets', () => {
     let state = await f.service.state(child.id)
     const selected = state.companions!.find(c => c.primary)!
     expect(selected).toMatchObject({ sessionId: 'child', generation: 'reasoning', animation: 'running-right', performance: { tokensPerSecond: 279, sessionId: 'child' } })
-    expect(effectiveFps(state.display, selected.performance?.tokensPerSecond)).toBe(280)
+    expect(effectiveFps(state.display, selected.performance?.tokensPerSecond)).toBe(DEFAULT_RUN_FPS_CEILING)
     expect(state.companions!.find(c => c.sessionId === 'parent')?.performance?.tokensPerSecond).toBe(30)
     expect(state.companions!.some(c => c.sessionId === 'sibling')).toBe(false)
     child.rate = 160
     state = await f.service.state(child.id)
-    expect(effectiveFps(state.display, state.companions!.find(c => c.primary)?.performance?.tokensPerSecond)).toBe(161)
+    expect(effectiveFps(state.display, state.companions!.find(c => c.primary)?.performance?.tokensPerSecond)).toBe(DEFAULT_RUN_FPS_CEILING)
     expect((await f.service.state(parent.id)).companions!.map(c => c.sessionId)).toEqual(['parent'])
   })
 

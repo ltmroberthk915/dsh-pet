@@ -24,12 +24,27 @@ export interface PetDisplayConfig {
     animationFps?: number;
     animationRunFpsLimit?: number;
     animationActionFps?: number;
+    /**
+     * Upper bound for tick-mode running speed. The formula has no ceiling of its
+     * own, so without this a fast stream requests far more frames than a display
+     * can present. 0 disables the bound.
+     */
+    animationRunFpsCeiling?: number;
+    /** Lower bound for tick-mode running speed; 0 disables. */
+    animationRunFpsFloor?: number;
     animationMode?: AnimationMode;
     /** Running FPS = k × footer tok/s + b; an optional user cap is applied separately. */
     animationTickSlope?: number;
     animationTickIntercept?: number;
     desktopEnabled?: boolean;
     multiPetEnabled?: boolean;
+    /**
+     * Give each conversation the pet matching its model vendor (see
+     * model-pets.ts) instead of the one globally selected pet. Defaults to on:
+     * a multi-pet pool where every session shows the same character defeats the
+     * point of shipping twenty of them.
+     */
+    perSessionModels?: boolean;
     /** Show a persistent status bubble without loading or reserving a pet image. */
     bubbleOnly?: boolean;
     /** Open the care panel on pointer hover; off by default to avoid interruptions. */
@@ -70,7 +85,7 @@ export declare function bubbleScaleFor(display: Pick<PetDisplayConfig, 'size'> &
 export interface PetPersist {
     sessionColors?: Record<string, SessionColor>;
     /** Playback preferences belong to a character, not to the whole application. */
-    playback?: Record<string, Pick<PetDisplayConfig, 'animationFps' | 'animationRunFpsLimit' | 'animationActionFps' | 'animationMode' | 'animationTickSlope' | 'animationTickIntercept'>>;
+    playback?: Record<string, Pick<PetDisplayConfig, 'animationFps' | 'animationRunFpsLimit' | 'animationActionFps' | 'animationRunFpsCeiling' | 'animationRunFpsFloor' | 'animationMode' | 'animationTickSlope' | 'animationTickIntercept'>>;
     /** Selected pet id (a registry entry; clamped at service startup). */
     petId: string;
     /**

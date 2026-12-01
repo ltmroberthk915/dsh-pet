@@ -1,5 +1,5 @@
 import { loadSessionColors, type SessionColor } from './session-colors.ts'
-import { animationFps, animationMode, optionalFps, tickSlope, tickIntercept, DEFAULT_TICK_SLOPE, DEFAULT_TICK_INTERCEPT, type AnimationMode } from './animation.ts'
+import { animationFps, animationMode, optionalFps, tickSlope, tickIntercept, DEFAULT_TICK_SLOPE, DEFAULT_TICK_INTERCEPT, DEFAULT_RUN_FPS_CEILING, DEFAULT_RUN_FPS_FLOOR, type AnimationMode } from './animation.ts'
 /**
  * Pet persistence — tiny JSON store for affinity + display config, written
  * under $DSH_HOME (defaults to ~/.dsh) as `pet.json`. Deliberately minimal:
@@ -37,12 +37,27 @@ export interface PetDisplayConfig {
   animationFps?: number
   animationRunFpsLimit?: number
   animationActionFps?: number
+  /**
+   * Upper bound for tick-mode running speed. The formula has no ceiling of its
+   * own, so without this a fast stream requests far more frames than a display
+   * can present. 0 disables the bound.
+   */
+  animationRunFpsCeiling?: number
+  /** Lower bound for tick-mode running speed; 0 disables. */
+  animationRunFpsFloor?: number
   animationMode?: AnimationMode
   /** Running FPS = k × footer tok/s + b; an optional user cap is applied separately. */
   animationTickSlope?: number
   animationTickIntercept?: number
   desktopEnabled?: boolean
   multiPetEnabled?: boolean
+  /**
+   * Give each conversation the pet matching its model vendor (see
+   * model-pets.ts) instead of the one globally selected pet. Defaults to on:
+   * a multi-pet pool where every session shows the same character defeats the
+   * point of shipping twenty of them.
+   */
+  perSessionModels?: boolean
   /** Show a persistent status bubble without loading or reserving a pet image. */
   bubbleOnly?: boolean
   /** Open the care panel on pointer hover; off by default to avoid interruptions. */
@@ -58,11 +73,14 @@ export const defaultDisplayConfig: PetDisplayConfig = {
   animationFps: 12,
   animationRunFpsLimit: 0,
   animationActionFps: 0,
+  animationRunFpsCeiling: DEFAULT_RUN_FPS_CEILING,
+  animationRunFpsFloor: DEFAULT_RUN_FPS_FLOOR,
   animationMode: 'fixed',
   animationTickSlope: DEFAULT_TICK_SLOPE,
   animationTickIntercept: DEFAULT_TICK_INTERCEPT,
   desktopEnabled: true,
   multiPetEnabled: false,
+  perSessionModels: true,
   bubbleOnly: false,
   hoverPanelEnabled: false,
 }
@@ -113,7 +131,7 @@ export function bubbleScaleFor(display: Pick<PetDisplayConfig, 'size'> & { bubbl
 export interface PetPersist {
   sessionColors?: Record<string, SessionColor>
   /** Playback preferences belong to a character, not to the whole application. */
-  playback?: Record<string, Pick<PetDisplayConfig, 'animationFps' | 'animationRunFpsLimit' | 'animationActionFps' | 'animationMode' | 'animationTickSlope' | 'animationTickIntercept'>>
+  playback?: Record<string, Pick<PetDisplayConfig, 'animationFps' | 'animationRunFpsLimit' | 'animationActionFps' | 'animationRunFpsCeiling' | 'animationRunFpsFloor' | 'animationMode' | 'animationTickSlope' | 'animationTickIntercept'>>
   /** Selected pet id (a registry entry; clamped at service startup). */
   petId: string
   /**
@@ -309,11 +327,20 @@ export function loadPetPersist(dir: string = petHomeDir()): PetPersist {
       animationFps: animationFps(rawDisplay.animationFps),
       animationRunFpsLimit: optionalFps(rawDisplay.animationRunFpsLimit),
       animationActionFps: optionalFps(rawDisplay.animationActionFps),
+      // Absent on older hosts: fall back to the shipped guards so an upgrade
+      // does not silently start requesting hundreds of frames per second.
+      animationRunFpsCeiling: rawDisplay.animationRunFpsCeiling === undefined
+        ? base.display.animationRunFpsCeiling : optionalFps(rawDisplay.animationRunFpsCeiling),
+      animationRunFpsFloor: rawDisplay.animationRunFpsFloor === undefined
+        ? base.display.animationRunFpsFloor : optionalFps(rawDisplay.animationRunFpsFloor),
       animationMode: animationMode(rawDisplay.animationMode),
       animationTickSlope: tickSlope(rawDisplay.animationTickSlope),
       animationTickIntercept: tickIntercept(rawDisplay.animationTickIntercept),
       desktopEnabled: rawDisplay.desktopEnabled !== false,
       multiPetEnabled: rawDisplay.multiPetEnabled === true,
+      // Absent on older installs: default ON, matching the shipped default.
+      perSessionModels: rawDisplay.perSessionModels === undefined
+        ? base.display.perSessionModels : rawDisplay.perSessionModels === true,
       bubbleOnly: rawDisplay.bubbleOnly === true,
       hoverPanelEnabled: rawDisplay.hoverPanelEnabled === true,
       bubbleScale: Math.min(BUBBLE_SCALE_MAX, Math.max(BUBBLE_SCALE_MIN, finiteNum(rawDisplay.bubbleScale, base.display.bubbleScale))),
@@ -326,6 +353,10 @@ export function loadPetPersist(dir: string = petHomeDir()): PetPersist {
       playback = Object.fromEntries(Object.entries(parsed.playback).filter(([id, value]) => id.length > 0 && id.length <= 200
         && typeof value === 'object' && value !== null && !Array.isArray(value)).map(([id, value]) => [id, {
         animationRunFpsLimit: optionalFps(value.animationRunFpsLimit), animationActionFps: optionalFps(value.animationActionFps),
+        animationRunFpsCeiling: value.animationRunFpsCeiling === undefined
+          ? base.display.animationRunFpsCeiling : optionalFps(value.animationRunFpsCeiling),
+        animationRunFpsFloor: value.animationRunFpsFloor === undefined
+          ? base.display.animationRunFpsFloor : optionalFps(value.animationRunFpsFloor),
         animationFps: animationFps(value.animationFps), animationMode: animationMode(value.animationMode),
         animationTickSlope: tickSlope(value.animationTickSlope), animationTickIntercept: tickIntercept(value.animationTickIntercept),
       }]))

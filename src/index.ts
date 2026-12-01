@@ -22,7 +22,7 @@ import { loadPetRegistry, petPackageRoot } from './registry.ts'
 import { BUBBLE_SCALE_MAX, BUBBLE_SCALE_MIN, BUBBLE_SCALE_STEP, DEFAULT_PET_ID, DISPLAY_INSET_MAX, DISPLAY_SIZE_MAX, DISPLAY_SIZE_MIN, type PetDisplayConfig } from './persist.ts'
 import { mountOnce } from './mount-once.ts'
 import { createDesktopCompanion } from './desktop-companion.ts'
-import { DEFAULT_TICK_SLOPE, DEFAULT_TICK_INTERCEPT, MIN_TICK_SLOPE, MAX_TICK_SLOPE, MIN_TICK_INTERCEPT, MAX_TICK_INTERCEPT } from './animation.ts'
+import { DEFAULT_TICK_SLOPE, DEFAULT_TICK_INTERCEPT, DEFAULT_RUN_FPS_CEILING, DEFAULT_RUN_FPS_FLOOR, MIN_TICK_SLOPE, MAX_TICK_SLOPE, MIN_TICK_INTERCEPT, MAX_TICK_INTERCEPT } from './animation.ts'
 
 export { PetService, MAX_SESSION_BUBBLES } from './service.ts'
 export type {
@@ -135,11 +135,14 @@ export const PET_FORM_DEFAULTS = {
   animationFps: 12,
   animationRunFpsLimit: 0,
   animationActionFps: 0,
+  animationRunFpsCeiling: DEFAULT_RUN_FPS_CEILING,
+  animationRunFpsFloor: DEFAULT_RUN_FPS_FLOOR,
   animationMode: 'fixed',
   animationTickSlope: DEFAULT_TICK_SLOPE,
   animationTickIntercept: DEFAULT_TICK_INTERCEPT,
   desktopEnabled: true,
   multiPetEnabled: false,
+  perSessionModels: true,
   bubbleOnly: false,
   hoverPanelEnabled: false,
   petId: DEFAULT_PET_ID,
@@ -174,11 +177,17 @@ export interface PetFormConfig {
   animationFps?: LiveField<number>
   animationRunFpsLimit?: LiveField<number>
   animationActionFps?: LiveField<number>
+  /** Upper bound on tick-mode running speed; 0 disables. */
+  animationRunFpsCeiling?: LiveField<number>
+  /** Lower bound on tick-mode running speed; 0 disables. */
+  animationRunFpsFloor?: LiveField<number>
   animationMode?: LiveField<'fixed' | 'native' | 'tick'>
   animationTickSlope?: LiveField<number>
   animationTickIntercept?: LiveField<number>
   desktopEnabled?: LiveField<boolean>
   multiPetEnabled?: LiveField<boolean>
+  /** Map each conversation's model to its vendor pet. */
+  perSessionModels?: LiveField<boolean>
   bubbleOnly?: LiveField<boolean>
   hoverPanelEnabled?: LiveField<boolean>
   /** Selected pet id (a registry entry; the service clamps stale values). */
@@ -209,11 +218,14 @@ export const Config = z.object({
   animationFps: z.number().min(1).default(12).volatile(),
   animationRunFpsLimit: z.number().min(0).default(0).volatile(),
   animationActionFps: z.number().min(0).default(0).volatile(),
+  animationRunFpsCeiling: z.number().min(0).default(DEFAULT_RUN_FPS_CEILING).volatile(),
+  animationRunFpsFloor: z.number().min(0).default(DEFAULT_RUN_FPS_FLOOR).volatile(),
   animationMode: z.union(['fixed', 'native', 'tick']).default('fixed').volatile(),
   animationTickSlope: z.number().min(MIN_TICK_SLOPE).max(MAX_TICK_SLOPE).default(DEFAULT_TICK_SLOPE).volatile(),
   animationTickIntercept: z.number().min(MIN_TICK_INTERCEPT).max(MAX_TICK_INTERCEPT).default(DEFAULT_TICK_INTERCEPT).volatile(),
   desktopEnabled: z.boolean().default(true).volatile(),
   multiPetEnabled: z.boolean().default(false).volatile(),
+  perSessionModels: z.boolean().default(true).volatile(),
   bubbleOnly: z.boolean().default(false).volatile(),
   hoverPanelEnabled: z.boolean().default(false).volatile(),
   // An absent profile choice must leave the selection persisted in pet.json
@@ -299,11 +311,14 @@ export function petSettingsSection(
     animationFps: displayField('animationFps', config.animationFps, persisted, committed),
     animationRunFpsLimit: displayField('animationRunFpsLimit', config.animationRunFpsLimit, persisted, committed),
     animationActionFps: displayField('animationActionFps', config.animationActionFps, persisted, committed),
+    animationRunFpsCeiling: displayField('animationRunFpsCeiling', config.animationRunFpsCeiling, persisted, committed),
+    animationRunFpsFloor: displayField('animationRunFpsFloor', config.animationRunFpsFloor, persisted, committed),
     animationMode: displayField('animationMode', config.animationMode, persisted, committed),
     animationTickSlope: displayField('animationTickSlope', config.animationTickSlope, persisted, committed),
     animationTickIntercept: displayField('animationTickIntercept', config.animationTickIntercept, persisted, committed),
     desktopEnabled: displayField('desktopEnabled', config.desktopEnabled, persisted, committed),
     multiPetEnabled: displayField('multiPetEnabled', config.multiPetEnabled, persisted, committed),
+    perSessionModels: displayField('perSessionModels', config.perSessionModels, persisted, committed),
     bubbleOnly: displayField('bubbleOnly', config.bubbleOnly, persisted, committed),
     hoverPanelEnabled: displayField('hoverPanelEnabled', config.hoverPanelEnabled, persisted, committed),
     petId: readLive(config.petId, fallbackPetId),

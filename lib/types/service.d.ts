@@ -65,11 +65,17 @@ export interface PetSettingsSection {
     animationFps?: number;
     animationRunFpsLimit?: number;
     animationActionFps?: number;
+    /** Upper bound on tick-mode running speed; 0 disables. */
+    animationRunFpsCeiling?: number;
+    /** Lower bound on tick-mode running speed; 0 disables. */
+    animationRunFpsFloor?: number;
     animationMode?: AnimationMode;
     animationTickSlope?: number;
     animationTickIntercept?: number;
     desktopEnabled?: boolean;
     multiPetEnabled?: boolean;
+    /** Map each conversation's model to its vendor pet. */
+    perSessionModels?: boolean;
     bubbleOnly?: boolean;
     hoverPanelEnabled?: boolean;
     /** Master switch for the plugin (browser half + host routes). */
@@ -123,6 +129,12 @@ export interface PetCompanionView extends PetMotion {
     whisper?: string;
     performance?: PetStateView['performance'];
     color: SessionColor;
+    /**
+     * The pet this conversation's model maps to (see model-pets.ts). Absent means
+     * "use the globally selected pet", so a companion without a match keeps the
+     * previous single-pet behaviour.
+     */
+    petId?: string;
 }
 /** Snapshot returned by `pet.state`. */
 export interface PetStateView extends PetMotion {
@@ -463,6 +475,17 @@ export declare class PetService extends Service {
     /** Reads the SAME durable projection as the footer. Never estimates tokens. */
     private footerPerformance;
     private sessionColor;
+    /**
+     * The pet this session's model maps to, or undefined to use the global pick.
+     *
+     * Only consulted when `perSessionModels` is on. Kept a pure lookup — no
+     * persistence — because the mapping is a deterministic function of the
+     * request header; the model cannot change mid-session without a new header,
+     * and a later header simply re-resolves.
+     */
+    private sessionPetId;
+    /** The pet id to render for one session (falls back to the global pick). */
+    private petIdForSession;
     private assignSessionColor;
     private flush;
 }

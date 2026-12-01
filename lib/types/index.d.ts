@@ -47,11 +47,14 @@ export declare const PET_FORM_DEFAULTS: {
     readonly animationFps: 12;
     readonly animationRunFpsLimit: 0;
     readonly animationActionFps: 0;
+    readonly animationRunFpsCeiling: 60;
+    readonly animationRunFpsFloor: 8;
     readonly animationMode: "fixed";
     readonly animationTickSlope: number;
     readonly animationTickIntercept: 6;
     readonly desktopEnabled: true;
     readonly multiPetEnabled: false;
+    readonly perSessionModels: true;
     readonly bubbleOnly: false;
     readonly hoverPanelEnabled: false;
     readonly petId: "whale-girl";
@@ -84,11 +87,17 @@ export interface PetFormConfig {
     animationFps?: LiveField<number>;
     animationRunFpsLimit?: LiveField<number>;
     animationActionFps?: LiveField<number>;
+    /** Upper bound on tick-mode running speed; 0 disables. */
+    animationRunFpsCeiling?: LiveField<number>;
+    /** Lower bound on tick-mode running speed; 0 disables. */
+    animationRunFpsFloor?: LiveField<number>;
     animationMode?: LiveField<'fixed' | 'native' | 'tick'>;
     animationTickSlope?: LiveField<number>;
     animationTickIntercept?: LiveField<number>;
     desktopEnabled?: LiveField<boolean>;
     multiPetEnabled?: LiveField<boolean>;
+    /** Map each conversation's model to its vendor pet. */
+    perSessionModels?: LiveField<boolean>;
     bubbleOnly?: LiveField<boolean>;
     hoverPanelEnabled?: LiveField<boolean>;
     /** Selected pet id (a registry entry; the service clamps stale values). */
@@ -118,11 +127,14 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
     animationFps: z<number, number, "volatile-defined">;
     animationRunFpsLimit: z<number, number, "volatile-defined">;
     animationActionFps: z<number, number, "volatile-defined">;
+    animationRunFpsCeiling: z<number, number, "volatile-defined">;
+    animationRunFpsFloor: z<number, number, "volatile-defined">;
     animationMode: z<"fixed" | "native" | "tick", "fixed" | "native" | "tick", "volatile-defined">;
     animationTickSlope: z<number, number, "volatile-defined">;
     animationTickIntercept: z<number, number, "volatile-defined">;
     desktopEnabled: z<boolean, boolean, "volatile-defined">;
     multiPetEnabled: z<boolean, boolean, "volatile-defined">;
+    perSessionModels: z<boolean, boolean, "volatile-defined">;
     bubbleOnly: z<boolean, boolean, "volatile-defined">;
     hoverPanelEnabled: z<boolean, boolean, "volatile-defined">;
     petId: z<string, string, "volatile">;
@@ -137,11 +149,14 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
     animationFps: z<number, number, "volatile-defined">;
     animationRunFpsLimit: z<number, number, "volatile-defined">;
     animationActionFps: z<number, number, "volatile-defined">;
+    animationRunFpsCeiling: z<number, number, "volatile-defined">;
+    animationRunFpsFloor: z<number, number, "volatile-defined">;
     animationMode: z<"fixed" | "native" | "tick", "fixed" | "native" | "tick", "volatile-defined">;
     animationTickSlope: z<number, number, "volatile-defined">;
     animationTickIntercept: z<number, number, "volatile-defined">;
     desktopEnabled: z<boolean, boolean, "volatile-defined">;
     multiPetEnabled: z<boolean, boolean, "volatile-defined">;
+    perSessionModels: z<boolean, boolean, "volatile-defined">;
     bubbleOnly: z<boolean, boolean, "volatile-defined">;
     hoverPanelEnabled: z<boolean, boolean, "volatile-defined">;
     petId: z<string, string, "volatile">;

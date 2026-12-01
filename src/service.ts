@@ -30,6 +30,7 @@ import {
   type ProjectionRuntime,
 } from './event-projection.ts'
 import { chooseSessionColor, modelPalette, type SessionColor } from './session-colors.ts'
+import { modelPetId } from './model-pets.ts'
 import { PetLedger, type LedgerConfig, type LedgerInteractionResult } from './ledger.ts'
 import {
   DEFAULT_PET_NAME,
@@ -124,11 +125,17 @@ export interface PetSettingsSection {
   animationFps?: number
   animationRunFpsLimit?: number
   animationActionFps?: number
+  /** Upper bound on tick-mode running speed; 0 disables. */
+  animationRunFpsCeiling?: number
+  /** Lower bound on tick-mode running speed; 0 disables. */
+  animationRunFpsFloor?: number
   animationMode?: AnimationMode
   animationTickSlope?: number
   animationTickIntercept?: number
   desktopEnabled?: boolean
   multiPetEnabled?: boolean
+  /** Map each conversation's model to its vendor pet. */
+  perSessionModels?: boolean
   bubbleOnly?: boolean
   hoverPanelEnabled?: boolean
   /** Master switch for the plugin (browser half + host routes). */
@@ -186,6 +193,12 @@ export interface PetCompanionView extends PetMotion {
   whisper?: string
   performance?: PetStateView['performance']
   color: SessionColor
+  /**
+   * The pet this conversation's model maps to (see model-pets.ts). Absent means
+   * "use the globally selected pet", so a companion without a match keeps the
+   * previous single-pet behaviour.
+   */
+  petId?: string
 }
 
 /** Snapshot returned by `pet.state`. */
@@ -919,16 +932,23 @@ export class PetService extends Service {
   async setConfig(patch: Partial<PetDisplayConfig>, expectedPetId?: unknown): Promise<{ ok: true; display: PetDisplayConfig }> {
     if (expectedPetId !== undefined && expectedPetId !== this.selectedPetId()) throw new Error('pet-changed-reopen-settings')
     for (const [key, value] of Object.entries(patch)) {
-      if (['size', 'right', 'bottom', 'bubbleScale', 'animationFps', 'animationRunFpsLimit', 'animationActionFps', 'animationTickSlope', 'animationTickIntercept'].includes(key) && (typeof value !== 'number' || !Number.isFinite(value))) throw new Error('invalid-' + key)
-      if (['animationRunFpsLimit', 'animationActionFps'].includes(key) && value !== 0 && (value as number) < 1) throw new Error('invalid-' + key)
+      if (['size', 'right', 'bottom', 'bubbleScale', 'animationFps', 'animationRunFpsLimit', 'animationActionFps', 'animationRunFpsCeiling', 'animationRunFpsFloor', 'animationTickSlope', 'animationTickIntercept'].includes(key) && (typeof value !== 'number' || !Number.isFinite(value))) throw new Error('invalid-' + key)
+      if (['animationRunFpsLimit', 'animationActionFps', 'animationRunFpsCeiling', 'animationRunFpsFloor'].includes(key) && value !== 0 && (value as number) < 1) throw new Error('invalid-' + key)
       if (key === 'animationTickSlope' && ((value as number) < MIN_TICK_SLOPE || (value as number) > MAX_TICK_SLOPE)) throw new Error('invalid-animationTickSlope')
       if (key === 'animationTickIntercept' && ((value as number) < MIN_TICK_INTERCEPT || (value as number) > MAX_TICK_INTERCEPT)) throw new Error('invalid-animationTickIntercept')
-      if (['visible', 'desktopEnabled', 'multiPetEnabled', 'bubbleOnly', 'hoverPanelEnabled'].includes(key) && typeof value !== 'boolean') throw new Error('invalid-' + key)
+      if (['visible', 'desktopEnabled', 'multiPetEnabled', 'perSessionModels', 'bubbleOnly', 'hoverPanelEnabled'].includes(key) && typeof value !== 'boolean') throw new Error('invalid-' + key)
       if (key === 'animationMode' && !['fixed', 'native', 'tick'].includes(value as string)) throw new Error('invalid-animationMode')
     }
     const next = { ...this.ledger.snapshot.display, ...patch }
     next.animationRunFpsLimit = optionalFps(next.animationRunFpsLimit)
     next.animationActionFps = optionalFps(next.animationActionFps)
+    next.animationRunFpsCeiling = optionalFps(next.animationRunFpsCeiling)
+    next.animationRunFpsFloor = optionalFps(next.animationRunFpsFloor)
+    // A floor above the ceiling would pin every speed to the ceiling; when both
+    // are set, the ceiling wins and the floor is pulled down to it.
+    if (next.animationRunFpsCeiling > 0 && next.animationRunFpsFloor > next.animationRunFpsCeiling) {
+      next.animationRunFpsFloor = next.animationRunFpsCeiling
+    }
     next.animationFps = animationFps(next.animationFps)
     next.animationMode = animationMode(next.animationMode)
     next.animationTickSlope = tickSlope(next.animationTickSlope)
@@ -976,6 +996,11 @@ export class PetService extends Service {
     if (!selectionChanged) {
       next.animationRunFpsLimit = optionalFps(section.animationRunFpsLimit ?? next.animationRunFpsLimit)
       next.animationActionFps = optionalFps(section.animationActionFps ?? next.animationActionFps)
+      next.animationRunFpsCeiling = optionalFps(section.animationRunFpsCeiling ?? next.animationRunFpsCeiling)
+      next.animationRunFpsFloor = optionalFps(section.animationRunFpsFloor ?? next.animationRunFpsFloor)
+      if (next.animationRunFpsCeiling > 0 && next.animationRunFpsFloor > next.animationRunFpsCeiling) {
+        next.animationRunFpsFloor = next.animationRunFpsCeiling
+      }
       next.animationFps = animationFps(section.animationFps ?? next.animationFps)
       next.animationMode = animationMode(section.animationMode ?? next.animationMode)
       next.animationTickSlope = tickSlope(section.animationTickSlope ?? next.animationTickSlope)
@@ -983,6 +1008,7 @@ export class PetService extends Service {
     }
     next.desktopEnabled = section.desktopEnabled ?? next.desktopEnabled ?? true
     next.multiPetEnabled = section.multiPetEnabled ?? next.multiPetEnabled ?? false
+    next.perSessionModels = section.perSessionModels ?? next.perSessionModels ?? true
     next.bubbleOnly = section.bubbleOnly ?? next.bubbleOnly ?? false
     next.hoverPanelEnabled = section.hoverPanelEnabled ?? next.hoverPanelEnabled ?? false
     // Preserve the pet's own hide/show choice when the plugin master switch
@@ -1012,11 +1038,14 @@ export class PetService extends Service {
       animationFps: snapshot.display.animationFps,
       animationRunFpsLimit: snapshot.display.animationRunFpsLimit,
       animationActionFps: snapshot.display.animationActionFps,
+      animationRunFpsCeiling: snapshot.display.animationRunFpsCeiling,
+      animationRunFpsFloor: snapshot.display.animationRunFpsFloor,
       animationMode: snapshot.display.animationMode,
       animationTickSlope: snapshot.display.animationTickSlope,
       animationTickIntercept: snapshot.display.animationTickIntercept,
       desktopEnabled: snapshot.display.desktopEnabled,
       multiPetEnabled: snapshot.display.multiPetEnabled,
+      perSessionModels: snapshot.display.perSessionModels,
       bubbleOnly: snapshot.display.bubbleOnly,
       hoverPanelEnabled: snapshot.display.hoverPanelEnabled,
       petId: snapshot.petId,
@@ -1053,13 +1082,20 @@ export class PetService extends Service {
         if (state.animation === 'idle' && !activity.retainUntilViewed && !this.sessionKept(session)) continue
         const whisper = (entry.id !== 'whale-girl-refined' || (state.phase !== 'failed' && state.phase !== 'waiting' && state.toolCategory !== 'ask'))
           && activity.whisper && Date.now() - activity.whisper.at < WHISPER_TTL_MS ? activity.whisper.text : undefined
+        // This conversation may render a different character than the global
+        // pick, so the motion binding has to consult ITS tracks, not the
+        // globally selected entry's.
+        const petId = this.sessionPetId(id)
+        const sessionTracks = petId === undefined ? entry.frames2d?.tracks : this.registry.byId(petId)?.frames2d?.tracks
         companions.push({ sessionId: id, primary: id === currentSessionId,
           ...(session.header?.origin === 'subagent' ? { keepable: false } : {}),
           generation: state.generation, waveKey: state.waveKey, toolCategory: state.toolCategory,
           awaitingView: this.awaitingView(activity),
-          animation: boundAnimation(entry.id, state), phase: state.phase, sessionActive: true,
+          animation: boundAnimation(petId ?? entry.id, state, sessionTracks as Record<string, unknown> | undefined),
+          phase: state.phase, sessionActive: true,
           bubble: state.bubble, whisper, performance: this.footerPerformance(id),
-          color: this.sessionColor(id) })
+          color: this.sessionColor(id),
+          ...(petId === undefined ? {} : { petId }) })
       }
       // Finished background companions remain until explicitly viewed. A viewed
       // idle session stays only while it owns the main window; leaving retires it.
@@ -1078,23 +1114,32 @@ export class PetService extends Service {
         if (live?.header?.origin === 'subagent') continue
         present.add(id)
         const performance = this.footerPerformance(id)
+        const keptPetId = this.sessionPetId(id)
         companions.push({
           sessionId: id,
           primary: id === currentSessionId,
-          animation: boundAnimation(entry.id, { animation: 'idle', phase: 'idle', sessionActive: false, animationStartedAt: 0 }),
+          animation: boundAnimation(keptPetId ?? entry.id, { animation: 'idle', phase: 'idle', sessionActive: false, animationStartedAt: 0 },
+            (keptPetId === undefined ? entry.frames2d?.tracks : this.registry.byId(keptPetId)?.frames2d?.tracks) as Record<string, unknown> | undefined),
           phase: 'idle',
           sessionActive: false,
           ...(performance === undefined ? {} : { performance }),
           color: this.sessionColor(id),
+          ...(keptPetId === undefined ? {} : { petId: keptPetId }),
         })
       }
-      if (!companions.some(c => c.primary)) companions.unshift({
-        sessionId: currentSessionId ?? '', primary: true,
-        animation: boundAnimation(entry.id, snapshot), phase: snapshot.phase,
-        generation: snapshot.generation, waveKey: snapshot.waveKey, toolCategory: snapshot.toolCategory,
-        bubble: snapshot.bubble, performance: this.footerPerformance(currentSessionId),
-        sessionActive: snapshot.sessionActive, color: this.sessionColor(currentSessionId ?? ''),
-      })
+      if (!companions.some(c => c.primary)) {
+        const primaryPetId = this.sessionPetId(currentSessionId ?? '')
+        companions.unshift({
+          sessionId: currentSessionId ?? '', primary: true,
+          animation: boundAnimation(primaryPetId ?? entry.id, snapshot,
+            (primaryPetId === undefined ? entry.frames2d?.tracks : this.registry.byId(primaryPetId)?.frames2d?.tracks) as Record<string, unknown> | undefined),
+          phase: snapshot.phase,
+          generation: snapshot.generation, waveKey: snapshot.waveKey, toolCategory: snapshot.toolCategory,
+          bubble: snapshot.bubble, performance: this.footerPerformance(currentSessionId),
+          sessionActive: snapshot.sessionActive, color: this.sessionColor(currentSessionId ?? ''),
+          ...(primaryPetId === undefined ? {} : { petId: primaryPetId }),
+        })
+      }
     }
     // One bubble per concurrently active TOP-LEVEL session. The GUI's current
     // session leads the stack when reported (the browser half passes its
@@ -1203,6 +1248,33 @@ export class PetService extends Service {
   private sessionColor(id: string): SessionColor {
     const colors = this.ledger.snapshot.sessionColors
     return colors && Object.hasOwn(colors, id) ? colors[id]! : { palette: 'ds' }
+  }
+
+  /**
+   * The pet this session's model maps to, or undefined to use the global pick.
+   *
+   * Only consulted when `perSessionModels` is on. Kept a pure lookup — no
+   * persistence — because the mapping is a deterministic function of the
+   * request header; the model cannot change mid-session without a new header,
+   * and a later header simply re-resolves.
+   */
+  private sessionPetId(sessionId: string): string | undefined {
+    if (this.ledger.snapshot.display.perSessionModels !== true) return undefined
+    const entry = this.registry
+    const session = [...this.sessionActivity.keys()].find(s => String(s.id) === sessionId)
+    if (session === undefined) return undefined
+    let config: { model?: unknown; provider?: unknown } | undefined
+    try { config = session.requestContext?.() ?? session.requestHeader?.()?.config } catch {}
+    if (config === undefined) return undefined
+    const mapped = modelPetId(config.model, config.provider)
+    if (mapped === undefined) return undefined
+    // Never hand the renderer an id the registry cannot resolve.
+    return entry.byId(mapped) === undefined ? undefined : mapped
+  }
+
+  /** The pet id to render for one session (falls back to the global pick). */
+  private petIdForSession(sessionId: string): string {
+    return this.sessionPetId(sessionId) ?? this.selectedPetId()
   }
 
   private assignSessionColor(session: Session): void {
