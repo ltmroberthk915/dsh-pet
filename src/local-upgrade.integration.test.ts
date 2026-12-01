@@ -101,6 +101,40 @@ describe('installed desktop plugin integration', () => {
     })
     expect([403,404]).toContain(status)
   })
+  it('serves every AI sister frame over the real asset route', async () => {
+    // The renderer fetches each frame by its browser URL, so a manifest that
+    // validates can still ship a pet that cannot paint. Walk one full track per
+    // sister plus its manifest and confirm the bytes come back with an image
+    // content type.
+    const roster = JSON.parse(readFileSync(new URL('../docs/ai-sisters-roster.json', import.meta.url), 'utf8')) as {
+      id: string
+    }[]
+    expect(roster).toHaveLength(16)
+    for (const { id } of roster) {
+      const entry = registry.byId(id)
+      expect(entry, id).toBeDefined()
+      const idle = entry!.frames2d!.tracks.idle!
+      expect(idle.frames.length, id).toBeGreaterThan(0)
+      for (const url of [entry!.manifestUrl, idle.frames[0]!, idle.frames[idle.frames.length - 1]!]) {
+        const response = await fetch(base + url)
+        expect(response.status, `${id} ${url}`).toBe(200)
+        expect(response.headers.get('content-type'), `${id} ${url}`).toMatch(/image\/webp|application\/json/)
+        const bytes = (await response.arrayBuffer()).byteLength
+        expect(bytes, `${id} ${url}`).toBeGreaterThan(0)
+      }
+      // Every declared frame must be inside the served allow-list, or the
+      // route would 404 mid-animation. Resolved track frames are full
+      // '/pet/<id>/<rel>' URLs; servable holds the manifest-relative paths.
+      const prefix = '/pet/' + encodeURIComponent(id) + '/'
+      for (const [track, definition] of Object.entries(entry!.frames2d!.tracks)) {
+        expect(definition.frames.length, `${id}:${track}`).toBeGreaterThan(0)
+        for (const frame of definition.frames) {
+          expect(frame.startsWith(prefix), `${id}:${track} ${frame}`).toBe(true)
+          expect(entry!.servable, `${id}:${track} ${frame}`).toContain(frame.slice(prefix.length))
+        }
+      }
+    }
+  })
   it('takes Tick readings from the same sessionStats projection as the selected session footer', async () => {
     const selected={id:'selected'};const background={id:'background'}
     ctx.provide('sessions',{get:(id:string)=>id==='selected'?selected:background})

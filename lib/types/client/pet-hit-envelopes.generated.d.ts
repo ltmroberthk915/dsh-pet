@@ -1281,307 +1281,307 @@ export declare const measuredPetEnvelopes: {
     };
     readonly grok: {
         readonly id: "grok";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [98, 8, 48, 9], readonly [91, 17, 113, 8], readonly [84, 25, 124, 8], readonly [69, 33, 140, 9], readonly [52, 42, 156, 8], readonly [47, 50, 170, 8], readonly [24, 58, 203, 9], readonly [25, 67, 206, 8], readonly [32, 75, 199, 8], readonly [32, 83, 196, 9], readonly [24, 92, 199, 8], readonly [14, 100, 210, 8], readonly [13, 108, 214, 9], readonly [14, 117, 214, 8], readonly [10, 125, 221, 8], readonly [10, 133, 221, 9], readonly [13, 142, 219, 8], readonly [9, 150, 223, 8], readonly [9, 158, 223, 9], readonly [31, 167, 193, 8], readonly [33, 175, 190, 8], readonly [35, 183, 177, 9], readonly [51, 192, 142, 8]];
+        readonly regions: readonly [readonly [62, 8, 49, 9], readonly [55, 17, 113, 8], readonly [48, 25, 124, 8], readonly [47, 33, 126, 9], readonly [42, 42, 130, 8], readonly [36, 50, 146, 8], readonly [29, 58, 162, 9], readonly [0, 67, 191, 8], readonly [0, 75, 191, 8], readonly [1, 83, 190, 9], readonly [5, 92, 182, 8], readonly [0, 100, 188, 8], readonly [0, 108, 191, 9], readonly [0, 117, 191, 8], readonly [0, 125, 191, 8], readonly [0, 133, 191, 9], readonly [0, 142, 191, 8], readonly [0, 150, 191, 8], readonly [0, 158, 191, 9], readonly [0, 167, 188, 8], readonly [0, 175, 187, 8], readonly [0, 183, 177, 9], readonly [15, 192, 143, 8]];
     };
     readonly "grok:idle": {
         readonly id: "grok:idle";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [118, 17, 27, 8], readonly [106, 25, 44, 8], readonly [103, 33, 60, 9], readonly [97, 42, 84, 8], readonly [90, 50, 98, 8], readonly [84, 58, 110, 9], readonly [81, 67, 115, 8], readonly [80, 75, 119, 8], readonly [76, 83, 129, 9], readonly [76, 92, 129, 8], readonly [71, 100, 138, 8], readonly [66, 108, 148, 9], readonly [65, 117, 152, 8], readonly [65, 125, 152, 8], readonly [66, 133, 151, 9], readonly [66, 142, 151, 8], readonly [69, 150, 144, 8], readonly [72, 158, 135, 9], readonly [79, 167, 123, 8], readonly [118, 175, 39, 8], readonly [121, 183, 33, 9]];
+        readonly regions: readonly [readonly [82, 17, 28, 8], readonly [70, 25, 44, 8], readonly [67, 33, 60, 9], readonly [61, 42, 84, 8], readonly [54, 50, 98, 8], readonly [48, 58, 111, 9], readonly [45, 67, 115, 8], readonly [44, 75, 120, 8], readonly [40, 83, 129, 9], readonly [40, 92, 129, 8], readonly [35, 100, 139, 8], readonly [30, 108, 148, 9], readonly [29, 117, 152, 8], readonly [29, 125, 152, 8], readonly [30, 133, 152, 9], readonly [30, 142, 152, 8], readonly [33, 150, 144, 8], readonly [36, 158, 136, 9], readonly [44, 167, 123, 8], readonly [83, 175, 38, 8], readonly [85, 183, 33, 9]];
     };
     readonly "grok:waiting": {
         readonly id: "grok:waiting";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [102, 17, 52, 8], readonly [98, 25, 69, 8], readonly [94, 33, 76, 9], readonly [86, 42, 95, 8], readonly [78, 50, 116, 8], readonly [67, 58, 132, 9], readonly [64, 67, 139, 8], readonly [60, 75, 146, 8], readonly [59, 83, 148, 9], readonly [59, 92, 149, 8], readonly [60, 100, 148, 8], readonly [59, 108, 152, 9], readonly [55, 117, 159, 8], readonly [54, 125, 163, 8], readonly [52, 133, 168, 9], readonly [52, 142, 168, 8], readonly [55, 150, 163, 8], readonly [55, 158, 162, 9], readonly [62, 167, 149, 8], readonly [69, 175, 136, 8], readonly [108, 183, 56, 9]];
+        readonly regions: readonly [readonly [66, 17, 53, 8], readonly [63, 25, 68, 8], readonly [58, 33, 76, 9], readonly [50, 42, 95, 8], readonly [42, 50, 116, 8], readonly [31, 58, 133, 9], readonly [28, 67, 139, 8], readonly [24, 75, 146, 8], readonly [23, 83, 149, 9], readonly [23, 92, 149, 8], readonly [24, 100, 148, 8], readonly [24, 108, 152, 9], readonly [19, 117, 160, 8], readonly [18, 125, 164, 8], readonly [16, 133, 168, 9], readonly [16, 142, 168, 8], readonly [19, 150, 163, 8], readonly [19, 158, 163, 9], readonly [26, 167, 150, 8], readonly [34, 175, 136, 8], readonly [72, 183, 56, 9]];
     };
     readonly "grok:running": {
         readonly id: "grok:running";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [92, 17, 42, 8], readonly [84, 25, 58, 8], readonly [83, 33, 99, 9], readonly [82, 42, 107, 8], readonly [78, 50, 119, 8], readonly [73, 58, 127, 9], readonly [73, 67, 129, 8], readonly [72, 75, 131, 8], readonly [68, 83, 136, 9], readonly [63, 92, 144, 8], readonly [62, 100, 153, 8], readonly [38, 108, 183, 9], readonly [21, 117, 206, 8], readonly [21, 125, 209, 8], readonly [23, 133, 207, 9], readonly [25, 142, 207, 8], readonly [27, 150, 205, 8], readonly [29, 158, 203, 9], readonly [31, 167, 193, 8], readonly [33, 175, 190, 8], readonly [35, 183, 177, 9], readonly [51, 192, 104, 8]];
+        readonly regions: readonly [readonly [56, 17, 42, 8], readonly [48, 25, 58, 8], readonly [47, 33, 99, 9], readonly [46, 42, 107, 8], readonly [42, 50, 119, 8], readonly [37, 58, 128, 9], readonly [37, 67, 129, 8], readonly [36, 75, 131, 8], readonly [32, 83, 136, 9], readonly [27, 92, 145, 8], readonly [26, 100, 154, 8], readonly [2, 108, 183, 9], readonly [0, 117, 191, 8], readonly [0, 125, 191, 8], readonly [0, 133, 191, 9], readonly [0, 142, 191, 8], readonly [0, 150, 191, 8], readonly [0, 158, 191, 9], readonly [0, 167, 188, 8], readonly [0, 175, 187, 8], readonly [0, 183, 177, 9], readonly [15, 192, 105, 8]];
     };
     readonly "grok:running-right": {
         readonly id: "grok:running-right";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [107, 17, 27, 8], readonly [98, 25, 44, 8], readonly [95, 33, 70, 9], readonly [88, 42, 94, 8], readonly [83, 50, 104, 8], readonly [78, 58, 114, 9], readonly [77, 67, 117, 8], readonly [72, 75, 130, 8], readonly [72, 83, 130, 9], readonly [70, 92, 140, 8], readonly [62, 100, 158, 8], readonly [55, 108, 166, 9], readonly [55, 117, 165, 8], readonly [55, 125, 169, 8], readonly [55, 133, 169, 9], readonly [55, 142, 165, 8], readonly [57, 150, 163, 8], readonly [61, 158, 153, 9], readonly [81, 167, 116, 8], readonly [104, 175, 59, 8], readonly [114, 183, 40, 9]];
+        readonly regions: readonly [readonly [71, 17, 27, 8], readonly [62, 25, 44, 8], readonly [59, 33, 70, 9], readonly [52, 42, 94, 8], readonly [48, 50, 103, 8], readonly [42, 58, 114, 9], readonly [41, 67, 117, 8], readonly [36, 75, 130, 8], readonly [36, 83, 130, 9], readonly [34, 92, 141, 8], readonly [27, 100, 157, 8], readonly [19, 108, 166, 9], readonly [19, 117, 166, 8], readonly [20, 125, 169, 8], readonly [19, 133, 170, 9], readonly [19, 142, 165, 8], readonly [21, 150, 163, 8], readonly [25, 158, 154, 9], readonly [45, 167, 117, 8], readonly [68, 175, 59, 8], readonly [78, 183, 40, 9]];
     };
     readonly "grok:running-left": {
         readonly id: "grok:running-left";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [100, 17, 27, 8], readonly [92, 25, 44, 8], readonly [69, 33, 70, 9], readonly [52, 42, 94, 8], readonly [47, 50, 104, 8], readonly [42, 58, 114, 9], readonly [40, 67, 117, 8], readonly [32, 75, 130, 8], readonly [32, 83, 130, 9], readonly [24, 92, 140, 8], readonly [14, 100, 158, 8], readonly [13, 108, 166, 9], readonly [14, 117, 165, 8], readonly [10, 125, 169, 8], readonly [10, 133, 169, 9], readonly [14, 142, 165, 8], readonly [14, 150, 163, 8], readonly [20, 158, 153, 9], readonly [37, 167, 116, 8], readonly [71, 175, 59, 8], readonly [80, 183, 40, 9]];
+        readonly regions: readonly [readonly [93, 17, 27, 8], readonly [85, 25, 44, 8], readonly [62, 33, 70, 9], readonly [45, 42, 94, 8], readonly [40, 50, 103, 8], readonly [35, 58, 114, 9], readonly [33, 67, 117, 8], readonly [25, 75, 130, 8], readonly [25, 83, 130, 9], readonly [16, 92, 141, 8], readonly [7, 100, 157, 8], readonly [6, 108, 166, 9], readonly [6, 117, 166, 8], readonly [2, 125, 169, 8], readonly [2, 133, 170, 9], readonly [7, 142, 165, 8], readonly [7, 150, 163, 8], readonly [12, 158, 154, 9], readonly [29, 167, 117, 8], readonly [64, 175, 59, 8], readonly [73, 183, 40, 9]];
     };
     readonly "grok:waving": {
         readonly id: "grok:waving";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [99, 25, 42, 8], readonly [92, 33, 62, 9], readonly [91, 42, 89, 8], readonly [91, 50, 95, 8], readonly [82, 58, 109, 9], readonly [77, 67, 115, 8], readonly [76, 75, 118, 8], readonly [75, 83, 124, 9], readonly [69, 92, 132, 8], readonly [69, 100, 140, 8], readonly [67, 108, 142, 9], readonly [63, 117, 149, 8], readonly [61, 125, 152, 8], readonly [61, 133, 152, 9], readonly [62, 142, 151, 8], readonly [62, 150, 147, 8], readonly [64, 158, 142, 9], readonly [66, 167, 135, 8], readonly [72, 175, 89, 8], readonly [120, 183, 35, 9]];
+        readonly regions: readonly [readonly [64, 25, 42, 8], readonly [56, 33, 63, 9], readonly [55, 42, 89, 8], readonly [55, 50, 95, 8], readonly [46, 58, 109, 9], readonly [42, 67, 114, 8], readonly [40, 75, 118, 8], readonly [39, 83, 125, 9], readonly [33, 92, 132, 8], readonly [33, 100, 140, 8], readonly [31, 108, 143, 9], readonly [27, 117, 149, 8], readonly [25, 125, 152, 8], readonly [25, 133, 152, 9], readonly [26, 142, 151, 8], readonly [26, 150, 147, 8], readonly [28, 158, 143, 9], readonly [30, 167, 135, 8], readonly [37, 175, 89, 8], readonly [85, 183, 34, 9]];
     };
     readonly "grok:jumping": {
         readonly id: "grok:jumping";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [118, 8, 28, 9], readonly [108, 17, 43, 8], readonly [106, 25, 57, 8], readonly [94, 33, 91, 9], readonly [89, 42, 101, 8], readonly [84, 50, 111, 8], readonly [76, 58, 122, 9], readonly [72, 67, 132, 8], readonly [69, 75, 139, 8], readonly [63, 83, 148, 9], readonly [56, 92, 160, 8], readonly [51, 100, 171, 8], readonly [50, 108, 175, 9], readonly [48, 117, 179, 8], readonly [46, 125, 185, 8], readonly [46, 133, 185, 9], readonly [48, 142, 182, 8], readonly [49, 150, 180, 8], readonly [50, 158, 175, 9], readonly [58, 167, 162, 8], readonly [63, 175, 154, 8], readonly [120, 183, 35, 9]];
+        readonly regions: readonly [readonly [82, 8, 28, 9], readonly [73, 17, 42, 8], readonly [71, 25, 56, 8], readonly [58, 33, 91, 9], readonly [53, 42, 101, 8], readonly [48, 50, 111, 8], readonly [40, 58, 122, 9], readonly [36, 67, 133, 8], readonly [33, 75, 139, 8], readonly [27, 83, 149, 9], readonly [20, 92, 161, 8], readonly [15, 100, 172, 8], readonly [14, 108, 176, 9], readonly [12, 117, 179, 8], readonly [10, 125, 181, 8], readonly [10, 133, 181, 9], readonly [12, 142, 179, 8], readonly [13, 150, 178, 8], readonly [14, 158, 176, 9], readonly [22, 167, 162, 8], readonly [27, 175, 155, 8], readonly [84, 183, 35, 9]];
     };
     readonly "grok:failed": {
         readonly id: "grok:failed";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [112, 25, 45, 8], readonly [98, 33, 62, 9], readonly [95, 42, 85, 8], readonly [93, 50, 93, 8], readonly [86, 58, 105, 9], readonly [81, 67, 115, 8], readonly [79, 75, 118, 8], readonly [75, 83, 125, 9], readonly [75, 92, 127, 8], readonly [69, 100, 139, 8], readonly [64, 108, 148, 9], readonly [60, 117, 154, 8], readonly [60, 125, 157, 8], readonly [60, 133, 157, 9], readonly [60, 142, 158, 8], readonly [61, 150, 157, 8], readonly [63, 158, 153, 9], readonly [72, 167, 141, 8], readonly [85, 175, 123, 8], readonly [121, 183, 33, 9]];
+        readonly regions: readonly [readonly [90, 17, 5, 8], readonly [76, 25, 46, 8], readonly [62, 33, 62, 9], readonly [60, 42, 84, 8], readonly [57, 50, 93, 8], readonly [51, 58, 104, 9], readonly [45, 67, 115, 8], readonly [43, 75, 119, 8], readonly [39, 83, 126, 9], readonly [39, 92, 128, 8], readonly [33, 100, 139, 8], readonly [28, 108, 149, 9], readonly [24, 117, 155, 8], readonly [24, 125, 158, 8], readonly [24, 133, 158, 9], readonly [24, 142, 159, 8], readonly [26, 150, 157, 8], readonly [27, 158, 154, 9], readonly [36, 167, 142, 8], readonly [49, 175, 123, 8], readonly [85, 183, 33, 9]];
     };
     readonly "grok:drag": {
         readonly id: "grok:drag";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [122, 17, 14, 8], readonly [109, 25, 34, 8], readonly [107, 33, 57, 9], readonly [86, 42, 106, 8], readonly [81, 50, 114, 8], readonly [81, 58, 114, 9], readonly [85, 67, 107, 8], readonly [80, 75, 115, 8], readonly [80, 83, 115, 9], readonly [76, 92, 121, 8], readonly [74, 100, 125, 8], readonly [69, 108, 136, 9], readonly [69, 117, 136, 8], readonly [71, 125, 136, 8], readonly [71, 133, 136, 9], readonly [74, 142, 127, 8], readonly [79, 150, 116, 8], readonly [85, 158, 106, 9], readonly [101, 167, 73, 8], readonly [117, 175, 44, 8]];
+        readonly regions: readonly [readonly [86, 17, 14, 8], readonly [74, 25, 33, 8], readonly [71, 33, 58, 9], readonly [50, 42, 106, 8], readonly [45, 50, 114, 8], readonly [45, 58, 114, 9], readonly [49, 67, 107, 8], readonly [44, 75, 116, 8], readonly [44, 83, 116, 9], readonly [40, 92, 121, 8], readonly [38, 100, 126, 8], readonly [33, 108, 137, 9], readonly [33, 117, 137, 8], readonly [35, 125, 136, 8], readonly [35, 133, 136, 9], readonly [38, 142, 127, 8], readonly [43, 150, 116, 8], readonly [49, 158, 107, 9], readonly [65, 167, 73, 8], readonly [82, 175, 43, 8]];
     };
     readonly "grok:sleep-intro": {
         readonly id: "grok:sleep-intro";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [109, 25, 44, 8], readonly [104, 33, 56, 9], readonly [98, 42, 101, 8], readonly [90, 50, 112, 8], readonly [84, 58, 118, 9], readonly [80, 67, 119, 8], readonly [77, 75, 123, 8], readonly [70, 83, 133, 9], readonly [70, 92, 136, 8], readonly [67, 100, 142, 8], readonly [61, 108, 151, 9], readonly [60, 117, 153, 8], readonly [59, 125, 155, 8], readonly [59, 133, 155, 9], readonly [63, 142, 150, 8], readonly [63, 150, 147, 8], readonly [71, 158, 138, 9], readonly [74, 167, 130, 8], readonly [86, 175, 109, 8], readonly [121, 183, 35, 9]];
+        readonly regions: readonly [readonly [74, 25, 43, 8], readonly [68, 33, 57, 9], readonly [62, 42, 102, 8], readonly [55, 50, 111, 8], readonly [48, 58, 118, 9], readonly [44, 67, 119, 8], readonly [41, 75, 123, 8], readonly [34, 83, 134, 9], readonly [34, 92, 137, 8], readonly [31, 100, 142, 8], readonly [25, 108, 152, 9], readonly [24, 117, 154, 8], readonly [23, 125, 155, 8], readonly [23, 133, 155, 9], readonly [27, 142, 151, 8], readonly [27, 150, 148, 8], readonly [35, 158, 139, 9], readonly [38, 167, 131, 8], readonly [51, 175, 108, 8], readonly [85, 183, 35, 9]];
     };
     readonly "grok:sleep": {
         readonly id: "grok:sleep";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [109, 25, 95, 8], readonly [104, 33, 100, 9], readonly [103, 42, 101, 8], readonly [92, 50, 107, 8], readonly [87, 58, 112, 9], readonly [84, 67, 106, 8], readonly [83, 75, 112, 8], readonly [78, 83, 119, 9], readonly [77, 92, 120, 8], readonly [73, 100, 127, 8], readonly [70, 108, 135, 9], readonly [69, 117, 138, 8], readonly [69, 125, 138, 8], readonly [69, 133, 137, 9], readonly [71, 142, 135, 8], readonly [72, 150, 130, 8], readonly [77, 158, 122, 9], readonly [107, 167, 85, 8], readonly [121, 175, 36, 8], readonly [124, 183, 31, 9]];
+        readonly regions: readonly [readonly [73, 25, 96, 8], readonly [68, 33, 101, 9], readonly [67, 42, 102, 8], readonly [56, 50, 108, 8], readonly [51, 58, 112, 9], readonly [48, 67, 106, 8], readonly [47, 75, 112, 8], readonly [42, 83, 120, 9], readonly [41, 92, 121, 8], readonly [37, 100, 128, 8], readonly [34, 108, 136, 9], readonly [33, 117, 139, 8], readonly [33, 125, 139, 8], readonly [33, 133, 138, 9], readonly [35, 142, 135, 8], readonly [37, 150, 130, 8], readonly [41, 158, 122, 9], readonly [72, 167, 85, 8], readonly [86, 175, 36, 8], readonly [88, 183, 31, 9]];
     };
     readonly "grok:standup": {
         readonly id: "grok:standup";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [129, 17, 16, 8], readonly [102, 25, 106, 8], readonly [90, 33, 119, 9], readonly [87, 42, 121, 8], readonly [84, 50, 119, 8], readonly [77, 58, 122, 9], readonly [72, 67, 127, 8], readonly [71, 75, 128, 8], readonly [71, 83, 134, 9], readonly [67, 92, 139, 8], readonly [65, 100, 139, 8], readonly [66, 108, 143, 9], readonly [63, 117, 149, 8], readonly [62, 125, 151, 8], readonly [61, 133, 152, 9], readonly [62, 142, 148, 8], readonly [65, 150, 145, 8], readonly [67, 158, 136, 9], readonly [72, 167, 124, 8], readonly [82, 175, 75, 8], readonly [121, 183, 34, 9]];
+        readonly regions: readonly [readonly [93, 17, 16, 8], readonly [66, 25, 106, 8], readonly [54, 33, 119, 9], readonly [51, 42, 121, 8], readonly [48, 50, 120, 8], readonly [41, 58, 122, 9], readonly [36, 67, 127, 8], readonly [35, 75, 128, 8], readonly [35, 83, 134, 9], readonly [31, 92, 139, 8], readonly [30, 100, 139, 8], readonly [30, 108, 143, 9], readonly [27, 117, 150, 8], readonly [26, 125, 152, 8], readonly [25, 133, 153, 9], readonly [26, 142, 149, 8], readonly [29, 150, 145, 8], readonly [31, 158, 137, 9], readonly [36, 167, 124, 8], readonly [46, 175, 75, 8], readonly [85, 183, 34, 9]];
     };
     readonly "grok:perk": {
         readonly id: "grok:perk";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [102, 25, 39, 8], readonly [95, 33, 59, 9], readonly [94, 42, 86, 8], readonly [86, 50, 131, 8], readonly [24, 58, 203, 9], readonly [25, 67, 206, 8], readonly [33, 75, 198, 8], readonly [37, 83, 191, 9], readonly [41, 92, 182, 8], readonly [36, 100, 188, 8], readonly [33, 108, 194, 9], readonly [28, 117, 200, 8], readonly [27, 125, 201, 8], readonly [19, 133, 207, 9], readonly [13, 142, 210, 8], readonly [9, 150, 210, 8], readonly [9, 158, 203, 9], readonly [53, 167, 139, 8], readonly [54, 175, 103, 8], readonly [121, 183, 33, 9]];
+        readonly regions: readonly [readonly [66, 25, 39, 8], readonly [59, 33, 60, 9], readonly [58, 42, 86, 8], readonly [51, 50, 131, 8], readonly [45, 58, 146, 9], readonly [0, 67, 191, 8], readonly [0, 75, 191, 8], readonly [1, 83, 190, 9], readonly [5, 92, 182, 8], readonly [0, 100, 188, 8], readonly [0, 108, 191, 9], readonly [0, 117, 191, 8], readonly [0, 125, 191, 8], readonly [0, 133, 190, 9], readonly [0, 142, 187, 8], readonly [11, 150, 173, 8], readonly [16, 158, 160, 9], readonly [17, 167, 139, 8], readonly [18, 175, 103, 8], readonly [85, 183, 33, 9]];
     };
     readonly "grok:knock": {
         readonly id: "grok:knock";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [98, 8, 35, 9], readonly [91, 17, 51, 8], readonly [89, 25, 79, 8], readonly [88, 33, 94, 9], readonly [77, 42, 110, 8], readonly [71, 50, 122, 8], readonly [65, 58, 144, 9], readonly [63, 67, 146, 8], readonly [62, 75, 149, 8], readonly [62, 83, 150, 9], readonly [61, 92, 151, 8], readonly [61, 100, 153, 8], readonly [58, 108, 157, 9], readonly [56, 117, 162, 8], readonly [53, 125, 165, 8], readonly [53, 133, 165, 9], readonly [56, 142, 161, 8], readonly [56, 150, 159, 8], readonly [60, 158, 150, 9], readonly [63, 167, 143, 8], readonly [71, 175, 94, 8], readonly [119, 183, 37, 9]];
+        readonly regions: readonly [readonly [62, 8, 35, 9], readonly [55, 17, 51, 8], readonly [53, 25, 79, 8], readonly [52, 33, 94, 9], readonly [42, 42, 110, 8], readonly [36, 50, 121, 8], readonly [29, 58, 144, 9], readonly [27, 67, 146, 8], readonly [26, 75, 150, 8], readonly [26, 83, 151, 9], readonly [25, 92, 152, 8], readonly [25, 100, 153, 8], readonly [23, 108, 156, 9], readonly [20, 117, 162, 8], readonly [17, 125, 165, 8], readonly [17, 133, 166, 9], readonly [20, 142, 162, 8], readonly [20, 150, 159, 8], readonly [24, 158, 151, 9], readonly [27, 167, 143, 8], readonly [35, 175, 95, 8], readonly [83, 183, 38, 9]];
     };
     readonly "grok:peek": {
         readonly id: "grok:peek";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [124, 8, 22, 9], readonly [116, 17, 33, 8], readonly [105, 25, 58, 8], readonly [97, 33, 85, 9], readonly [93, 42, 96, 8], readonly [88, 50, 104, 8], readonly [83, 58, 111, 9], readonly [82, 67, 115, 8], readonly [76, 75, 123, 8], readonly [75, 83, 127, 9], readonly [71, 92, 132, 8], readonly [71, 100, 134, 8], readonly [66, 108, 141, 9], readonly [66, 117, 142, 8], readonly [66, 125, 143, 8], readonly [67, 133, 142, 9], readonly [68, 142, 138, 8], readonly [70, 150, 138, 8], readonly [72, 158, 136, 9], readonly [73, 167, 133, 8], readonly [80, 175, 116, 8], readonly [86, 183, 104, 9], readonly [121, 192, 33, 8]];
+        readonly regions: readonly [readonly [88, 8, 23, 9], readonly [80, 17, 34, 8], readonly [69, 25, 58, 8], readonly [62, 33, 84, 9], readonly [57, 42, 97, 8], readonly [53, 50, 103, 8], readonly [47, 58, 112, 9], readonly [46, 67, 115, 8], readonly [40, 75, 123, 8], readonly [39, 83, 127, 9], readonly [35, 92, 132, 8], readonly [35, 100, 134, 8], readonly [30, 108, 142, 9], readonly [30, 117, 143, 8], readonly [30, 125, 144, 8], readonly [31, 133, 143, 9], readonly [32, 142, 138, 8], readonly [34, 150, 138, 8], readonly [36, 158, 137, 9], readonly [37, 167, 134, 8], readonly [44, 175, 117, 8], readonly [50, 183, 105, 9], readonly [85, 192, 33, 8]];
     };
     readonly "grok:swing": {
         readonly id: "grok:swing";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [119, 17, 26, 8], readonly [111, 25, 44, 8], readonly [101, 33, 62, 9], readonly [96, 42, 89, 8], readonly [89, 50, 102, 8], readonly [78, 58, 118, 9], readonly [75, 67, 125, 8], readonly [75, 75, 127, 8], readonly [70, 83, 133, 9], readonly [68, 92, 137, 8], readonly [58, 100, 155, 8], readonly [54, 108, 163, 9], readonly [54, 117, 164, 8], readonly [53, 125, 168, 8], readonly [53, 133, 168, 9], readonly [53, 142, 167, 8], readonly [54, 150, 166, 8], readonly [55, 158, 161, 9], readonly [60, 167, 152, 8], readonly [65, 175, 141, 8], readonly [96, 183, 84, 9], readonly [115, 192, 46, 8]];
+        readonly regions: readonly [readonly [83, 17, 27, 8], readonly [75, 25, 44, 8], readonly [66, 33, 62, 9], readonly [60, 42, 89, 8], readonly [54, 50, 101, 8], readonly [42, 58, 119, 9], readonly [39, 67, 125, 8], readonly [39, 75, 127, 8], readonly [35, 83, 132, 9], readonly [32, 92, 137, 8], readonly [23, 100, 155, 8], readonly [19, 108, 163, 9], readonly [19, 117, 164, 8], readonly [17, 125, 169, 8], readonly [17, 133, 169, 9], readonly [17, 142, 168, 8], readonly [18, 150, 167, 8], readonly [19, 158, 162, 9], readonly [24, 167, 153, 8], readonly [29, 175, 142, 8], readonly [60, 183, 84, 9], readonly [80, 192, 45, 8]];
     };
     readonly "grok:lounge": {
         readonly id: "grok:lounge";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [106, 25, 53, 8], readonly [100, 33, 60, 9], readonly [100, 42, 80, 8], readonly [86, 50, 100, 8], readonly [82, 58, 110, 9], readonly [77, 67, 119, 8], readonly [73, 75, 126, 8], readonly [69, 83, 135, 9], readonly [64, 92, 145, 8], readonly [56, 100, 161, 8], readonly [55, 108, 164, 9], readonly [56, 117, 163, 8], readonly [53, 125, 167, 8], readonly [53, 133, 167, 9], readonly [55, 142, 165, 8], readonly [55, 150, 164, 8], readonly [58, 158, 157, 9], readonly [63, 167, 145, 8], readonly [75, 175, 124, 8], readonly [120, 183, 35, 9]];
+        readonly regions: readonly [readonly [70, 25, 53, 8], readonly [65, 33, 59, 9], readonly [65, 42, 79, 8], readonly [50, 50, 100, 8], readonly [46, 58, 110, 9], readonly [41, 67, 120, 8], readonly [37, 75, 127, 8], readonly [34, 83, 134, 9], readonly [28, 92, 146, 8], readonly [20, 100, 161, 8], readonly [19, 108, 165, 9], readonly [20, 117, 164, 8], readonly [17, 125, 167, 8], readonly [17, 133, 168, 9], readonly [19, 142, 165, 8], readonly [19, 150, 165, 8], readonly [22, 158, 158, 9], readonly [27, 167, 145, 8], readonly [40, 175, 123, 8], readonly [84, 183, 35, 9]];
     };
     readonly "grok:doze": {
         readonly id: "grok:doze";
-        readonly width: 234;
+        readonly width: 191;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [111, 17, 93, 8], readonly [97, 25, 108, 8], readonly [94, 33, 110, 9], readonly [93, 42, 108, 8], readonly [82, 50, 117, 8], readonly [76, 58, 123, 9], readonly [74, 67, 125, 8], readonly [74, 75, 129, 8], readonly [70, 83, 136, 9], readonly [69, 92, 137, 8], readonly [68, 100, 140, 8], readonly [64, 108, 148, 9], readonly [61, 117, 152, 8], readonly [61, 125, 152, 8], readonly [62, 133, 151, 9], readonly [65, 142, 145, 8], readonly [65, 150, 144, 8], readonly [72, 158, 133, 9], readonly [76, 167, 124, 8], readonly [76, 175, 123, 8], readonly [77, 183, 121, 9], readonly [83, 192, 110, 8]];
+        readonly regions: readonly [readonly [75, 17, 93, 8], readonly [62, 25, 107, 8], readonly [58, 33, 111, 9], readonly [57, 42, 108, 8], readonly [46, 50, 118, 8], readonly [40, 58, 123, 9], readonly [38, 67, 125, 8], readonly [38, 75, 130, 8], readonly [34, 83, 136, 9], readonly [33, 92, 137, 8], readonly [32, 100, 140, 8], readonly [28, 108, 148, 9], readonly [25, 117, 153, 8], readonly [25, 125, 153, 8], readonly [26, 133, 151, 9], readonly [29, 142, 146, 8], readonly [29, 150, 145, 8], readonly [36, 158, 133, 9], readonly [40, 167, 124, 8], readonly [40, 175, 123, 8], readonly [41, 183, 122, 9], readonly [48, 192, 110, 8]];
     };
     readonly qwen: {
         readonly id: "qwen";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [91, 0, 160, 8], readonly [80, 8, 165, 9], readonly [11, 17, 268, 8], readonly [11, 25, 268, 8], readonly [15, 33, 264, 9], readonly [16, 42, 241, 8], readonly [9, 50, 263, 8], readonly [4, 58, 275, 9], readonly [4, 67, 275, 8], readonly [3, 75, 276, 8], readonly [0, 83, 279, 9], readonly [0, 92, 275, 8], readonly [0, 100, 279, 8], readonly [0, 108, 279, 9], readonly [0, 117, 279, 8], readonly [0, 125, 278, 8], readonly [1, 133, 255, 9], readonly [0, 142, 257, 8], readonly [0, 150, 268, 8], readonly [1, 158, 267, 9], readonly [1, 167, 261, 8], readonly [12, 175, 245, 8], readonly [10, 183, 253, 9], readonly [10, 192, 253, 8]];
+        readonly regions: readonly [readonly [89, 0, 151, 8], readonly [79, 8, 161, 9], readonly [9, 17, 225, 8], readonly [9, 25, 227, 8], readonly [13, 33, 227, 9], readonly [14, 42, 226, 8], readonly [7, 50, 233, 8], readonly [2, 58, 238, 9], readonly [2, 67, 232, 8], readonly [1, 75, 239, 8], readonly [0, 83, 240, 9], readonly [0, 92, 240, 8], readonly [0, 100, 240, 8], readonly [0, 108, 240, 9], readonly [0, 117, 239, 8], readonly [0, 125, 240, 8], readonly [0, 133, 240, 9], readonly [0, 142, 240, 8], readonly [0, 150, 240, 8], readonly [0, 158, 240, 9], readonly [0, 167, 240, 8], readonly [10, 175, 230, 8], readonly [9, 183, 226, 9], readonly [9, 192, 208, 8]];
     };
     readonly "qwen:idle": {
         readonly id: "qwen:idle";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [131, 17, 12, 8], readonly [108, 25, 40, 8], readonly [96, 33, 61, 9], readonly [92, 42, 77, 8], readonly [87, 50, 87, 8], readonly [84, 58, 95, 9], readonly [79, 67, 102, 8], readonly [78, 75, 104, 8], readonly [77, 83, 107, 9], readonly [77, 92, 111, 8], readonly [83, 100, 105, 8], readonly [78, 108, 118, 9], readonly [73, 117, 128, 8], readonly [72, 125, 129, 8], readonly [68, 133, 135, 9], readonly [68, 142, 135, 8], readonly [71, 150, 129, 8], readonly [76, 158, 118, 9], readonly [86, 167, 97, 8], readonly [115, 175, 38, 8], readonly [118, 183, 32, 9]];
+        readonly regions: readonly [readonly [129, 17, 12, 8], readonly [106, 25, 41, 8], readonly [94, 33, 62, 9], readonly [90, 42, 77, 8], readonly [86, 50, 86, 8], readonly [82, 58, 95, 9], readonly [77, 67, 103, 8], readonly [76, 75, 104, 8], readonly [76, 83, 106, 9], readonly [76, 92, 110, 8], readonly [81, 100, 105, 8], readonly [76, 108, 118, 9], readonly [71, 117, 128, 8], readonly [70, 125, 129, 8], readonly [67, 133, 134, 9], readonly [67, 142, 134, 8], readonly [69, 150, 129, 8], readonly [75, 158, 117, 9], readonly [84, 167, 97, 8], readonly [113, 175, 38, 8], readonly [116, 183, 32, 9]];
     };
     readonly "qwen:waiting": {
         readonly id: "qwen:waiting";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [99, 25, 70, 8], readonly [89, 33, 86, 9], readonly [85, 42, 90, 8], readonly [78, 50, 101, 8], readonly [71, 58, 112, 9], readonly [67, 67, 119, 8], readonly [57, 75, 132, 8], readonly [57, 83, 133, 9], readonly [57, 92, 133, 8], readonly [44, 100, 146, 8], readonly [34, 108, 162, 9], readonly [34, 117, 167, 8], readonly [28, 125, 175, 8], readonly [28, 133, 175, 9], readonly [31, 142, 174, 8], readonly [34, 150, 171, 8], readonly [43, 158, 156, 9], readonly [51, 167, 144, 8], readonly [86, 175, 100, 8], readonly [95, 183, 56, 9]];
+        readonly regions: readonly [readonly [97, 25, 70, 8], readonly [88, 33, 85, 9], readonly [83, 42, 90, 8], readonly [77, 50, 100, 8], readonly [69, 58, 112, 9], readonly [66, 67, 118, 8], readonly [56, 75, 131, 8], readonly [55, 83, 133, 9], readonly [55, 92, 133, 8], readonly [42, 100, 146, 8], readonly [32, 108, 162, 9], readonly [32, 117, 168, 8], readonly [26, 125, 175, 8], readonly [26, 133, 176, 9], readonly [30, 142, 173, 8], readonly [32, 150, 171, 8], readonly [41, 158, 156, 9], readonly [49, 167, 144, 8], readonly [84, 175, 100, 8], readonly [93, 183, 56, 9]];
     };
     readonly "qwen:running": {
         readonly id: "qwen:running";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [91, 0, 71, 8], readonly [80, 8, 83, 9], readonly [74, 17, 108, 8], readonly [66, 25, 126, 8], readonly [62, 33, 137, 9], readonly [59, 42, 144, 8], readonly [59, 50, 150, 8], readonly [55, 58, 156, 9], readonly [55, 67, 158, 8], readonly [55, 75, 158, 8], readonly [54, 83, 157, 9], readonly [55, 92, 155, 8], readonly [55, 100, 160, 8], readonly [3, 108, 215, 9], readonly [3, 117, 224, 8], readonly [4, 125, 236, 8], readonly [6, 133, 236, 9], readonly [8, 142, 234, 8], readonly [9, 150, 233, 8], readonly [11, 158, 231, 9], readonly [13, 167, 227, 8], readonly [14, 175, 226, 8], readonly [16, 183, 221, 9], readonly [25, 192, 194, 8]];
+        readonly regions: readonly [readonly [89, 0, 71, 8], readonly [79, 8, 83, 9], readonly [73, 17, 107, 8], readonly [64, 25, 126, 8], readonly [60, 33, 137, 9], readonly [58, 42, 143, 8], readonly [57, 50, 150, 8], readonly [54, 58, 155, 9], readonly [54, 67, 157, 8], readonly [53, 75, 158, 8], readonly [52, 83, 157, 9], readonly [54, 92, 155, 8], readonly [54, 100, 159, 8], readonly [1, 108, 215, 9], readonly [1, 117, 225, 8], readonly [2, 125, 237, 8], readonly [4, 133, 236, 9], readonly [6, 142, 234, 8], readonly [7, 150, 233, 8], readonly [9, 158, 231, 9], readonly [11, 167, 227, 8], readonly [13, 175, 225, 8], readonly [14, 183, 221, 9], readonly [23, 192, 194, 8]];
     };
     readonly "qwen:running-right": {
         readonly id: "qwen:running-right";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [113, 17, 17, 8], readonly [94, 25, 54, 8], readonly [86, 33, 68, 9], readonly [77, 42, 90, 8], readonly [76, 50, 97, 8], readonly [70, 58, 108, 9], readonly [66, 67, 115, 8], readonly [64, 75, 117, 8], readonly [59, 83, 125, 9], readonly [59, 92, 129, 8], readonly [59, 100, 139, 8], readonly [64, 108, 136, 9], readonly [63, 117, 142, 8], readonly [57, 125, 148, 8], readonly [56, 133, 149, 9], readonly [57, 142, 148, 8], readonly [61, 150, 138, 8], readonly [66, 158, 132, 9], readonly [72, 167, 117, 8], readonly [79, 175, 98, 8], readonly [110, 183, 41, 9]];
+        readonly regions: readonly [readonly [111, 17, 17, 8], readonly [93, 25, 53, 8], readonly [84, 33, 68, 9], readonly [76, 42, 89, 8], readonly [74, 50, 97, 8], readonly [68, 58, 109, 9], readonly [64, 67, 115, 8], readonly [62, 75, 118, 8], readonly [57, 83, 125, 9], readonly [57, 92, 129, 8], readonly [57, 100, 140, 8], readonly [63, 108, 135, 9], readonly [62, 117, 141, 8], readonly [55, 125, 148, 8], readonly [54, 133, 150, 9], readonly [55, 142, 149, 8], readonly [60, 150, 138, 8], readonly [64, 158, 132, 9], readonly [70, 167, 117, 8], readonly [77, 175, 98, 8], readonly [108, 183, 41, 9]];
     };
     readonly "qwen:running-left": {
         readonly id: "qwen:running-left";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [149, 17, 17, 8], readonly [131, 25, 54, 8], readonly [125, 33, 68, 9], readonly [112, 42, 90, 8], readonly [106, 50, 97, 8], readonly [101, 58, 108, 9], readonly [98, 67, 115, 8], readonly [98, 75, 117, 8], readonly [95, 83, 125, 9], readonly [91, 92, 129, 8], readonly [81, 100, 139, 8], readonly [79, 108, 136, 9], readonly [74, 117, 142, 8], readonly [74, 125, 148, 8], readonly [74, 133, 149, 9], readonly [74, 142, 148, 8], readonly [80, 150, 138, 8], readonly [81, 158, 132, 9], readonly [90, 167, 117, 8], readonly [102, 175, 98, 8], readonly [128, 183, 41, 9]];
+        readonly regions: readonly [readonly [112, 17, 17, 8], readonly [94, 25, 53, 8], readonly [88, 33, 68, 9], readonly [75, 42, 89, 8], readonly [69, 50, 97, 8], readonly [63, 58, 109, 9], readonly [61, 67, 115, 8], readonly [60, 75, 118, 8], readonly [58, 83, 125, 9], readonly [54, 92, 129, 8], readonly [43, 100, 140, 8], readonly [42, 108, 135, 9], readonly [37, 117, 141, 8], readonly [37, 125, 148, 8], readonly [36, 133, 150, 9], readonly [36, 142, 149, 8], readonly [42, 150, 138, 8], readonly [44, 158, 132, 9], readonly [53, 167, 117, 8], readonly [65, 175, 98, 8], readonly [91, 183, 41, 9]];
     };
     readonly "qwen:waving": {
         readonly id: "qwen:waving";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [110, 25, 56, 8], readonly [101, 33, 66, 9], readonly [93, 42, 81, 8], readonly [88, 50, 94, 8], readonly [82, 58, 104, 9], readonly [79, 67, 110, 8], readonly [76, 75, 114, 8], readonly [76, 83, 115, 9], readonly [76, 92, 114, 8], readonly [72, 100, 121, 8], readonly [64, 108, 137, 9], readonly [63, 117, 144, 8], readonly [63, 125, 144, 8], readonly [64, 133, 147, 9], readonly [66, 142, 145, 8], readonly [69, 150, 138, 8], readonly [75, 158, 129, 9], readonly [84, 167, 114, 8], readonly [93, 175, 95, 8], readonly [117, 183, 34, 9]];
+        readonly regions: readonly [readonly [108, 25, 56, 8], readonly [99, 33, 66, 9], readonly [91, 42, 81, 8], readonly [87, 50, 93, 8], readonly [80, 58, 104, 9], readonly [77, 67, 110, 8], readonly [74, 75, 114, 8], readonly [74, 83, 115, 9], readonly [74, 92, 114, 8], readonly [70, 100, 121, 8], readonly [62, 108, 138, 9], readonly [61, 117, 144, 8], readonly [61, 125, 144, 8], readonly [62, 133, 147, 9], readonly [64, 142, 145, 8], readonly [68, 150, 137, 8], readonly [73, 158, 129, 9], readonly [82, 167, 114, 8], readonly [92, 175, 94, 8], readonly [115, 183, 34, 9]];
     };
     readonly "qwen:jumping": {
         readonly id: "qwen:jumping";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [122, 8, 25, 9], readonly [102, 17, 58, 8], readonly [95, 25, 65, 8], readonly [88, 33, 84, 9], readonly [84, 42, 94, 8], readonly [79, 50, 103, 8], readonly [74, 58, 111, 9], readonly [70, 67, 116, 8], readonly [70, 75, 117, 8], readonly [67, 83, 124, 9], readonly [63, 92, 135, 8], readonly [63, 100, 143, 8], readonly [59, 108, 151, 9], readonly [56, 117, 156, 8], readonly [56, 125, 157, 8], readonly [59, 133, 154, 9], readonly [59, 142, 153, 8], readonly [61, 150, 151, 8], readonly [64, 158, 145, 9], readonly [67, 167, 136, 8], readonly [72, 175, 124, 8], readonly [86, 183, 103, 9]];
+        readonly regions: readonly [readonly [120, 8, 25, 9], readonly [100, 17, 58, 8], readonly [94, 25, 64, 8], readonly [86, 33, 85, 9], readonly [82, 42, 95, 8], readonly [77, 50, 103, 8], readonly [73, 58, 110, 9], readonly [68, 67, 116, 8], readonly [68, 75, 117, 8], readonly [65, 83, 124, 9], readonly [61, 92, 135, 8], readonly [61, 100, 143, 8], readonly [57, 108, 151, 9], readonly [55, 117, 155, 8], readonly [55, 125, 156, 8], readonly [57, 133, 154, 9], readonly [57, 142, 153, 8], readonly [59, 150, 151, 8], readonly [62, 158, 146, 9], readonly [65, 167, 137, 8], readonly [70, 175, 124, 8], readonly [84, 183, 103, 9]];
     };
     readonly "qwen:failed": {
         readonly id: "qwen:failed";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [110, 25, 38, 8], readonly [98, 33, 56, 9], readonly [91, 42, 76, 8], readonly [83, 50, 90, 8], readonly [80, 58, 98, 9], readonly [78, 67, 103, 8], readonly [75, 75, 107, 8], readonly [70, 83, 114, 9], readonly [69, 92, 120, 8], readonly [68, 100, 133, 8], readonly [68, 108, 139, 9], readonly [67, 117, 145, 8], readonly [60, 125, 153, 8], readonly [59, 133, 154, 9], readonly [59, 142, 152, 8], readonly [63, 150, 145, 8], readonly [66, 158, 139, 9], readonly [73, 167, 124, 8], readonly [81, 175, 107, 8], readonly [99, 183, 52, 9]];
+        readonly regions: readonly [readonly [108, 25, 38, 8], readonly [96, 33, 56, 9], readonly [89, 42, 76, 8], readonly [81, 50, 90, 8], readonly [78, 58, 99, 9], readonly [76, 67, 103, 8], readonly [73, 75, 107, 8], readonly [68, 83, 114, 9], readonly [68, 92, 119, 8], readonly [67, 100, 132, 8], readonly [67, 108, 138, 9], readonly [65, 117, 145, 8], readonly [58, 125, 153, 8], readonly [57, 133, 154, 9], readonly [58, 142, 151, 8], readonly [62, 150, 144, 8], readonly [64, 158, 140, 9], readonly [71, 167, 124, 8], readonly [79, 175, 107, 8], readonly [97, 183, 52, 9]];
     };
     readonly "qwen:drag": {
         readonly id: "qwen:drag";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [123, 17, 20, 8], readonly [103, 25, 50, 8], readonly [90, 33, 70, 9], readonly [86, 42, 84, 8], readonly [83, 50, 92, 8], readonly [79, 58, 102, 9], readonly [73, 67, 111, 8], readonly [73, 75, 111, 8], readonly [74, 83, 116, 9], readonly [74, 92, 117, 8], readonly [73, 100, 128, 8], readonly [69, 108, 136, 9], readonly [69, 117, 136, 8], readonly [69, 125, 136, 8], readonly [69, 133, 136, 9], readonly [70, 142, 133, 8], readonly [76, 150, 121, 8], readonly [83, 158, 107, 9], readonly [102, 167, 74, 8], readonly [106, 175, 39, 8]];
+        readonly regions: readonly [readonly [121, 17, 20, 8], readonly [101, 25, 50, 8], readonly [88, 33, 70, 9], readonly [85, 42, 83, 8], readonly [82, 50, 91, 8], readonly [78, 58, 101, 9], readonly [71, 67, 111, 8], readonly [71, 75, 111, 8], readonly [72, 83, 116, 9], readonly [72, 92, 118, 8], readonly [71, 100, 128, 8], readonly [67, 108, 136, 9], readonly [67, 117, 136, 8], readonly [67, 125, 137, 8], readonly [67, 133, 137, 9], readonly [69, 142, 132, 8], readonly [74, 150, 121, 8], readonly [82, 158, 106, 9], readonly [100, 167, 75, 8], readonly [104, 175, 39, 8]];
     };
     readonly "qwen:sleep-intro": {
         readonly id: "qwen:sleep-intro";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [101, 25, 60, 8], readonly [88, 33, 74, 9], readonly [82, 42, 111, 8], readonly [74, 50, 120, 8], readonly [73, 58, 121, 9], readonly [68, 67, 122, 8], readonly [67, 75, 123, 8], readonly [65, 83, 125, 9], readonly [65, 92, 125, 8], readonly [67, 100, 127, 8], readonly [68, 108, 131, 9], readonly [69, 117, 136, 8], readonly [67, 125, 140, 8], readonly [65, 133, 142, 9], readonly [63, 142, 144, 8], readonly [63, 150, 144, 8], readonly [67, 158, 132, 9], readonly [75, 167, 119, 8], readonly [88, 175, 68, 8], readonly [116, 183, 37, 9]];
+        readonly regions: readonly [readonly [99, 25, 60, 8], readonly [86, 33, 74, 9], readonly [80, 42, 112, 8], readonly [72, 50, 120, 8], readonly [71, 58, 121, 9], readonly [67, 67, 121, 8], readonly [65, 75, 123, 8], readonly [64, 83, 124, 9], readonly [63, 92, 126, 8], readonly [66, 100, 127, 8], readonly [66, 108, 131, 9], readonly [68, 117, 135, 8], readonly [65, 125, 141, 8], readonly [64, 133, 142, 9], readonly [62, 142, 144, 8], readonly [62, 150, 144, 8], readonly [65, 158, 132, 9], readonly [73, 167, 119, 8], readonly [86, 175, 68, 8], readonly [114, 183, 37, 9]];
     };
     readonly "qwen:sleep": {
         readonly id: "qwen:sleep";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [111, 25, 89, 8], readonly [98, 33, 102, 9], readonly [90, 42, 110, 8], readonly [86, 50, 109, 8], readonly [84, 58, 110, 9], readonly [79, 67, 102, 8], readonly [78, 75, 101, 8], readonly [75, 83, 109, 9], readonly [75, 92, 111, 8], readonly [76, 100, 114, 8], readonly [80, 108, 121, 9], readonly [75, 117, 126, 8], readonly [75, 125, 131, 8], readonly [69, 133, 138, 9], readonly [69, 142, 138, 8], readonly [69, 150, 133, 8], readonly [74, 158, 127, 9], readonly [85, 167, 105, 8], readonly [103, 175, 54, 8], readonly [121, 183, 32, 9]];
+        readonly regions: readonly [readonly [109, 25, 89, 8], readonly [96, 33, 102, 9], readonly [89, 42, 109, 8], readonly [84, 50, 109, 8], readonly [82, 58, 110, 9], readonly [77, 67, 103, 8], readonly [77, 75, 101, 8], readonly [74, 83, 109, 9], readonly [74, 92, 110, 8], readonly [74, 100, 114, 8], readonly [78, 108, 121, 9], readonly [73, 117, 127, 8], readonly [73, 125, 131, 8], readonly [67, 133, 138, 9], readonly [67, 142, 138, 8], readonly [68, 150, 132, 8], readonly [73, 158, 126, 9], readonly [83, 167, 105, 8], readonly [101, 175, 54, 8], readonly [120, 183, 32, 9]];
     };
     readonly "qwen:standup": {
         readonly id: "qwen:standup";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [102, 25, 66, 8], readonly [92, 33, 78, 9], readonly [86, 42, 108, 8], readonly [82, 50, 112, 8], readonly [79, 58, 114, 9], readonly [75, 67, 114, 8], readonly [73, 75, 117, 8], readonly [71, 83, 119, 9], readonly [72, 92, 118, 8], readonly [73, 100, 121, 8], readonly [77, 108, 120, 9], readonly [71, 117, 132, 8], readonly [71, 125, 134, 8], readonly [69, 133, 136, 9], readonly [69, 142, 136, 8], readonly [69, 150, 136, 8], readonly [77, 158, 122, 9], readonly [87, 167, 106, 8], readonly [115, 175, 41, 8], readonly [118, 183, 35, 9]];
+        readonly regions: readonly [readonly [101, 25, 65, 8], readonly [90, 33, 78, 9], readonly [84, 42, 108, 8], readonly [81, 50, 111, 8], readonly [77, 58, 115, 9], readonly [73, 67, 115, 8], readonly [71, 75, 117, 8], readonly [69, 83, 119, 9], readonly [70, 92, 118, 8], readonly [71, 100, 121, 8], readonly [75, 108, 121, 9], readonly [70, 117, 131, 8], readonly [69, 125, 134, 8], readonly [67, 133, 136, 9], readonly [67, 142, 136, 8], readonly [67, 150, 136, 8], readonly [76, 158, 121, 9], readonly [86, 167, 106, 8], readonly [113, 175, 41, 8], readonly [116, 183, 35, 9]];
     };
     readonly "qwen:perk": {
         readonly id: "qwen:perk";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [180, 0, 71, 8], readonly [174, 8, 71, 9], readonly [11, 17, 268, 8], readonly [11, 25, 268, 8], readonly [15, 33, 264, 9], readonly [16, 42, 241, 8], readonly [9, 50, 263, 8], readonly [4, 58, 275, 9], readonly [4, 67, 275, 8], readonly [3, 75, 276, 8], readonly [0, 83, 279, 9], readonly [0, 92, 275, 8], readonly [0, 100, 279, 8], readonly [0, 108, 279, 9], readonly [0, 117, 279, 8], readonly [0, 125, 278, 8], readonly [1, 133, 255, 9], readonly [0, 142, 257, 8], readonly [0, 150, 268, 8], readonly [1, 158, 267, 9], readonly [1, 167, 261, 8], readonly [12, 175, 245, 8], readonly [10, 183, 253, 9], readonly [10, 192, 253, 8]];
+        readonly regions: readonly [readonly [179, 0, 61, 8], readonly [172, 8, 68, 9], readonly [9, 17, 225, 8], readonly [9, 25, 227, 8], readonly [13, 33, 227, 9], readonly [14, 42, 226, 8], readonly [7, 50, 233, 8], readonly [2, 58, 238, 9], readonly [2, 67, 232, 8], readonly [1, 75, 239, 8], readonly [0, 83, 240, 9], readonly [0, 92, 240, 8], readonly [0, 100, 240, 8], readonly [0, 108, 240, 9], readonly [0, 117, 239, 8], readonly [0, 125, 240, 8], readonly [0, 133, 240, 9], readonly [0, 142, 240, 8], readonly [0, 150, 240, 8], readonly [0, 158, 240, 9], readonly [0, 167, 240, 8], readonly [10, 175, 230, 8], readonly [9, 183, 140, 9], readonly [9, 192, 64, 8]];
     };
     readonly "qwen:knock": {
         readonly id: "qwen:knock";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [125, 8, 44, 9], readonly [108, 17, 62, 8], readonly [100, 25, 73, 8], readonly [90, 33, 94, 9], readonly [77, 42, 113, 8], readonly [67, 50, 125, 8], readonly [63, 58, 141, 9], readonly [64, 67, 141, 8], readonly [60, 75, 147, 8], readonly [57, 83, 151, 9], readonly [57, 92, 151, 8], readonly [57, 100, 150, 8], readonly [57, 108, 150, 9], readonly [57, 117, 154, 8], readonly [58, 125, 155, 8], readonly [61, 133, 155, 9], readonly [61, 142, 155, 8], readonly [66, 150, 145, 8], readonly [71, 158, 138, 9], readonly [80, 167, 121, 8], readonly [89, 175, 103, 8], readonly [116, 183, 37, 9]];
+        readonly regions: readonly [readonly [123, 8, 44, 9], readonly [106, 17, 62, 8], readonly [98, 25, 73, 8], readonly [89, 33, 93, 9], readonly [75, 42, 113, 8], readonly [65, 50, 126, 8], readonly [61, 58, 141, 9], readonly [61, 67, 142, 8], readonly [59, 75, 146, 8], readonly [56, 83, 150, 9], readonly [55, 92, 151, 8], readonly [55, 100, 151, 8], readonly [55, 108, 150, 9], readonly [56, 117, 153, 8], readonly [56, 125, 155, 8], readonly [59, 133, 155, 9], readonly [59, 142, 155, 8], readonly [65, 150, 144, 8], readonly [69, 158, 138, 9], readonly [78, 167, 121, 8], readonly [87, 175, 103, 8], readonly [114, 183, 37, 9]];
     };
     readonly "qwen:peek": {
         readonly id: "qwen:peek";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [127, 8, 27, 9], readonly [115, 17, 43, 8], readonly [103, 25, 59, 8], readonly [94, 33, 79, 9], readonly [89, 42, 88, 8], readonly [84, 50, 96, 8], readonly [83, 58, 99, 9], readonly [76, 67, 106, 8], readonly [76, 75, 106, 8], readonly [76, 83, 112, 9], readonly [74, 92, 115, 8], readonly [69, 100, 128, 8], readonly [67, 108, 136, 9], readonly [68, 117, 137, 8], readonly [66, 125, 140, 8], readonly [66, 133, 140, 9], readonly [68, 142, 135, 8], readonly [71, 150, 128, 8], readonly [73, 158, 124, 9], readonly [73, 167, 124, 8], readonly [75, 175, 117, 8], readonly [82, 183, 104, 9], readonly [118, 192, 32, 8]];
+        readonly regions: readonly [readonly [126, 8, 26, 9], readonly [113, 17, 43, 8], readonly [101, 25, 59, 8], readonly [92, 33, 79, 9], readonly [88, 42, 88, 8], readonly [82, 50, 97, 8], readonly [81, 58, 99, 9], readonly [75, 67, 105, 8], readonly [74, 75, 106, 8], readonly [74, 83, 112, 9], readonly [72, 92, 115, 8], readonly [67, 100, 128, 8], readonly [66, 108, 135, 9], readonly [66, 117, 137, 8], readonly [65, 125, 140, 8], readonly [65, 133, 139, 9], readonly [67, 142, 134, 8], readonly [70, 150, 127, 8], readonly [71, 158, 125, 9], readonly [71, 167, 124, 8], readonly [73, 175, 117, 8], readonly [80, 183, 104, 9], readonly [116, 192, 33, 8]];
     };
     readonly "qwen:swing": {
         readonly id: "qwen:swing";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [121, 17, 24, 8], readonly [106, 25, 45, 8], readonly [95, 33, 77, 9], readonly [89, 42, 84, 8], readonly [83, 50, 94, 8], readonly [74, 58, 118, 9], readonly [70, 67, 125, 8], readonly [70, 75, 128, 8], readonly [70, 83, 128, 9], readonly [68, 92, 126, 8], readonly [66, 100, 128, 8], readonly [66, 108, 136, 9], readonly [62, 117, 146, 8], readonly [58, 125, 152, 8], readonly [57, 133, 156, 9], readonly [57, 142, 157, 8], readonly [59, 150, 155, 8], readonly [63, 158, 149, 9], readonly [68, 167, 140, 8], readonly [74, 175, 130, 8], readonly [86, 183, 106, 9], readonly [111, 192, 45, 8]];
+        readonly regions: readonly [readonly [119, 17, 24, 8], readonly [104, 25, 45, 8], readonly [93, 33, 77, 9], readonly [87, 42, 85, 8], readonly [81, 50, 94, 8], readonly [72, 58, 118, 9], readonly [68, 67, 125, 8], readonly [68, 75, 128, 8], readonly [68, 83, 128, 9], readonly [66, 92, 126, 8], readonly [64, 100, 128, 8], readonly [64, 108, 137, 9], readonly [61, 117, 145, 8], readonly [56, 125, 152, 8], readonly [55, 133, 156, 9], readonly [55, 142, 158, 8], readonly [57, 150, 156, 8], readonly [62, 158, 149, 9], readonly [66, 167, 140, 8], readonly [72, 175, 130, 8], readonly [84, 183, 106, 9], readonly [109, 192, 46, 8]];
     };
     readonly "qwen:lounge": {
         readonly id: "qwen:lounge";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [104, 25, 61, 8], readonly [93, 33, 80, 9], readonly [87, 42, 86, 8], readonly [80, 50, 101, 8], readonly [78, 58, 110, 9], readonly [73, 67, 117, 8], readonly [73, 75, 120, 8], readonly [69, 83, 124, 9], readonly [67, 92, 126, 8], readonly [66, 100, 134, 8], readonly [67, 108, 138, 9], readonly [61, 117, 148, 8], readonly [59, 125, 151, 8], readonly [59, 133, 153, 9], readonly [59, 142, 154, 8], readonly [61, 150, 151, 8], readonly [65, 158, 144, 9], readonly [69, 167, 135, 8], readonly [74, 175, 123, 8], readonly [92, 183, 94, 9]];
+        readonly regions: readonly [readonly [103, 25, 60, 8], readonly [91, 33, 80, 9], readonly [85, 42, 86, 8], readonly [78, 50, 101, 8], readonly [76, 58, 110, 9], readonly [72, 67, 116, 8], readonly [71, 75, 120, 8], readonly [67, 83, 124, 9], readonly [66, 92, 125, 8], readonly [64, 100, 134, 8], readonly [65, 108, 138, 9], readonly [59, 117, 149, 8], readonly [57, 125, 151, 8], readonly [57, 133, 153, 9], readonly [57, 142, 154, 8], readonly [59, 150, 152, 8], readonly [63, 158, 144, 9], readonly [67, 167, 135, 8], readonly [72, 175, 123, 8], readonly [90, 183, 94, 9]];
     };
     readonly "qwen:doze": {
         readonly id: "qwen:doze";
-        readonly width: 279;
+        readonly width: 240;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [114, 17, 85, 8], readonly [100, 25, 100, 8], readonly [88, 33, 112, 9], readonly [83, 42, 114, 8], readonly [76, 50, 118, 8], readonly [74, 58, 119, 9], readonly [69, 67, 118, 8], readonly [69, 75, 118, 8], readonly [67, 83, 121, 9], readonly [67, 92, 124, 8], readonly [69, 100, 130, 8], readonly [69, 108, 133, 9], readonly [70, 117, 134, 8], readonly [68, 125, 139, 8], readonly [66, 133, 141, 9], readonly [65, 142, 141, 8], readonly [65, 150, 138, 8], readonly [74, 158, 126, 9], readonly [72, 167, 122, 8], readonly [72, 175, 122, 8], readonly [73, 183, 121, 9], readonly [79, 192, 110, 8]];
+        readonly regions: readonly [readonly [112, 17, 86, 8], readonly [98, 25, 100, 8], readonly [86, 33, 112, 9], readonly [81, 42, 114, 8], readonly [74, 50, 118, 8], readonly [72, 58, 120, 9], readonly [68, 67, 117, 8], readonly [68, 75, 117, 8], readonly [66, 83, 120, 9], readonly [66, 92, 123, 8], readonly [67, 100, 130, 8], readonly [67, 108, 133, 9], readonly [68, 117, 135, 8], readonly [66, 125, 139, 8], readonly [64, 133, 141, 9], readonly [63, 142, 141, 8], readonly [63, 150, 138, 8], readonly [72, 158, 126, 9], readonly [70, 167, 122, 8], readonly [70, 175, 123, 8], readonly [71, 183, 121, 9], readonly [77, 192, 110, 8]];
     };
     readonly qwq: {
         readonly id: "qwq";
@@ -1737,155 +1737,155 @@ export declare const measuredPetEnvelopes: {
     };
     readonly glm: {
         readonly id: "glm";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [42, 8, 110, 9], readonly [35, 17, 132, 8], readonly [30, 25, 138, 8], readonly [24, 33, 150, 9], readonly [16, 42, 160, 8], readonly [14, 50, 173, 8], readonly [2, 58, 185, 9], readonly [2, 67, 182, 8], readonly [6, 75, 172, 8], readonly [13, 83, 163, 9], readonly [21, 92, 155, 8], readonly [21, 100, 154, 8], readonly [18, 108, 157, 9], readonly [14, 117, 167, 8], readonly [10, 125, 171, 8], readonly [10, 133, 171, 9], readonly [12, 142, 166, 8], readonly [15, 150, 162, 8], readonly [17, 158, 159, 9], readonly [24, 167, 143, 8], readonly [29, 175, 133, 8], readonly [39, 183, 123, 9], readonly [47, 192, 110, 8]];
+        readonly regions: readonly [readonly [35, 8, 110, 9], readonly [28, 17, 132, 8], readonly [23, 25, 138, 8], readonly [23, 33, 144, 9], readonly [9, 42, 160, 8], readonly [7, 50, 173, 8], readonly [0, 58, 180, 9], readonly [0, 67, 178, 8], readonly [0, 75, 172, 8], readonly [6, 83, 163, 9], readonly [14, 92, 155, 8], readonly [14, 100, 154, 8], readonly [14, 108, 154, 9], readonly [16, 117, 158, 8], readonly [14, 125, 161, 8], readonly [13, 133, 162, 9], readonly [11, 142, 160, 8], readonly [10, 150, 160, 8], readonly [10, 158, 159, 9], readonly [24, 167, 136, 8], readonly [33, 175, 123, 8], readonly [34, 183, 121, 9], readonly [40, 192, 110, 8]];
     };
     readonly "glm:idle": {
         readonly id: "glm:idle";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [41, 25, 119, 8], readonly [36, 33, 129, 9], readonly [36, 42, 129, 8], readonly [37, 50, 127, 8], readonly [40, 58, 121, 9], readonly [45, 67, 110, 8], readonly [46, 75, 111, 8], readonly [45, 83, 112, 9], readonly [45, 92, 111, 8], readonly [42, 100, 116, 8], readonly [35, 108, 135, 9], readonly [30, 117, 142, 8], readonly [30, 125, 143, 8], readonly [29, 133, 144, 9], readonly [29, 142, 142, 8], readonly [33, 150, 132, 8], readonly [43, 158, 114, 9], readonly [64, 167, 86, 8], readonly [82, 175, 59, 8], readonly [83, 183, 30, 9]];
+        readonly regions: readonly [readonly [34, 25, 120, 8], readonly [30, 33, 129, 9], readonly [30, 42, 129, 8], readonly [30, 50, 128, 8], readonly [33, 58, 121, 9], readonly [38, 67, 110, 8], readonly [39, 75, 111, 8], readonly [38, 83, 112, 9], readonly [38, 92, 111, 8], readonly [36, 100, 115, 8], readonly [28, 108, 135, 9], readonly [23, 117, 142, 8], readonly [23, 125, 143, 8], readonly [22, 133, 144, 9], readonly [22, 142, 143, 8], readonly [26, 150, 133, 8], readonly [36, 158, 114, 9], readonly [57, 167, 86, 8], readonly [76, 175, 58, 8], readonly [76, 183, 30, 9]];
     };
     readonly "glm:waiting": {
         readonly id: "glm:waiting";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [54, 25, 89, 8], readonly [33, 33, 131, 9], readonly [16, 42, 157, 8], readonly [14, 50, 164, 8], readonly [2, 58, 176, 9], readonly [2, 67, 173, 8], readonly [6, 75, 164, 8], readonly [13, 83, 150, 9], readonly [21, 92, 143, 8], readonly [21, 100, 143, 8], readonly [21, 108, 142, 9], readonly [25, 117, 136, 8], readonly [21, 125, 142, 8], readonly [20, 133, 144, 9], readonly [18, 142, 148, 8], readonly [17, 150, 149, 8], readonly [17, 158, 148, 9], readonly [31, 167, 120, 8], readonly [50, 175, 89, 8], readonly [74, 183, 44, 9]];
+        readonly regions: readonly [readonly [47, 25, 89, 8], readonly [26, 33, 131, 9], readonly [9, 42, 157, 8], readonly [7, 50, 164, 8], readonly [0, 58, 171, 9], readonly [0, 67, 168, 8], readonly [0, 75, 163, 8], readonly [6, 83, 150, 9], readonly [14, 92, 143, 8], readonly [14, 100, 143, 8], readonly [14, 108, 142, 9], readonly [18, 117, 137, 8], readonly [14, 125, 142, 8], readonly [13, 133, 144, 9], readonly [11, 142, 148, 8], readonly [10, 150, 149, 8], readonly [10, 158, 148, 9], readonly [24, 167, 120, 8], readonly [44, 175, 89, 8], readonly [67, 183, 44, 9]];
     };
     readonly "glm:running": {
         readonly id: "glm:running";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [135, 17, 10, 8], readonly [43, 25, 109, 8], readonly [37, 33, 128, 9], readonly [37, 42, 128, 8], readonly [38, 50, 125, 8], readonly [40, 58, 120, 9], readonly [45, 67, 110, 8], readonly [50, 75, 103, 8], readonly [47, 83, 107, 9], readonly [47, 92, 107, 8], readonly [38, 100, 120, 8], readonly [28, 108, 136, 9], readonly [28, 117, 138, 8], readonly [29, 125, 138, 8], readonly [31, 133, 137, 9], readonly [33, 142, 135, 8], readonly [35, 150, 128, 8], readonly [38, 158, 119, 9], readonly [62, 167, 94, 8], readonly [82, 175, 68, 8], readonly [83, 183, 60, 9]];
+        readonly regions: readonly [readonly [128, 17, 10, 8], readonly [36, 25, 110, 8], readonly [30, 33, 128, 9], readonly [30, 42, 128, 8], readonly [31, 50, 125, 8], readonly [33, 58, 121, 9], readonly [39, 67, 109, 8], readonly [43, 75, 104, 8], readonly [40, 83, 107, 9], readonly [40, 92, 107, 8], readonly [31, 100, 121, 8], readonly [21, 108, 136, 9], readonly [21, 117, 139, 8], readonly [23, 125, 138, 8], readonly [24, 133, 137, 9], readonly [27, 142, 134, 8], readonly [28, 150, 128, 8], readonly [31, 158, 119, 9], readonly [56, 167, 93, 8], readonly [75, 175, 69, 8], readonly [76, 183, 60, 9]];
     };
     readonly "glm:running-right": {
         readonly id: "glm:running-right";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [84, 17, 60, 8], readonly [41, 25, 106, 8], readonly [38, 33, 126, 9], readonly [38, 42, 126, 8], readonly [38, 50, 125, 8], readonly [41, 58, 118, 9], readonly [46, 67, 107, 8], readonly [44, 75, 110, 8], readonly [41, 83, 116, 9], readonly [41, 92, 116, 8], readonly [42, 100, 115, 8], readonly [44, 108, 126, 9], readonly [37, 117, 137, 8], readonly [30, 125, 148, 8], readonly [30, 133, 148, 9], readonly [30, 142, 146, 8], readonly [35, 150, 138, 8], readonly [46, 158, 119, 9], readonly [53, 167, 111, 8], readonly [67, 175, 92, 8], readonly [75, 183, 74, 9]];
+        readonly regions: readonly [readonly [77, 17, 60, 8], readonly [34, 25, 106, 8], readonly [31, 33, 126, 9], readonly [31, 42, 126, 8], readonly [31, 50, 125, 8], readonly [34, 58, 119, 9], readonly [40, 67, 106, 8], readonly [38, 75, 109, 8], readonly [34, 83, 116, 9], readonly [34, 92, 116, 8], readonly [35, 100, 116, 8], readonly [37, 108, 126, 9], readonly [30, 117, 137, 8], readonly [23, 125, 149, 8], readonly [23, 133, 149, 9], readonly [23, 142, 146, 8], readonly [28, 150, 138, 8], readonly [39, 158, 120, 9], readonly [46, 167, 112, 8], readonly [60, 175, 92, 8], readonly [68, 183, 74, 9]];
     };
     readonly "glm:running-left": {
         readonly id: "glm:running-left";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [44, 17, 60, 8], readonly [41, 25, 106, 8], readonly [24, 33, 126, 9], readonly [24, 42, 126, 8], readonly [25, 50, 125, 8], readonly [29, 58, 118, 9], readonly [35, 67, 107, 8], readonly [34, 75, 110, 8], readonly [31, 83, 116, 9], readonly [31, 92, 116, 8], readonly [31, 100, 115, 8], readonly [18, 108, 126, 9], readonly [14, 117, 137, 8], readonly [10, 125, 148, 8], readonly [10, 133, 148, 9], readonly [12, 142, 146, 8], readonly [15, 150, 138, 8], readonly [23, 158, 119, 9], readonly [24, 167, 111, 8], readonly [29, 175, 92, 8], readonly [39, 183, 74, 9]];
+        readonly regions: readonly [readonly [49, 17, 60, 8], readonly [46, 25, 106, 8], readonly [29, 33, 126, 9], readonly [29, 42, 126, 8], readonly [30, 50, 125, 8], readonly [33, 58, 119, 9], readonly [40, 67, 106, 8], readonly [39, 75, 109, 8], readonly [36, 83, 116, 9], readonly [36, 92, 116, 8], readonly [35, 100, 116, 8], readonly [23, 108, 126, 9], readonly [19, 117, 137, 8], readonly [14, 125, 149, 8], readonly [14, 133, 149, 9], readonly [17, 142, 146, 8], readonly [20, 150, 138, 8], readonly [27, 158, 120, 9], readonly [28, 167, 112, 8], readonly [34, 175, 92, 8], readonly [44, 183, 74, 9]];
     };
     readonly "glm:waving": {
         readonly id: "glm:waving";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [131, 17, 14, 8], readonly [45, 25, 111, 8], readonly [34, 33, 131, 9], readonly [34, 42, 136, 8], readonly [35, 50, 136, 8], readonly [36, 58, 134, 9], readonly [40, 67, 126, 8], readonly [44, 75, 116, 8], readonly [46, 83, 112, 9], readonly [46, 92, 112, 8], readonly [45, 100, 115, 8], readonly [36, 108, 133, 9], readonly [33, 117, 141, 8], readonly [30, 125, 145, 8], readonly [29, 133, 145, 9], readonly [30, 142, 142, 8], readonly [35, 150, 132, 8], readonly [40, 158, 120, 9], readonly [52, 167, 100, 8], readonly [81, 175, 66, 8], readonly [83, 183, 54, 9]];
+        readonly regions: readonly [readonly [124, 17, 14, 8], readonly [38, 25, 112, 8], readonly [28, 33, 130, 9], readonly [28, 42, 136, 8], readonly [28, 50, 136, 8], readonly [29, 58, 134, 9], readonly [33, 67, 126, 8], readonly [37, 75, 116, 8], readonly [40, 83, 111, 9], readonly [39, 92, 112, 8], readonly [38, 100, 116, 8], readonly [29, 108, 134, 9], readonly [27, 117, 140, 8], readonly [23, 125, 145, 8], readonly [23, 133, 145, 9], readonly [23, 142, 142, 8], readonly [28, 150, 132, 8], readonly [33, 158, 120, 9], readonly [45, 167, 100, 8], readonly [74, 175, 66, 8], readonly [76, 183, 54, 9]];
     };
     readonly "glm:jumping": {
         readonly id: "glm:jumping";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [52, 8, 95, 9], readonly [37, 17, 127, 8], readonly [30, 25, 136, 8], readonly [30, 33, 142, 9], readonly [28, 42, 143, 8], readonly [28, 50, 145, 8], readonly [29, 58, 143, 9], readonly [33, 67, 134, 8], readonly [38, 75, 125, 8], readonly [42, 83, 122, 9], readonly [41, 92, 124, 8], readonly [31, 100, 136, 8], readonly [26, 108, 149, 9], readonly [23, 117, 158, 8], readonly [21, 125, 160, 8], readonly [22, 133, 159, 9], readonly [23, 142, 155, 8], readonly [23, 150, 154, 8], readonly [27, 158, 149, 9], readonly [38, 167, 129, 8], readonly [57, 175, 99, 8], readonly [83, 183, 64, 9]];
+        readonly regions: readonly [readonly [45, 8, 96, 9], readonly [30, 17, 128, 8], readonly [23, 25, 136, 8], readonly [23, 33, 142, 9], readonly [21, 42, 143, 8], readonly [21, 50, 145, 8], readonly [23, 58, 143, 9], readonly [26, 67, 135, 8], readonly [32, 75, 124, 8], readonly [35, 83, 122, 9], readonly [34, 92, 125, 8], readonly [24, 100, 136, 8], readonly [19, 108, 149, 9], readonly [16, 117, 158, 8], readonly [15, 125, 160, 8], readonly [15, 133, 160, 9], readonly [16, 142, 155, 8], readonly [16, 150, 154, 8], readonly [20, 158, 149, 9], readonly [31, 167, 129, 8], readonly [50, 175, 99, 8], readonly [76, 183, 64, 9]];
     };
     readonly "glm:failed": {
         readonly id: "glm:failed";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [74, 25, 80, 8], readonly [37, 33, 127, 9], readonly [30, 42, 136, 8], readonly [27, 50, 143, 8], readonly [24, 58, 147, 9], readonly [24, 67, 147, 8], readonly [28, 75, 136, 8], readonly [35, 83, 122, 9], readonly [45, 92, 113, 8], readonly [45, 100, 111, 8], readonly [40, 108, 127, 9], readonly [35, 117, 134, 8], readonly [33, 125, 138, 8], readonly [32, 133, 139, 9], readonly [32, 142, 135, 8], readonly [35, 150, 126, 8], readonly [42, 158, 116, 9], readonly [52, 167, 101, 8], readonly [68, 175, 79, 8], readonly [83, 183, 61, 9]];
+        readonly regions: readonly [readonly [67, 25, 81, 8], readonly [30, 33, 127, 9], readonly [23, 42, 136, 8], readonly [20, 50, 143, 8], readonly [18, 58, 146, 9], readonly [18, 67, 146, 8], readonly [21, 75, 137, 8], readonly [28, 83, 122, 9], readonly [38, 92, 113, 8], readonly [38, 100, 111, 8], readonly [33, 108, 127, 9], readonly [28, 117, 134, 8], readonly [26, 125, 138, 8], readonly [25, 133, 139, 9], readonly [25, 142, 136, 8], readonly [28, 150, 127, 8], readonly [35, 158, 116, 9], readonly [45, 167, 101, 8], readonly [61, 175, 80, 8], readonly [77, 183, 60, 9]];
     };
     readonly "glm:drag": {
         readonly id: "glm:drag";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [90, 17, 19, 8], readonly [75, 25, 49, 8], readonly [47, 33, 110, 9], readonly [47, 42, 110, 8], readonly [49, 50, 106, 8], readonly [44, 58, 113, 9], readonly [43, 67, 116, 8], readonly [43, 75, 116, 8], readonly [55, 83, 93, 9], readonly [52, 92, 100, 8], readonly [46, 100, 113, 8], readonly [45, 108, 114, 9], readonly [45, 117, 112, 8], readonly [45, 125, 112, 8], readonly [51, 133, 101, 9], readonly [59, 142, 86, 8], readonly [69, 150, 75, 8], readonly [69, 158, 72, 9], readonly [75, 167, 60, 8], readonly [107, 175, 19, 8]];
+        readonly regions: readonly [readonly [83, 17, 19, 8], readonly [69, 25, 49, 8], readonly [40, 33, 110, 9], readonly [41, 42, 109, 8], readonly [42, 50, 106, 8], readonly [37, 58, 113, 9], readonly [36, 67, 117, 8], readonly [36, 75, 117, 8], readonly [48, 83, 94, 9], readonly [45, 92, 100, 8], readonly [39, 100, 113, 8], readonly [39, 108, 113, 9], readonly [38, 117, 113, 8], readonly [38, 125, 113, 8], readonly [44, 133, 101, 9], readonly [52, 142, 86, 8], readonly [62, 150, 76, 8], readonly [62, 158, 73, 9], readonly [68, 167, 60, 8], readonly [100, 175, 19, 8]];
     };
     readonly "glm:sleep-intro": {
         readonly id: "glm:sleep-intro";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [52, 25, 101, 8], readonly [34, 33, 130, 9], readonly [33, 42, 136, 8], readonly [34, 50, 135, 8], readonly [36, 58, 132, 9], readonly [41, 67, 124, 8], readonly [44, 75, 114, 8], readonly [43, 83, 115, 9], readonly [44, 92, 115, 8], readonly [47, 100, 112, 8], readonly [43, 108, 117, 9], readonly [37, 117, 125, 8], readonly [35, 125, 131, 8], readonly [34, 133, 132, 9], readonly [34, 142, 132, 8], readonly [36, 150, 130, 8], readonly [43, 158, 117, 9], readonly [53, 167, 97, 8], readonly [83, 175, 59, 8], readonly [84, 183, 47, 9]];
+        readonly regions: readonly [readonly [45, 25, 101, 8], readonly [27, 33, 130, 9], readonly [26, 42, 136, 8], readonly [27, 50, 135, 8], readonly [29, 58, 132, 9], readonly [34, 67, 125, 8], readonly [37, 75, 114, 8], readonly [37, 83, 115, 9], readonly [37, 92, 115, 8], readonly [40, 100, 112, 8], readonly [36, 108, 117, 9], readonly [30, 117, 125, 8], readonly [28, 125, 131, 8], readonly [27, 133, 132, 9], readonly [27, 142, 132, 8], readonly [29, 150, 130, 8], readonly [36, 158, 117, 9], readonly [46, 167, 97, 8], readonly [76, 175, 59, 8], readonly [77, 183, 47, 9]];
     };
     readonly "glm:sleep": {
         readonly id: "glm:sleep";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [47, 25, 121, 8], readonly [38, 33, 130, 9], readonly [37, 42, 130, 8], readonly [37, 50, 131, 8], readonly [39, 58, 132, 9], readonly [43, 67, 128, 8], readonly [52, 75, 115, 8], readonly [51, 83, 108, 9], readonly [51, 92, 102, 8], readonly [50, 100, 104, 8], readonly [45, 108, 117, 9], readonly [42, 117, 122, 8], readonly [40, 125, 124, 8], readonly [40, 133, 125, 9], readonly [40, 142, 124, 8], readonly [45, 150, 114, 8], readonly [54, 158, 99, 9], readonly [82, 167, 69, 8], readonly [83, 175, 60, 8], readonly [84, 183, 51, 9]];
+        readonly regions: readonly [readonly [40, 25, 121, 8], readonly [31, 33, 130, 9], readonly [30, 42, 131, 8], readonly [30, 50, 131, 8], readonly [32, 58, 133, 9], readonly [36, 67, 129, 8], readonly [45, 75, 115, 8], readonly [44, 83, 108, 9], readonly [44, 92, 102, 8], readonly [43, 100, 105, 8], readonly [38, 108, 117, 9], readonly [35, 117, 122, 8], readonly [33, 125, 125, 8], readonly [33, 133, 125, 9], readonly [33, 142, 125, 8], readonly [38, 150, 114, 8], readonly [47, 158, 99, 9], readonly [75, 167, 69, 8], readonly [76, 175, 60, 8], readonly [78, 183, 50, 9]];
     };
     readonly "glm:standup": {
         readonly id: "glm:standup";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [43, 25, 109, 8], readonly [38, 33, 127, 9], readonly [35, 42, 133, 8], readonly [30, 50, 157, 8], readonly [30, 58, 157, 9], readonly [33, 67, 151, 8], readonly [38, 75, 140, 8], readonly [46, 83, 123, 9], readonly [46, 92, 119, 8], readonly [46, 100, 122, 8], readonly [46, 108, 122, 9], readonly [42, 117, 122, 8], readonly [40, 125, 128, 8], readonly [40, 133, 130, 9], readonly [40, 142, 129, 8], readonly [41, 150, 127, 8], readonly [51, 158, 115, 9], readonly [60, 167, 97, 8], readonly [69, 175, 84, 8], readonly [77, 183, 61, 9]];
+        readonly regions: readonly [readonly [36, 25, 109, 8], readonly [31, 33, 127, 9], readonly [28, 42, 134, 8], readonly [23, 50, 157, 8], readonly [23, 58, 157, 9], readonly [26, 67, 152, 8], readonly [31, 75, 141, 8], readonly [39, 83, 123, 9], readonly [39, 92, 120, 8], readonly [39, 100, 123, 8], readonly [39, 108, 123, 9], readonly [35, 117, 122, 8], readonly [34, 125, 128, 8], readonly [33, 133, 130, 9], readonly [33, 142, 130, 8], readonly [34, 150, 128, 8], readonly [45, 158, 114, 9], readonly [54, 167, 97, 8], readonly [62, 175, 84, 8], readonly [70, 183, 61, 9]];
     };
     readonly "glm:perk": {
         readonly id: "glm:perk";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [131, 17, 18, 8], readonly [40, 25, 116, 8], readonly [37, 33, 127, 9], readonly [36, 42, 130, 8], readonly [36, 50, 130, 8], readonly [39, 58, 125, 9], readonly [44, 67, 114, 8], readonly [50, 75, 104, 8], readonly [47, 83, 107, 9], readonly [47, 92, 106, 8], readonly [48, 100, 106, 8], readonly [47, 108, 116, 9], readonly [39, 117, 127, 8], readonly [38, 125, 130, 8], readonly [35, 133, 133, 9], readonly [35, 142, 132, 8], readonly [37, 150, 127, 8], readonly [45, 158, 119, 9], readonly [54, 167, 108, 8], readonly [72, 175, 88, 8], readonly [72, 183, 81, 9], readonly [72, 192, 52, 8]];
+        readonly regions: readonly [readonly [125, 17, 17, 8], readonly [33, 25, 117, 8], readonly [30, 33, 128, 9], readonly [29, 42, 130, 8], readonly [29, 50, 130, 8], readonly [32, 58, 125, 9], readonly [37, 67, 114, 8], readonly [43, 75, 104, 8], readonly [40, 83, 108, 9], readonly [40, 92, 107, 8], readonly [41, 100, 106, 8], readonly [40, 108, 117, 9], readonly [32, 117, 127, 8], readonly [31, 125, 130, 8], readonly [28, 133, 134, 9], readonly [28, 142, 132, 8], readonly [30, 150, 127, 8], readonly [38, 158, 119, 9], readonly [48, 167, 107, 8], readonly [65, 175, 88, 8], readonly [65, 183, 82, 9], readonly [65, 192, 52, 8]];
     };
     readonly "glm:knock": {
         readonly id: "glm:knock";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [42, 8, 110, 9], readonly [35, 17, 130, 8], readonly [30, 25, 138, 8], readonly [30, 33, 144, 9], readonly [30, 42, 146, 8], readonly [32, 50, 143, 8], readonly [31, 58, 141, 9], readonly [32, 67, 140, 8], readonly [25, 75, 149, 8], readonly [25, 83, 151, 9], readonly [25, 92, 151, 8], readonly [25, 100, 150, 8], readonly [25, 108, 149, 9], readonly [28, 117, 151, 8], readonly [24, 125, 155, 8], readonly [23, 133, 155, 9], readonly [26, 142, 150, 8], readonly [31, 150, 138, 8], readonly [36, 158, 128, 9], readonly [47, 167, 110, 8], readonly [74, 175, 77, 8], readonly [81, 183, 61, 9]];
+        readonly regions: readonly [readonly [35, 8, 110, 9], readonly [28, 17, 130, 8], readonly [23, 25, 138, 8], readonly [23, 33, 144, 9], readonly [23, 42, 146, 8], readonly [25, 50, 143, 8], readonly [25, 58, 140, 9], readonly [25, 67, 141, 8], readonly [18, 75, 150, 8], readonly [18, 83, 151, 9], readonly [18, 92, 151, 8], readonly [18, 100, 150, 8], readonly [18, 108, 149, 9], readonly [21, 117, 152, 8], readonly [17, 125, 156, 8], readonly [17, 133, 155, 9], readonly [19, 142, 150, 8], readonly [24, 150, 138, 8], readonly [29, 158, 128, 9], readonly [40, 167, 110, 8], readonly [67, 175, 77, 8], readonly [74, 183, 61, 9]];
     };
     readonly "glm:peek": {
         readonly id: "glm:peek";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [64, 8, 59, 9], readonly [41, 17, 93, 8], readonly [41, 25, 123, 8], readonly [36, 33, 129, 9], readonly [36, 42, 129, 8], readonly [37, 50, 127, 8], readonly [40, 58, 121, 9], readonly [42, 67, 117, 8], readonly [44, 75, 115, 8], readonly [42, 83, 115, 9], readonly [36, 92, 121, 8], readonly [31, 100, 130, 8], readonly [29, 108, 138, 9], readonly [29, 117, 141, 8], readonly [33, 125, 137, 8], readonly [33, 133, 137, 9], readonly [38, 142, 127, 8], readonly [40, 150, 123, 8], readonly [34, 158, 132, 9], readonly [34, 167, 132, 8], readonly [43, 175, 117, 8], readonly [50, 183, 104, 9], readonly [84, 192, 45, 8]];
+        readonly regions: readonly [readonly [57, 8, 59, 9], readonly [34, 17, 94, 8], readonly [34, 25, 123, 8], readonly [30, 33, 128, 9], readonly [30, 42, 128, 8], readonly [30, 50, 127, 8], readonly [33, 58, 121, 9], readonly [36, 67, 116, 8], readonly [37, 75, 115, 8], readonly [35, 83, 116, 9], readonly [29, 92, 121, 8], readonly [24, 100, 130, 8], readonly [22, 108, 139, 9], readonly [22, 117, 141, 8], readonly [26, 125, 137, 8], readonly [26, 133, 137, 9], readonly [31, 142, 127, 8], readonly [33, 150, 123, 8], readonly [27, 158, 132, 9], readonly [27, 167, 132, 8], readonly [36, 175, 117, 8], readonly [43, 183, 104, 9], readonly [77, 192, 45, 8]];
     };
     readonly "glm:swing": {
         readonly id: "glm:swing";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [89, 17, 22, 8], readonly [41, 25, 120, 8], readonly [37, 33, 129, 9], readonly [35, 42, 131, 8], readonly [31, 50, 134, 8], readonly [26, 58, 138, 9], readonly [25, 67, 138, 8], readonly [23, 75, 142, 8], readonly [23, 83, 142, 9], readonly [36, 92, 125, 8], readonly [43, 100, 111, 8], readonly [43, 108, 122, 9], readonly [39, 117, 128, 8], readonly [36, 125, 135, 8], readonly [34, 133, 137, 9], readonly [33, 142, 136, 8], readonly [33, 150, 135, 8], readonly [36, 158, 130, 9], readonly [46, 167, 115, 8], readonly [55, 175, 105, 8], readonly [59, 183, 99, 9], readonly [79, 192, 45, 8]];
+        readonly regions: readonly [readonly [82, 17, 22, 8], readonly [34, 25, 120, 8], readonly [30, 33, 129, 9], readonly [28, 42, 131, 8], readonly [24, 50, 135, 8], readonly [20, 58, 137, 9], readonly [18, 67, 138, 8], readonly [16, 75, 143, 8], readonly [16, 83, 143, 9], readonly [29, 92, 125, 8], readonly [36, 100, 112, 8], readonly [36, 108, 122, 9], readonly [32, 117, 129, 8], readonly [30, 125, 134, 8], readonly [27, 133, 137, 9], readonly [26, 142, 136, 8], readonly [26, 150, 135, 8], readonly [29, 158, 131, 9], readonly [39, 167, 115, 8], readonly [48, 175, 106, 8], readonly [52, 183, 99, 9], readonly [72, 192, 45, 8]];
     };
     readonly "glm:lounge": {
         readonly id: "glm:lounge";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [72, 25, 80, 8], readonly [37, 33, 127, 9], readonly [32, 42, 132, 8], readonly [27, 50, 136, 8], readonly [24, 58, 137, 9], readonly [24, 67, 132, 8], readonly [24, 75, 129, 8], readonly [28, 83, 126, 9], readonly [44, 92, 108, 8], readonly [44, 100, 115, 8], readonly [46, 108, 121, 9], readonly [39, 117, 131, 8], readonly [37, 125, 134, 8], readonly [34, 133, 137, 9], readonly [34, 142, 133, 8], readonly [35, 150, 131, 8], readonly [39, 158, 125, 9], readonly [51, 167, 111, 8], readonly [82, 175, 77, 8], readonly [83, 183, 71, 9]];
+        readonly regions: readonly [readonly [65, 25, 81, 8], readonly [30, 33, 128, 9], readonly [25, 42, 133, 8], readonly [20, 50, 136, 8], readonly [17, 58, 137, 9], readonly [17, 67, 132, 8], readonly [17, 75, 130, 8], readonly [21, 83, 127, 9], readonly [37, 92, 109, 8], readonly [37, 100, 116, 8], readonly [39, 108, 122, 9], readonly [32, 117, 132, 8], readonly [30, 125, 134, 8], readonly [27, 133, 137, 9], readonly [27, 142, 133, 8], readonly [28, 150, 131, 8], readonly [32, 158, 125, 9], readonly [44, 167, 111, 8], readonly [76, 175, 77, 8], readonly [76, 183, 72, 9]];
     };
     readonly "glm:doze": {
         readonly id: "glm:doze";
-        readonly width: 188;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [49, 17, 118, 8], readonly [43, 25, 124, 8], readonly [36, 33, 132, 9], readonly [33, 42, 136, 8], readonly [31, 50, 155, 8], readonly [32, 58, 154, 9], readonly [35, 67, 148, 8], readonly [41, 75, 136, 8], readonly [45, 83, 124, 9], readonly [46, 92, 119, 8], readonly [47, 100, 121, 8], readonly [42, 108, 121, 9], readonly [36, 117, 128, 8], readonly [35, 125, 133, 8], readonly [34, 133, 134, 9], readonly [34, 142, 133, 8], readonly [36, 150, 131, 8], readonly [41, 158, 122, 9], readonly [40, 167, 122, 8], readonly [40, 175, 122, 8], readonly [41, 183, 121, 9], readonly [47, 192, 110, 8]];
+        readonly regions: readonly [readonly [42, 17, 118, 8], readonly [36, 25, 125, 8], readonly [29, 33, 132, 9], readonly [26, 42, 136, 8], readonly [24, 50, 156, 8], readonly [25, 58, 155, 9], readonly [28, 67, 148, 8], readonly [35, 75, 135, 8], readonly [38, 83, 124, 9], readonly [40, 92, 118, 8], readonly [40, 100, 121, 8], readonly [35, 108, 121, 9], readonly [29, 117, 128, 8], readonly [28, 125, 134, 8], readonly [27, 133, 135, 9], readonly [27, 142, 134, 8], readonly [29, 150, 131, 8], readonly [34, 158, 123, 9], readonly [33, 167, 123, 8], readonly [33, 175, 123, 8], readonly [34, 183, 121, 9], readonly [40, 192, 110, 8]];
     };
     readonly doubao: {
         readonly id: "doubao";
@@ -2193,155 +2193,155 @@ export declare const measuredPetEnvelopes: {
     };
     readonly nvidia: {
         readonly id: "nvidia";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [75, 8, 49, 9], readonly [69, 17, 106, 8], readonly [57, 25, 149, 8], readonly [53, 33, 158, 9], readonly [49, 42, 163, 8], readonly [39, 50, 176, 8], readonly [33, 58, 184, 9], readonly [30, 67, 190, 8], readonly [0, 75, 226, 8], readonly [0, 83, 226, 9], readonly [0, 92, 227, 8], readonly [0, 100, 228, 8], readonly [0, 108, 266, 9], readonly [32, 117, 234, 8], readonly [37, 125, 199, 8], readonly [37, 133, 200, 9], readonly [36, 142, 200, 8], readonly [36, 150, 199, 8], readonly [40, 158, 189, 9], readonly [44, 167, 180, 8], readonly [44, 175, 235, 8], readonly [45, 183, 156, 9], readonly [51, 192, 110, 8]];
+        readonly regions: readonly [readonly [60, 8, 49, 9], readonly [54, 17, 102, 8], readonly [42, 25, 115, 8], readonly [37, 33, 120, 9], readonly [34, 42, 123, 8], readonly [24, 50, 128, 8], readonly [17, 58, 144, 9], readonly [15, 67, 146, 8], readonly [0, 75, 186, 8], readonly [0, 83, 186, 9], readonly [0, 92, 186, 8], readonly [0, 100, 186, 8], readonly [0, 108, 186, 9], readonly [17, 117, 142, 8], readonly [22, 125, 140, 8], readonly [22, 133, 140, 9], readonly [21, 142, 140, 8], readonly [21, 150, 138, 8], readonly [25, 158, 132, 9], readonly [28, 167, 125, 8], readonly [29, 175, 122, 8], readonly [30, 183, 121, 9], readonly [36, 192, 110, 8]];
     };
     readonly "nvidia:idle": {
         readonly id: "nvidia:idle";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [106, 17, 7, 8], readonly [91, 25, 33, 8], readonly [86, 33, 38, 9], readonly [74, 42, 60, 8], readonly [67, 50, 74, 8], readonly [64, 58, 82, 9], readonly [58, 67, 93, 8], readonly [54, 75, 99, 8], readonly [52, 83, 104, 9], readonly [53, 92, 103, 8], readonly [55, 100, 101, 8], readonly [54, 108, 102, 9], readonly [52, 117, 107, 8], readonly [50, 125, 113, 8], readonly [50, 133, 113, 9], readonly [51, 142, 110, 8], readonly [52, 150, 108, 8], readonly [58, 158, 96, 9], readonly [72, 167, 51, 8], readonly [88, 175, 34, 8], readonly [91, 183, 29, 9]];
+        readonly regions: readonly [readonly [91, 17, 7, 8], readonly [76, 25, 33, 8], readonly [71, 33, 38, 9], readonly [59, 42, 60, 8], readonly [52, 50, 74, 8], readonly [49, 58, 82, 9], readonly [43, 67, 93, 8], readonly [39, 75, 99, 8], readonly [37, 83, 104, 9], readonly [38, 92, 103, 8], readonly [40, 100, 101, 8], readonly [38, 108, 103, 9], readonly [37, 117, 107, 8], readonly [35, 125, 113, 8], readonly [35, 133, 113, 9], readonly [36, 142, 110, 8], readonly [37, 150, 108, 8], readonly [43, 158, 96, 9], readonly [57, 167, 50, 8], readonly [73, 175, 34, 8], readonly [76, 183, 29, 9]];
     };
     readonly "nvidia:waiting": {
         readonly id: "nvidia:waiting";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [87, 25, 69, 8], readonly [85, 33, 78, 9], readonly [74, 42, 90, 8], readonly [68, 50, 96, 8], readonly [63, 58, 105, 9], readonly [59, 67, 111, 8], readonly [57, 75, 115, 8], readonly [54, 83, 119, 9], readonly [52, 92, 122, 8], readonly [52, 100, 122, 8], readonly [53, 108, 120, 9], readonly [51, 117, 121, 8], readonly [48, 125, 127, 8], readonly [48, 133, 128, 9], readonly [49, 142, 127, 8], readonly [50, 150, 124, 8], readonly [56, 158, 115, 9], readonly [62, 167, 102, 8], readonly [84, 175, 38, 8], readonly [91, 183, 29, 9]];
+        readonly regions: readonly [readonly [72, 25, 69, 8], readonly [70, 33, 78, 9], readonly [59, 42, 89, 8], readonly [53, 50, 96, 8], readonly [48, 58, 104, 9], readonly [44, 67, 111, 8], readonly [42, 75, 115, 8], readonly [39, 83, 119, 9], readonly [37, 92, 122, 8], readonly [37, 100, 122, 8], readonly [38, 108, 120, 9], readonly [36, 117, 121, 8], readonly [32, 125, 128, 8], readonly [32, 133, 129, 9], readonly [34, 142, 127, 8], readonly [35, 150, 124, 8], readonly [41, 158, 115, 9], readonly [47, 167, 102, 8], readonly [69, 175, 38, 8], readonly [76, 183, 29, 9]];
     };
     readonly "nvidia:running": {
         readonly id: "nvidia:running";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [97, 17, 14, 8], readonly [86, 25, 35, 8], readonly [82, 33, 43, 9], readonly [73, 42, 62, 8], readonly [67, 50, 74, 8], readonly [65, 58, 81, 9], readonly [59, 67, 92, 8], readonly [57, 75, 97, 8], readonly [53, 83, 103, 9], readonly [48, 92, 107, 8], readonly [48, 100, 113, 8], readonly [53, 108, 108, 9], readonly [52, 117, 108, 8], readonly [51, 125, 112, 8], readonly [50, 133, 113, 9], readonly [52, 142, 109, 8], readonly [53, 150, 107, 8], readonly [58, 158, 96, 9], readonly [87, 167, 37, 8], readonly [88, 175, 35, 8], readonly [91, 183, 29, 9]];
+        readonly regions: readonly [readonly [82, 17, 14, 8], readonly [71, 25, 35, 8], readonly [67, 33, 43, 9], readonly [57, 42, 63, 8], readonly [52, 50, 74, 8], readonly [49, 58, 82, 9], readonly [44, 67, 92, 8], readonly [42, 75, 97, 8], readonly [38, 83, 103, 9], readonly [33, 92, 106, 8], readonly [33, 100, 113, 8], readonly [38, 108, 108, 9], readonly [37, 117, 108, 8], readonly [36, 125, 112, 8], readonly [35, 133, 113, 9], readonly [37, 142, 109, 8], readonly [37, 150, 108, 8], readonly [43, 158, 96, 9], readonly [72, 167, 37, 8], readonly [73, 175, 35, 8], readonly [75, 183, 30, 9]];
     };
     readonly "nvidia:running-right": {
         readonly id: "nvidia:running-right";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [104, 17, 8, 8], readonly [73, 25, 51, 8], readonly [68, 33, 56, 9], readonly [67, 42, 67, 8], readonly [64, 50, 77, 8], readonly [62, 58, 84, 9], readonly [59, 67, 93, 8], readonly [53, 75, 103, 8], readonly [53, 83, 104, 9], readonly [52, 92, 106, 8], readonly [51, 100, 116, 8], readonly [49, 108, 122, 9], readonly [44, 117, 130, 8], readonly [43, 125, 134, 8], readonly [42, 133, 135, 9], readonly [43, 142, 133, 8], readonly [44, 150, 129, 8], readonly [50, 158, 112, 9], readonly [55, 167, 100, 8], readonly [71, 175, 62, 8], readonly [78, 183, 43, 9]];
+        readonly regions: readonly [readonly [89, 17, 8, 8], readonly [58, 25, 51, 8], readonly [53, 33, 56, 9], readonly [52, 42, 67, 8], readonly [49, 50, 77, 8], readonly [46, 58, 85, 9], readonly [44, 67, 93, 8], readonly [38, 75, 103, 8], readonly [38, 83, 104, 9], readonly [37, 92, 106, 8], readonly [35, 100, 117, 8], readonly [34, 108, 122, 9], readonly [29, 117, 130, 8], readonly [28, 125, 134, 8], readonly [27, 133, 135, 9], readonly [28, 142, 133, 8], readonly [29, 150, 129, 8], readonly [34, 158, 113, 9], readonly [40, 167, 100, 8], readonly [56, 175, 62, 8], readonly [63, 183, 43, 9]];
     };
     readonly "nvidia:running-left": {
         readonly id: "nvidia:running-left";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [167, 17, 8, 8], readonly [155, 25, 51, 8], readonly [155, 33, 56, 9], readonly [145, 42, 67, 8], readonly [138, 50, 77, 8], readonly [133, 58, 84, 9], readonly [127, 67, 93, 8], readonly [123, 75, 103, 8], readonly [122, 83, 104, 9], readonly [121, 92, 106, 8], readonly [112, 100, 116, 8], readonly [108, 108, 122, 9], readonly [105, 117, 130, 8], readonly [102, 125, 134, 8], readonly [102, 133, 135, 9], readonly [103, 142, 133, 8], readonly [106, 150, 129, 8], readonly [117, 158, 112, 9], readonly [124, 167, 100, 8], readonly [146, 175, 62, 8], readonly [158, 183, 43, 9]];
+        readonly regions: readonly [readonly [89, 17, 8, 8], readonly [77, 25, 51, 8], readonly [77, 33, 56, 9], readonly [67, 42, 67, 8], readonly [60, 50, 77, 8], readonly [55, 58, 85, 9], readonly [49, 67, 93, 8], readonly [45, 75, 103, 8], readonly [44, 83, 104, 9], readonly [43, 92, 106, 8], readonly [34, 100, 117, 8], readonly [30, 108, 122, 9], readonly [27, 117, 130, 8], readonly [24, 125, 134, 8], readonly [24, 133, 135, 9], readonly [25, 142, 133, 8], readonly [28, 150, 129, 8], readonly [39, 158, 113, 9], readonly [46, 167, 100, 8], readonly [68, 175, 62, 8], readonly [80, 183, 43, 9]];
     };
     readonly "nvidia:waving": {
         readonly id: "nvidia:waving";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [92, 17, 21, 8], readonly [74, 25, 55, 8], readonly [70, 33, 63, 9], readonly [69, 42, 65, 8], readonly [62, 50, 79, 8], readonly [58, 58, 95, 9], readonly [56, 67, 97, 8], readonly [0, 75, 213, 8], readonly [0, 83, 213, 9], readonly [0, 92, 213, 8], readonly [0, 100, 213, 8], readonly [0, 108, 266, 9], readonly [52, 117, 214, 8], readonly [49, 125, 120, 8], readonly [48, 133, 121, 9], readonly [48, 142, 119, 8], readonly [49, 150, 115, 8], readonly [54, 158, 104, 9], readonly [58, 167, 82, 8], readonly [87, 175, 192, 8], readonly [90, 183, 31, 9]];
+        readonly regions: readonly [readonly [77, 17, 21, 8], readonly [59, 25, 55, 8], readonly [55, 33, 63, 9], readonly [54, 42, 65, 8], readonly [47, 50, 79, 8], readonly [42, 58, 96, 9], readonly [41, 67, 97, 8], readonly [0, 75, 186, 8], readonly [0, 83, 186, 9], readonly [0, 92, 186, 8], readonly [0, 100, 186, 8], readonly [0, 108, 186, 9], readonly [37, 117, 117, 8], readonly [34, 125, 120, 8], readonly [33, 133, 121, 9], readonly [33, 142, 119, 8], readonly [34, 150, 115, 8], readonly [39, 158, 104, 9], readonly [43, 167, 82, 8], readonly [72, 175, 37, 8], readonly [75, 183, 31, 9]];
     };
     readonly "nvidia:jumping": {
         readonly id: "nvidia:jumping";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [96, 8, 28, 9], readonly [88, 17, 41, 8], readonly [84, 25, 45, 8], readonly [72, 33, 67, 9], readonly [66, 42, 78, 8], readonly [64, 50, 83, 8], readonly [56, 58, 97, 9], readonly [52, 67, 108, 8], readonly [51, 75, 109, 8], readonly [49, 83, 113, 9], readonly [50, 92, 112, 8], readonly [51, 100, 110, 8], readonly [46, 108, 117, 9], readonly [40, 117, 130, 8], readonly [38, 125, 133, 8], readonly [37, 133, 136, 9], readonly [36, 142, 137, 8], readonly [36, 150, 137, 8], readonly [40, 158, 132, 9], readonly [44, 167, 124, 8], readonly [64, 175, 95, 8], readonly [88, 183, 35, 9]];
+        readonly regions: readonly [readonly [81, 8, 28, 9], readonly [72, 17, 42, 8], readonly [69, 25, 45, 8], readonly [56, 33, 67, 9], readonly [51, 42, 78, 8], readonly [48, 50, 83, 8], readonly [41, 58, 97, 9], readonly [37, 67, 108, 8], readonly [36, 75, 109, 8], readonly [34, 83, 113, 9], readonly [35, 92, 112, 8], readonly [36, 100, 110, 8], readonly [31, 108, 117, 9], readonly [25, 117, 130, 8], readonly [23, 125, 133, 8], readonly [22, 133, 136, 9], readonly [21, 142, 137, 8], readonly [21, 150, 137, 8], readonly [25, 158, 132, 9], readonly [28, 167, 125, 8], readonly [49, 175, 95, 8], readonly [72, 183, 36, 9]];
     };
     readonly "nvidia:failed": {
         readonly id: "nvidia:failed";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [87, 25, 38, 8], readonly [78, 33, 56, 9], readonly [74, 42, 62, 8], readonly [65, 50, 77, 8], readonly [60, 58, 88, 9], readonly [58, 67, 94, 8], readonly [54, 75, 102, 8], readonly [50, 83, 110, 9], readonly [50, 92, 110, 8], readonly [51, 100, 108, 8], readonly [52, 108, 110, 9], readonly [47, 117, 121, 8], readonly [45, 125, 125, 8], readonly [45, 133, 125, 9], readonly [45, 142, 125, 8], readonly [48, 150, 119, 8], readonly [49, 158, 115, 9], readonly [54, 167, 105, 8], readonly [88, 175, 34, 8], readonly [90, 183, 30, 9]];
+        readonly regions: readonly [readonly [72, 25, 38, 8], readonly [63, 33, 56, 9], readonly [59, 42, 62, 8], readonly [50, 50, 77, 8], readonly [45, 58, 88, 9], readonly [43, 67, 94, 8], readonly [39, 75, 102, 8], readonly [35, 83, 110, 9], readonly [35, 92, 110, 8], readonly [36, 100, 108, 8], readonly [36, 108, 111, 9], readonly [32, 117, 121, 8], readonly [30, 125, 124, 8], readonly [30, 133, 125, 9], readonly [30, 142, 125, 8], readonly [33, 150, 119, 8], readonly [34, 158, 115, 9], readonly [39, 167, 105, 8], readonly [73, 175, 34, 8], readonly [75, 183, 30, 9]];
     };
     readonly "nvidia:drag": {
         readonly id: "nvidia:drag";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [98, 17, 16, 8], readonly [57, 25, 66, 8], readonly [53, 33, 73, 9], readonly [52, 42, 85, 8], readonly [54, 50, 90, 8], readonly [48, 58, 118, 9], readonly [45, 67, 130, 8], readonly [41, 75, 134, 8], readonly [41, 83, 134, 9], readonly [51, 92, 113, 8], readonly [50, 100, 114, 8], readonly [44, 108, 123, 9], readonly [44, 117, 127, 8], readonly [43, 125, 128, 8], readonly [43, 133, 128, 9], readonly [49, 142, 118, 8], readonly [52, 150, 109, 8], readonly [54, 158, 106, 9], readonly [62, 167, 81, 8], readonly [67, 175, 76, 8], readonly [89, 183, 24, 9], readonly [97, 192, 8, 8]];
+        readonly regions: readonly [readonly [83, 17, 16, 8], readonly [42, 25, 66, 8], readonly [37, 33, 73, 9], readonly [37, 42, 85, 8], readonly [39, 50, 90, 8], readonly [33, 58, 118, 9], readonly [30, 67, 129, 8], readonly [26, 75, 134, 8], readonly [26, 83, 134, 9], readonly [35, 92, 113, 8], readonly [35, 100, 113, 8], readonly [29, 108, 123, 9], readonly [29, 117, 127, 8], readonly [28, 125, 128, 8], readonly [28, 133, 128, 9], readonly [33, 142, 119, 8], readonly [37, 150, 109, 8], readonly [39, 158, 106, 9], readonly [46, 167, 82, 8], readonly [52, 175, 76, 8], readonly [74, 183, 24, 9], readonly [82, 192, 8, 8]];
     };
     readonly "nvidia:sleep-intro": {
         readonly id: "nvidia:sleep-intro";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [95, 17, 29, 8], readonly [86, 25, 47, 8], readonly [79, 33, 54, 9], readonly [70, 42, 71, 8], readonly [65, 50, 99, 8], readonly [64, 58, 100, 9], readonly [59, 67, 105, 8], readonly [56, 75, 108, 8], readonly [55, 83, 107, 9], readonly [55, 92, 104, 8], readonly [57, 100, 101, 8], readonly [55, 108, 107, 9], readonly [54, 117, 110, 8], readonly [50, 125, 117, 8], readonly [50, 133, 117, 9], readonly [52, 142, 113, 8], readonly [53, 150, 111, 8], readonly [58, 158, 100, 9], readonly [82, 167, 56, 8], readonly [82, 175, 42, 8], readonly [87, 183, 33, 9]];
+        readonly regions: readonly [readonly [80, 17, 29, 8], readonly [70, 25, 48, 8], readonly [63, 33, 55, 9], readonly [55, 42, 71, 8], readonly [50, 50, 99, 8], readonly [48, 58, 101, 9], readonly [44, 67, 105, 8], readonly [41, 75, 108, 8], readonly [39, 83, 108, 9], readonly [40, 92, 104, 8], readonly [41, 100, 102, 8], readonly [40, 108, 107, 9], readonly [38, 117, 111, 8], readonly [35, 125, 117, 8], readonly [35, 133, 117, 9], readonly [36, 142, 114, 8], readonly [37, 150, 112, 8], readonly [43, 158, 100, 9], readonly [67, 167, 56, 8], readonly [67, 175, 41, 8], readonly [72, 183, 33, 9]];
     };
     readonly "nvidia:sleep": {
         readonly id: "nvidia:sleep";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [87, 25, 85, 8], readonly [81, 33, 91, 9], readonly [75, 42, 97, 8], readonly [67, 50, 100, 8], readonly [62, 58, 103, 9], readonly [59, 67, 106, 8], readonly [58, 75, 101, 8], readonly [55, 83, 102, 9], readonly [55, 92, 98, 8], readonly [57, 100, 97, 8], readonly [53, 108, 106, 9], readonly [53, 117, 107, 8], readonly [50, 125, 113, 8], readonly [50, 133, 113, 9], readonly [51, 142, 110, 8], readonly [53, 150, 106, 8], readonly [59, 158, 94, 9], readonly [71, 167, 62, 8], readonly [89, 175, 34, 8], readonly [91, 183, 29, 9]];
+        readonly regions: readonly [readonly [72, 25, 85, 8], readonly [66, 33, 91, 9], readonly [60, 42, 97, 8], readonly [52, 50, 100, 8], readonly [47, 58, 103, 9], readonly [44, 67, 106, 8], readonly [42, 75, 102, 8], readonly [40, 83, 102, 9], readonly [40, 92, 98, 8], readonly [42, 100, 96, 8], readonly [38, 108, 106, 9], readonly [38, 117, 107, 8], readonly [34, 125, 114, 8], readonly [34, 133, 114, 9], readonly [36, 142, 110, 8], readonly [38, 150, 106, 8], readonly [44, 158, 94, 9], readonly [56, 167, 62, 8], readonly [74, 175, 34, 8], readonly [76, 183, 29, 9]];
     };
     readonly "nvidia:standup": {
         readonly id: "nvidia:standup";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [81, 25, 40, 8], readonly [74, 33, 48, 9], readonly [72, 42, 62, 8], readonly [64, 50, 101, 8], readonly [47, 58, 118, 9], readonly [46, 67, 118, 8], readonly [46, 75, 117, 8], readonly [47, 83, 112, 9], readonly [49, 92, 105, 8], readonly [51, 100, 105, 8], readonly [51, 108, 106, 9], readonly [52, 117, 108, 8], readonly [50, 125, 113, 8], readonly [49, 133, 114, 9], readonly [49, 142, 113, 8], readonly [52, 150, 108, 8], readonly [58, 158, 96, 9], readonly [75, 167, 62, 8], readonly [89, 175, 33, 8], readonly [91, 183, 29, 9]];
+        readonly regions: readonly [readonly [66, 25, 40, 8], readonly [58, 33, 49, 9], readonly [57, 42, 62, 8], readonly [48, 50, 102, 8], readonly [32, 58, 118, 9], readonly [31, 67, 118, 8], readonly [31, 75, 117, 8], readonly [32, 83, 111, 9], readonly [34, 92, 105, 8], readonly [36, 100, 105, 8], readonly [36, 108, 106, 9], readonly [37, 117, 108, 8], readonly [34, 125, 114, 8], readonly [34, 133, 114, 9], readonly [34, 142, 113, 8], readonly [36, 150, 109, 8], readonly [43, 158, 95, 9], readonly [60, 167, 62, 8], readonly [74, 175, 33, 8], readonly [76, 183, 29, 9]];
     };
     readonly "nvidia:perk": {
         readonly id: "nvidia:perk";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [96, 17, 26, 8], readonly [89, 25, 40, 8], readonly [83, 33, 46, 9], readonly [73, 42, 66, 8], readonly [67, 50, 77, 8], readonly [63, 58, 85, 9], readonly [57, 67, 99, 8], readonly [54, 75, 105, 8], readonly [52, 83, 109, 9], readonly [54, 92, 116, 8], readonly [43, 100, 134, 8], readonly [41, 108, 136, 9], readonly [41, 117, 132, 8], readonly [44, 125, 122, 8], readonly [45, 133, 121, 9], readonly [46, 142, 117, 8], readonly [46, 150, 117, 8], readonly [46, 158, 116, 9], readonly [46, 167, 76, 8], readonly [89, 175, 33, 8], readonly [91, 183, 29, 9]];
+        readonly regions: readonly [readonly [81, 17, 26, 8], readonly [73, 25, 41, 8], readonly [68, 33, 46, 9], readonly [58, 42, 65, 8], readonly [52, 50, 77, 8], readonly [48, 58, 85, 9], readonly [42, 67, 99, 8], readonly [39, 75, 105, 8], readonly [37, 83, 108, 9], readonly [39, 92, 115, 8], readonly [28, 100, 134, 8], readonly [26, 108, 136, 9], readonly [26, 117, 132, 8], readonly [29, 125, 122, 8], readonly [30, 133, 120, 9], readonly [31, 142, 117, 8], readonly [31, 150, 117, 8], readonly [31, 158, 116, 9], readonly [31, 167, 76, 8], readonly [73, 175, 34, 8], readonly [76, 183, 29, 9]];
     };
     readonly "nvidia:knock": {
         readonly id: "nvidia:knock";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [75, 8, 43, 9], readonly [69, 17, 55, 8], readonly [67, 25, 60, 8], readonly [63, 33, 75, 9], readonly [49, 42, 95, 8], readonly [39, 50, 111, 8], readonly [33, 58, 144, 9], readonly [30, 67, 147, 8], readonly [0, 75, 216, 8], readonly [0, 83, 216, 9], readonly [0, 92, 216, 8], readonly [0, 100, 216, 8], readonly [0, 108, 216, 9], readonly [32, 117, 141, 8], readonly [37, 125, 137, 8], readonly [45, 133, 129, 9], readonly [45, 142, 126, 8], readonly [46, 150, 121, 8], readonly [51, 158, 111, 9], readonly [53, 167, 99, 8], readonly [86, 175, 39, 8], readonly [87, 183, 36, 9]];
+        readonly regions: readonly [readonly [60, 8, 42, 9], readonly [54, 17, 55, 8], readonly [52, 25, 60, 8], readonly [48, 33, 75, 9], readonly [34, 42, 95, 8], readonly [24, 50, 111, 8], readonly [17, 58, 144, 9], readonly [15, 67, 146, 8], readonly [0, 75, 186, 8], readonly [0, 83, 186, 9], readonly [0, 92, 186, 8], readonly [0, 100, 186, 8], readonly [0, 108, 186, 9], readonly [17, 117, 141, 8], readonly [22, 125, 137, 8], readonly [30, 133, 129, 9], readonly [30, 142, 126, 8], readonly [31, 150, 121, 8], readonly [36, 158, 111, 9], readonly [38, 167, 99, 8], readonly [70, 175, 40, 8], readonly [72, 183, 36, 9]];
     };
     readonly "nvidia:peek": {
         readonly id: "nvidia:peek";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [98, 8, 26, 9], readonly [89, 17, 38, 8], readonly [84, 25, 45, 8], readonly [73, 33, 65, 9], readonly [67, 42, 76, 8], readonly [65, 50, 82, 8], readonly [59, 58, 92, 9], readonly [56, 67, 100, 8], readonly [55, 75, 101, 8], readonly [55, 83, 101, 9], readonly [55, 92, 100, 8], readonly [50, 100, 108, 8], readonly [49, 108, 113, 9], readonly [48, 117, 116, 8], readonly [46, 125, 119, 8], readonly [46, 133, 119, 9], readonly [46, 142, 119, 8], readonly [45, 150, 121, 8], readonly [45, 158, 121, 9], readonly [45, 167, 121, 8], readonly [47, 175, 117, 8], readonly [54, 183, 104, 9], readonly [91, 192, 29, 8]];
+        readonly regions: readonly [readonly [83, 8, 26, 9], readonly [74, 17, 37, 8], readonly [69, 25, 45, 8], readonly [58, 33, 65, 9], readonly [52, 42, 76, 8], readonly [50, 50, 82, 8], readonly [44, 58, 91, 9], readonly [41, 67, 100, 8], readonly [40, 75, 101, 8], readonly [39, 83, 102, 9], readonly [40, 92, 100, 8], readonly [35, 100, 107, 8], readonly [34, 108, 113, 9], readonly [33, 117, 116, 8], readonly [31, 125, 119, 8], readonly [31, 133, 119, 9], readonly [31, 142, 119, 8], readonly [30, 150, 120, 8], readonly [30, 158, 121, 9], readonly [30, 167, 121, 8], readonly [32, 175, 117, 8], readonly [39, 183, 104, 9], readonly [76, 192, 29, 8]];
     };
     readonly "nvidia:swing": {
         readonly id: "nvidia:swing";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [97, 17, 21, 8], readonly [83, 25, 43, 8], readonly [74, 33, 64, 9], readonly [72, 42, 67, 8], readonly [51, 50, 92, 8], readonly [46, 58, 118, 9], readonly [42, 67, 125, 8], readonly [42, 75, 128, 8], readonly [45, 83, 125, 9], readonly [47, 92, 118, 8], readonly [48, 100, 116, 8], readonly [49, 108, 111, 9], readonly [45, 117, 121, 8], readonly [43, 125, 124, 8], readonly [42, 133, 126, 9], readonly [42, 142, 126, 8], readonly [45, 150, 119, 8], readonly [47, 158, 114, 9], readonly [50, 167, 105, 8], readonly [63, 175, 85, 8], readonly [63, 183, 85, 9], readonly [83, 192, 45, 8]];
+        readonly regions: readonly [readonly [81, 17, 22, 8], readonly [68, 25, 43, 8], readonly [59, 33, 64, 9], readonly [57, 42, 66, 8], readonly [36, 50, 92, 8], readonly [31, 58, 118, 9], readonly [27, 67, 125, 8], readonly [27, 75, 128, 8], readonly [30, 83, 125, 9], readonly [32, 92, 118, 8], readonly [33, 100, 116, 8], readonly [34, 108, 111, 9], readonly [30, 117, 121, 8], readonly [28, 125, 123, 8], readonly [27, 133, 126, 9], readonly [27, 142, 125, 8], readonly [30, 150, 119, 8], readonly [32, 158, 114, 9], readonly [35, 167, 105, 8], readonly [48, 175, 85, 8], readonly [48, 183, 85, 9], readonly [68, 192, 45, 8]];
     };
     readonly "nvidia:lounge": {
         readonly id: "nvidia:lounge";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [98, 17, 10, 8], readonly [77, 25, 56, 8], readonly [72, 33, 65, 9], readonly [70, 42, 69, 8], readonly [62, 50, 84, 8], readonly [58, 58, 93, 9], readonly [56, 67, 96, 8], readonly [53, 75, 105, 8], readonly [50, 83, 111, 9], readonly [47, 92, 116, 8], readonly [49, 100, 112, 8], readonly [50, 108, 113, 9], readonly [44, 117, 122, 8], readonly [44, 125, 123, 8], readonly [43, 133, 124, 9], readonly [44, 142, 121, 8], readonly [46, 150, 118, 8], readonly [51, 158, 108, 9], readonly [55, 167, 99, 8], readonly [88, 175, 35, 8], readonly [91, 183, 29, 9]];
+        readonly regions: readonly [readonly [83, 17, 10, 8], readonly [62, 25, 56, 8], readonly [57, 33, 65, 9], readonly [55, 42, 69, 8], readonly [47, 50, 84, 8], readonly [43, 58, 93, 9], readonly [41, 67, 96, 8], readonly [37, 75, 106, 8], readonly [35, 83, 111, 9], readonly [32, 92, 115, 8], readonly [34, 100, 112, 8], readonly [35, 108, 113, 9], readonly [29, 117, 122, 8], readonly [29, 125, 123, 8], readonly [28, 133, 124, 9], readonly [29, 142, 121, 8], readonly [31, 150, 118, 8], readonly [36, 158, 108, 9], readonly [40, 167, 99, 8], readonly [73, 175, 35, 8], readonly [76, 183, 29, 9]];
     };
     readonly "nvidia:doze": {
         readonly id: "nvidia:doze";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [91, 17, 80, 8], readonly [77, 25, 95, 8], readonly [74, 33, 98, 9], readonly [67, 42, 102, 8], readonly [49, 50, 116, 8], readonly [46, 58, 118, 9], readonly [46, 67, 118, 8], readonly [47, 75, 113, 8], readonly [51, 83, 110, 9], readonly [51, 92, 107, 8], readonly [52, 100, 106, 8], readonly [53, 108, 107, 9], readonly [50, 117, 112, 8], readonly [49, 125, 117, 8], readonly [49, 133, 117, 9], readonly [50, 142, 115, 8], readonly [52, 150, 111, 8], readonly [45, 158, 121, 9], readonly [44, 167, 122, 8], readonly [44, 175, 122, 8], readonly [45, 183, 121, 9], readonly [51, 192, 110, 8]];
+        readonly regions: readonly [readonly [76, 17, 80, 8], readonly [62, 25, 95, 8], readonly [59, 33, 98, 9], readonly [52, 42, 102, 8], readonly [33, 50, 117, 8], readonly [31, 58, 118, 9], readonly [31, 67, 118, 8], readonly [32, 75, 113, 8], readonly [35, 83, 110, 9], readonly [35, 92, 108, 8], readonly [37, 100, 106, 8], readonly [37, 108, 108, 9], readonly [35, 117, 112, 8], readonly [34, 125, 116, 8], readonly [34, 133, 117, 9], readonly [35, 142, 115, 8], readonly [36, 150, 112, 8], readonly [30, 158, 120, 9], readonly [29, 167, 122, 8], readonly [29, 175, 122, 8], readonly [30, 183, 121, 9], readonly [36, 192, 110, 8]];
     };
     readonly copilot: {
         readonly id: "copilot";
@@ -2497,307 +2497,307 @@ export declare const measuredPetEnvelopes: {
     };
     readonly minimax: {
         readonly id: "minimax";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [65, 0, 91, 8], readonly [63, 8, 94, 9], readonly [27, 17, 130, 8], readonly [23, 25, 134, 8], readonly [22, 33, 135, 9], readonly [22, 42, 134, 8], readonly [23, 50, 147, 8], readonly [19, 58, 157, 9], readonly [14, 67, 171, 8], readonly [14, 75, 174, 8], readonly [13, 83, 170, 9], readonly [13, 92, 167, 8], readonly [13, 100, 161, 8], readonly [14, 108, 160, 9], readonly [12, 117, 163, 8], readonly [2, 125, 174, 8], readonly [2, 133, 173, 9], readonly [4, 142, 168, 8], readonly [7, 150, 164, 8], readonly [13, 158, 158, 9], readonly [17, 167, 145, 8], readonly [29, 175, 122, 8], readonly [30, 183, 120, 9], readonly [35, 192, 110, 8]];
+        readonly regions: readonly [readonly [66, 0, 92, 8], readonly [64, 8, 94, 9], readonly [28, 17, 130, 8], readonly [24, 25, 134, 8], readonly [23, 33, 135, 9], readonly [23, 42, 134, 8], readonly [24, 50, 148, 8], readonly [20, 58, 157, 9], readonly [15, 67, 171, 8], readonly [15, 75, 171, 8], readonly [15, 83, 169, 9], readonly [14, 92, 167, 8], readonly [14, 100, 162, 8], readonly [15, 108, 160, 9], readonly [13, 117, 157, 8], readonly [3, 125, 172, 8], readonly [3, 133, 172, 9], readonly [5, 142, 167, 8], readonly [8, 150, 164, 8], readonly [14, 158, 158, 9], readonly [19, 167, 145, 8], readonly [30, 175, 122, 8], readonly [31, 183, 120, 9], readonly [36, 192, 111, 8]];
     };
     readonly "minimax:idle": {
         readonly id: "minimax:idle";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [69, 25, 36, 8], readonly [68, 33, 42, 9], readonly [59, 42, 59, 8], readonly [52, 50, 74, 8], readonly [49, 58, 86, 9], readonly [48, 67, 87, 8], readonly [44, 75, 92, 8], readonly [38, 83, 103, 9], readonly [37, 92, 106, 8], readonly [37, 100, 105, 8], readonly [33, 108, 114, 9], readonly [31, 117, 121, 8], readonly [25, 125, 133, 8], readonly [25, 133, 133, 9], readonly [30, 142, 125, 8], readonly [32, 150, 120, 8], readonly [40, 158, 100, 9], readonly [57, 167, 66, 8], readonly [73, 175, 34, 8], readonly [75, 183, 30, 9]];
+        readonly regions: readonly [readonly [71, 25, 35, 8], readonly [69, 33, 42, 9], readonly [60, 42, 59, 8], readonly [54, 50, 73, 8], readonly [50, 58, 87, 9], readonly [50, 67, 87, 8], readonly [45, 75, 92, 8], readonly [40, 83, 103, 9], readonly [38, 92, 106, 8], readonly [38, 100, 106, 8], readonly [34, 108, 114, 9], readonly [32, 117, 121, 8], readonly [26, 125, 133, 8], readonly [26, 133, 133, 9], readonly [31, 142, 125, 8], readonly [33, 150, 121, 8], readonly [42, 158, 99, 9], readonly [58, 167, 66, 8], readonly [74, 175, 35, 8], readonly [76, 183, 30, 9]];
     };
     readonly "minimax:waiting": {
         readonly id: "minimax:waiting";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [66, 25, 56, 8], readonly [62, 33, 66, 9], readonly [54, 42, 75, 8], readonly [48, 50, 88, 8], readonly [40, 58, 102, 9], readonly [37, 67, 109, 8], readonly [36, 75, 111, 8], readonly [35, 83, 112, 9], readonly [30, 92, 117, 8], readonly [28, 100, 120, 8], readonly [14, 108, 149, 9], readonly [12, 117, 154, 8], readonly [2, 125, 172, 8], readonly [2, 133, 172, 9], readonly [4, 142, 167, 8], readonly [7, 150, 164, 8], readonly [13, 158, 158, 9], readonly [17, 167, 145, 8], readonly [33, 175, 113, 8], readonly [68, 183, 44, 9]];
+        readonly regions: readonly [readonly [67, 25, 56, 8], readonly [63, 33, 66, 9], readonly [55, 42, 75, 8], readonly [49, 50, 88, 8], readonly [41, 58, 102, 9], readonly [38, 67, 109, 8], readonly [38, 75, 110, 8], readonly [36, 83, 112, 9], readonly [31, 92, 117, 8], readonly [30, 100, 120, 8], readonly [15, 108, 149, 9], readonly [13, 117, 155, 8], readonly [3, 125, 172, 8], readonly [3, 133, 172, 9], readonly [5, 142, 167, 8], readonly [8, 150, 164, 8], readonly [14, 158, 158, 9], readonly [19, 167, 145, 8], readonly [34, 175, 114, 8], readonly [69, 183, 45, 9]];
     };
     readonly "minimax:running": {
         readonly id: "minimax:running";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [66, 25, 33, 8], readonly [63, 33, 45, 9], readonly [59, 42, 57, 8], readonly [53, 50, 71, 8], readonly [48, 58, 84, 9], readonly [47, 67, 87, 8], readonly [44, 75, 90, 8], readonly [39, 83, 102, 9], readonly [36, 92, 106, 8], readonly [36, 100, 107, 8], readonly [29, 108, 119, 9], readonly [22, 117, 138, 8], readonly [21, 125, 140, 8], readonly [21, 133, 139, 9], readonly [24, 142, 134, 8], readonly [28, 150, 125, 8], readonly [34, 158, 112, 9], readonly [49, 167, 76, 8], readonly [72, 175, 35, 8], readonly [75, 183, 30, 9]];
+        readonly regions: readonly [readonly [67, 25, 33, 8], readonly [64, 33, 45, 9], readonly [60, 42, 57, 8], readonly [54, 50, 71, 8], readonly [49, 58, 84, 9], readonly [48, 67, 87, 8], readonly [45, 75, 90, 8], readonly [40, 83, 103, 9], readonly [37, 92, 106, 8], readonly [37, 100, 108, 8], readonly [30, 108, 120, 9], readonly [23, 117, 138, 8], readonly [22, 125, 140, 8], readonly [22, 133, 139, 9], readonly [26, 142, 134, 8], readonly [29, 150, 126, 8], readonly [36, 158, 112, 9], readonly [50, 167, 76, 8], readonly [73, 175, 36, 8], readonly [76, 183, 30, 9]];
     };
     readonly "minimax:running-right": {
         readonly id: "minimax:running-right";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [46, 25, 55, 8], readonly [39, 33, 68, 9], readonly [37, 42, 79, 8], readonly [37, 50, 87, 8], readonly [36, 58, 96, 9], readonly [34, 67, 98, 8], readonly [32, 75, 103, 8], readonly [27, 83, 115, 9], readonly [27, 92, 115, 8], readonly [26, 100, 123, 8], readonly [18, 108, 143, 9], readonly [15, 117, 147, 8], readonly [14, 125, 148, 8], readonly [15, 133, 147, 9], readonly [18, 142, 143, 8], readonly [20, 150, 136, 8], readonly [31, 158, 117, 9], readonly [37, 167, 92, 8], readonly [51, 175, 62, 8], readonly [58, 183, 47, 9]];
+        readonly regions: readonly [readonly [47, 25, 55, 8], readonly [40, 33, 69, 9], readonly [38, 42, 79, 8], readonly [38, 50, 87, 8], readonly [37, 58, 96, 9], readonly [36, 67, 97, 8], readonly [33, 75, 103, 8], readonly [28, 83, 115, 9], readonly [28, 92, 116, 8], readonly [27, 100, 124, 8], readonly [19, 108, 144, 9], readonly [16, 117, 147, 8], readonly [15, 125, 149, 8], readonly [16, 133, 148, 9], readonly [19, 142, 144, 8], readonly [21, 150, 137, 8], readonly [32, 158, 117, 9], readonly [39, 167, 91, 8], readonly [52, 175, 62, 8], readonly [59, 183, 47, 9]];
     };
     readonly "minimax:running-left": {
         readonly id: "minimax:running-left";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [89, 25, 55, 8], readonly [83, 33, 68, 9], readonly [74, 42, 79, 8], readonly [66, 50, 87, 8], readonly [58, 58, 96, 9], readonly [58, 67, 98, 8], readonly [55, 75, 103, 8], readonly [48, 83, 115, 9], readonly [48, 92, 115, 8], readonly [41, 100, 123, 8], readonly [29, 108, 143, 9], readonly [28, 117, 147, 8], readonly [28, 125, 148, 8], readonly [28, 133, 147, 9], readonly [29, 142, 143, 8], readonly [34, 150, 136, 8], readonly [42, 158, 117, 9], readonly [61, 167, 92, 8], readonly [77, 175, 62, 8], readonly [85, 183, 47, 9]];
+        readonly regions: readonly [readonly [84, 25, 55, 8], readonly [77, 33, 69, 9], readonly [69, 42, 79, 8], readonly [61, 50, 87, 8], readonly [53, 58, 96, 9], readonly [53, 67, 97, 8], readonly [50, 75, 103, 8], readonly [43, 83, 115, 9], readonly [42, 92, 116, 8], readonly [35, 100, 124, 8], readonly [23, 108, 144, 9], readonly [23, 117, 147, 8], readonly [22, 125, 149, 8], readonly [22, 133, 148, 9], readonly [23, 142, 144, 8], readonly [28, 150, 137, 8], readonly [37, 158, 117, 9], readonly [56, 167, 91, 8], readonly [72, 175, 62, 8], readonly [80, 183, 47, 9]];
     };
     readonly "minimax:waving": {
         readonly id: "minimax:waving";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [58, 25, 58, 8], readonly [51, 33, 67, 9], readonly [50, 42, 75, 8], readonly [46, 50, 84, 8], readonly [42, 58, 94, 9], readonly [40, 67, 103, 8], readonly [39, 75, 104, 8], readonly [38, 83, 103, 9], readonly [37, 92, 108, 8], readonly [32, 100, 115, 8], readonly [22, 108, 139, 9], readonly [22, 117, 140, 8], readonly [23, 125, 139, 8], readonly [22, 133, 138, 9], readonly [22, 142, 138, 8], readonly [27, 150, 129, 8], readonly [28, 158, 123, 9], readonly [37, 167, 108, 8], readonly [71, 175, 37, 8], readonly [73, 183, 33, 9]];
+        readonly regions: readonly [readonly [59, 25, 58, 8], readonly [52, 33, 67, 9], readonly [52, 42, 74, 8], readonly [48, 50, 83, 8], readonly [43, 58, 94, 9], readonly [41, 67, 103, 8], readonly [40, 75, 104, 8], readonly [40, 83, 103, 9], readonly [38, 92, 108, 8], readonly [34, 100, 114, 8], readonly [23, 108, 139, 9], readonly [23, 117, 140, 8], readonly [24, 125, 139, 8], readonly [23, 133, 138, 9], readonly [23, 142, 138, 8], readonly [28, 150, 130, 8], readonly [30, 158, 123, 9], readonly [38, 167, 108, 8], readonly [72, 175, 37, 8], readonly [75, 183, 32, 9]];
     };
     readonly "minimax:jumping": {
         readonly id: "minimax:jumping";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [65, 17, 46, 8], readonly [60, 25, 51, 8], readonly [56, 33, 64, 9], readonly [52, 42, 76, 8], readonly [46, 50, 86, 8], readonly [44, 58, 94, 9], readonly [43, 67, 95, 8], readonly [37, 75, 106, 8], readonly [33, 83, 112, 9], readonly [32, 92, 113, 8], readonly [30, 100, 122, 8], readonly [20, 108, 142, 9], readonly [19, 117, 143, 8], readonly [19, 125, 143, 8], readonly [19, 133, 143, 9], readonly [22, 142, 139, 8], readonly [23, 150, 135, 8], readonly [25, 158, 130, 9], readonly [32, 167, 117, 8], readonly [45, 175, 93, 8], readonly [74, 183, 32, 9]];
+        readonly regions: readonly [readonly [66, 17, 46, 8], readonly [61, 25, 51, 8], readonly [57, 33, 65, 9], readonly [53, 42, 76, 8], readonly [47, 50, 86, 8], readonly [46, 58, 93, 9], readonly [45, 67, 94, 8], readonly [39, 75, 106, 8], readonly [34, 83, 112, 9], readonly [33, 92, 113, 8], readonly [31, 100, 122, 8], readonly [21, 108, 142, 9], readonly [20, 117, 143, 8], readonly [21, 125, 142, 8], readonly [20, 133, 143, 9], readonly [23, 142, 139, 8], readonly [24, 150, 136, 8], readonly [27, 158, 130, 9], readonly [33, 167, 117, 8], readonly [46, 175, 93, 8], readonly [75, 183, 32, 9]];
     };
     readonly "minimax:failed": {
         readonly id: "minimax:failed";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [62, 25, 48, 8], readonly [53, 33, 70, 9], readonly [49, 42, 75, 8], readonly [48, 50, 80, 8], readonly [44, 58, 90, 9], readonly [40, 67, 99, 8], readonly [39, 75, 106, 8], readonly [38, 83, 107, 9], readonly [34, 92, 112, 8], readonly [30, 100, 117, 8], readonly [20, 108, 141, 9], readonly [19, 117, 142, 8], readonly [19, 125, 142, 8], readonly [20, 133, 142, 9], readonly [20, 142, 142, 8], readonly [26, 150, 132, 8], readonly [26, 158, 131, 9], readonly [37, 167, 107, 8], readonly [45, 175, 89, 8], readonly [74, 183, 32, 9]];
+        readonly regions: readonly [readonly [63, 25, 48, 8], readonly [54, 33, 70, 9], readonly [50, 42, 76, 8], readonly [49, 50, 80, 8], readonly [45, 58, 91, 9], readonly [41, 67, 99, 8], readonly [40, 75, 106, 8], readonly [39, 83, 107, 9], readonly [36, 92, 111, 8], readonly [32, 100, 116, 8], readonly [21, 108, 141, 9], readonly [20, 117, 142, 8], readonly [21, 125, 141, 8], readonly [22, 133, 141, 9], readonly [22, 142, 141, 8], readonly [27, 150, 132, 8], readonly [27, 158, 131, 9], readonly [38, 167, 107, 8], readonly [46, 175, 90, 8], readonly [75, 183, 32, 9]];
     };
     readonly "minimax:drag": {
         readonly id: "minimax:drag";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [75, 17, 17, 8], readonly [65, 25, 41, 8], readonly [64, 33, 46, 9], readonly [57, 42, 63, 8], readonly [51, 50, 80, 8], readonly [34, 58, 111, 9], readonly [33, 67, 114, 8], readonly [31, 75, 117, 8], readonly [31, 83, 115, 9], readonly [35, 92, 110, 8], readonly [33, 100, 114, 8], readonly [28, 108, 121, 9], readonly [21, 117, 136, 8], readonly [21, 125, 136, 8], readonly [23, 133, 134, 9], readonly [24, 142, 129, 8], readonly [30, 150, 121, 8], readonly [39, 158, 105, 9], readonly [67, 167, 43, 8], readonly [72, 175, 33, 8]];
+        readonly regions: readonly [readonly [76, 17, 17, 8], readonly [66, 25, 41, 8], readonly [66, 33, 45, 9], readonly [58, 42, 63, 8], readonly [52, 50, 81, 8], readonly [35, 58, 111, 9], readonly [34, 67, 115, 8], readonly [32, 75, 117, 8], readonly [32, 83, 115, 9], readonly [36, 92, 110, 8], readonly [34, 100, 114, 8], readonly [29, 108, 122, 9], readonly [22, 117, 136, 8], readonly [22, 125, 136, 8], readonly [24, 133, 134, 9], readonly [26, 142, 128, 8], readonly [31, 150, 121, 8], readonly [40, 158, 105, 9], readonly [68, 167, 44, 8], readonly [73, 175, 33, 8]];
     };
     readonly "minimax:sleep-intro": {
         readonly id: "minimax:sleep-intro";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [55, 25, 54, 8], readonly [39, 33, 70, 9], readonly [34, 42, 89, 8], readonly [33, 50, 96, 8], readonly [33, 58, 114, 9], readonly [31, 67, 124, 8], readonly [30, 75, 125, 8], readonly [30, 83, 122, 9], readonly [32, 92, 117, 8], readonly [30, 100, 116, 8], readonly [28, 108, 122, 9], readonly [24, 117, 136, 8], readonly [18, 125, 144, 8], readonly [17, 133, 145, 9], readonly [17, 142, 143, 8], readonly [20, 150, 137, 8], readonly [24, 158, 129, 9], readonly [31, 167, 106, 8], readonly [71, 175, 38, 8], readonly [74, 183, 32, 9]];
+        readonly regions: readonly [readonly [56, 25, 54, 8], readonly [40, 33, 71, 9], readonly [35, 42, 89, 8], readonly [34, 50, 97, 8], readonly [34, 58, 115, 9], readonly [32, 67, 124, 8], readonly [31, 75, 125, 8], readonly [31, 83, 122, 9], readonly [33, 92, 117, 8], readonly [32, 100, 115, 8], readonly [29, 108, 123, 9], readonly [26, 117, 135, 8], readonly [20, 125, 144, 8], readonly [18, 133, 146, 9], readonly [18, 142, 144, 8], readonly [21, 150, 137, 8], readonly [25, 158, 129, 9], readonly [32, 167, 106, 8], readonly [72, 175, 39, 8], readonly [76, 183, 31, 9]];
     };
     readonly "minimax:sleep": {
         readonly id: "minimax:sleep";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [65, 25, 92, 8], readonly [59, 33, 98, 9], readonly [58, 42, 98, 8], readonly [52, 50, 99, 8], readonly [46, 58, 102, 9], readonly [45, 67, 108, 8], readonly [45, 75, 109, 8], readonly [42, 83, 112, 9], readonly [39, 92, 110, 8], readonly [32, 100, 113, 8], readonly [23, 108, 126, 9], readonly [22, 117, 136, 8], readonly [22, 125, 136, 8], readonly [24, 133, 133, 9], readonly [26, 142, 128, 8], readonly [31, 150, 120, 8], readonly [38, 158, 106, 9], readonly [72, 167, 58, 8], readonly [72, 175, 38, 8], readonly [76, 183, 30, 9]];
+        readonly regions: readonly [readonly [66, 25, 92, 8], readonly [60, 33, 98, 9], readonly [60, 42, 97, 8], readonly [53, 50, 99, 8], readonly [48, 58, 101, 9], readonly [47, 67, 107, 8], readonly [46, 75, 109, 8], readonly [43, 83, 112, 9], readonly [40, 92, 111, 8], readonly [33, 100, 113, 8], readonly [25, 108, 125, 9], readonly [23, 117, 136, 8], readonly [23, 125, 136, 8], readonly [25, 133, 133, 9], readonly [28, 142, 127, 8], readonly [32, 150, 120, 8], readonly [39, 158, 106, 9], readonly [73, 167, 58, 8], readonly [73, 175, 38, 8], readonly [77, 183, 30, 9]];
     };
     readonly "minimax:standup": {
         readonly id: "minimax:standup";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [65, 25, 34, 8], readonly [59, 33, 49, 9], readonly [59, 42, 56, 8], readonly [52, 50, 72, 8], readonly [46, 58, 102, 9], readonly [45, 67, 103, 8], readonly [44, 75, 104, 8], readonly [39, 83, 107, 9], readonly [37, 92, 105, 8], readonly [37, 100, 108, 8], readonly [32, 108, 117, 9], readonly [27, 117, 131, 8], readonly [23, 125, 135, 8], readonly [23, 133, 135, 9], readonly [26, 142, 130, 8], readonly [29, 150, 123, 8], readonly [34, 158, 113, 9], readonly [57, 167, 75, 8], readonly [72, 175, 38, 8], readonly [75, 183, 31, 9]];
+        readonly regions: readonly [readonly [66, 25, 34, 8], readonly [60, 33, 49, 9], readonly [60, 42, 57, 8], readonly [54, 50, 71, 8], readonly [48, 58, 101, 9], readonly [47, 67, 103, 8], readonly [46, 75, 103, 8], readonly [40, 83, 107, 9], readonly [38, 92, 106, 8], readonly [38, 100, 108, 8], readonly [33, 108, 117, 9], readonly [28, 117, 131, 8], readonly [24, 125, 135, 8], readonly [24, 133, 135, 9], readonly [27, 142, 130, 8], readonly [30, 150, 124, 8], readonly [35, 158, 113, 9], readonly [58, 167, 75, 8], readonly [73, 175, 38, 8], readonly [76, 183, 31, 9]];
     };
     readonly "minimax:perk": {
         readonly id: "minimax:perk";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [65, 0, 91, 8], readonly [65, 8, 92, 9], readonly [27, 17, 130, 8], readonly [23, 25, 132, 8], readonly [22, 33, 118, 9], readonly [22, 42, 127, 8], readonly [23, 50, 128, 8], readonly [28, 58, 123, 9], readonly [32, 67, 118, 8], readonly [40, 75, 95, 8], readonly [39, 83, 102, 9], readonly [37, 92, 104, 8], readonly [37, 100, 104, 8], readonly [33, 108, 113, 9], readonly [32, 117, 117, 8], readonly [25, 125, 131, 8], readonly [25, 133, 131, 9], readonly [26, 142, 130, 8], readonly [32, 150, 119, 8], readonly [34, 158, 114, 9], readonly [44, 167, 92, 8], readonly [45, 175, 89, 8], readonly [45, 183, 90, 9], readonly [45, 192, 90, 8]];
+        readonly regions: readonly [readonly [66, 0, 92, 8], readonly [66, 8, 92, 9], readonly [28, 17, 130, 8], readonly [24, 25, 132, 8], readonly [23, 33, 118, 9], readonly [23, 42, 127, 8], readonly [24, 50, 128, 8], readonly [29, 58, 123, 9], readonly [33, 67, 119, 8], readonly [41, 75, 96, 8], readonly [40, 83, 103, 9], readonly [38, 92, 105, 8], readonly [38, 100, 104, 8], readonly [34, 108, 113, 9], readonly [33, 117, 117, 8], readonly [26, 125, 132, 8], readonly [26, 133, 132, 9], readonly [27, 142, 130, 8], readonly [33, 150, 119, 8], readonly [35, 158, 114, 9], readonly [46, 167, 91, 8], readonly [46, 175, 90, 8], readonly [46, 183, 90, 9], readonly [46, 192, 90, 8]];
     };
     readonly "minimax:knock": {
         readonly id: "minimax:knock";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [63, 8, 28, 9], readonly [52, 17, 66, 8], readonly [48, 25, 71, 8], readonly [47, 33, 79, 9], readonly [41, 42, 90, 8], readonly [23, 50, 114, 8], readonly [19, 58, 142, 9], readonly [14, 67, 147, 8], readonly [14, 75, 149, 8], readonly [13, 83, 151, 9], readonly [13, 92, 151, 8], readonly [13, 100, 151, 8], readonly [14, 108, 153, 9], readonly [17, 117, 150, 8], readonly [18, 125, 149, 8], readonly [17, 133, 148, 9], readonly [17, 142, 147, 8], readonly [23, 150, 139, 8], readonly [24, 158, 130, 9], readonly [33, 167, 112, 8], readonly [48, 175, 69, 8], readonly [72, 183, 36, 9]];
+        readonly regions: readonly [readonly [64, 8, 28, 9], readonly [53, 17, 66, 8], readonly [50, 25, 70, 8], readonly [48, 33, 79, 9], readonly [42, 42, 90, 8], readonly [24, 50, 114, 8], readonly [20, 58, 142, 9], readonly [15, 67, 147, 8], readonly [15, 75, 149, 8], readonly [15, 83, 151, 9], readonly [14, 92, 151, 8], readonly [14, 100, 151, 8], readonly [15, 108, 153, 9], readonly [18, 117, 150, 8], readonly [19, 125, 149, 8], readonly [18, 133, 148, 9], readonly [18, 142, 148, 8], readonly [25, 150, 138, 8], readonly [26, 158, 130, 9], readonly [35, 167, 112, 8], readonly [49, 175, 69, 8], readonly [73, 183, 36, 9]];
     };
     readonly "minimax:peek": {
         readonly id: "minimax:peek";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [76, 8, 27, 9], readonly [68, 17, 36, 8], readonly [62, 25, 54, 8], readonly [55, 33, 69, 9], readonly [52, 42, 80, 8], readonly [49, 50, 83, 8], readonly [48, 58, 85, 9], readonly [43, 67, 93, 8], readonly [37, 75, 103, 8], readonly [37, 83, 105, 9], readonly [37, 92, 112, 8], readonly [33, 100, 123, 8], readonly [26, 108, 130, 9], readonly [24, 117, 133, 8], readonly [24, 125, 133, 8], readonly [25, 133, 131, 9], readonly [30, 142, 123, 8], readonly [30, 150, 122, 8], readonly [29, 158, 121, 9], readonly [29, 167, 121, 8], readonly [31, 175, 117, 8], readonly [38, 183, 104, 9], readonly [75, 192, 30, 8]];
+        readonly regions: readonly [readonly [77, 8, 27, 9], readonly [69, 17, 36, 8], readonly [64, 25, 53, 8], readonly [56, 33, 70, 9], readonly [53, 42, 80, 8], readonly [50, 50, 83, 8], readonly [49, 58, 85, 9], readonly [44, 67, 94, 8], readonly [39, 75, 102, 8], readonly [38, 83, 105, 9], readonly [38, 92, 112, 8], readonly [34, 100, 124, 8], readonly [27, 108, 131, 9], readonly [25, 117, 133, 8], readonly [25, 125, 133, 8], readonly [26, 133, 132, 9], readonly [31, 142, 123, 8], readonly [31, 150, 122, 8], readonly [30, 158, 122, 9], readonly [30, 167, 122, 8], readonly [33, 175, 116, 8], readonly [39, 183, 104, 9], readonly [76, 192, 30, 8]];
     };
     readonly "minimax:swing": {
         readonly id: "minimax:swing";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [75, 17, 22, 8], readonly [69, 25, 32, 8], readonly [56, 33, 57, 9], readonly [54, 42, 96, 8], readonly [36, 50, 132, 8], readonly [30, 58, 139, 9], readonly [27, 67, 148, 8], readonly [27, 75, 161, 8], readonly [30, 83, 153, 9], readonly [32, 92, 147, 8], readonly [34, 100, 140, 8], readonly [32, 108, 142, 9], readonly [29, 117, 136, 8], readonly [22, 125, 139, 8], readonly [20, 133, 140, 9], readonly [19, 142, 140, 8], readonly [20, 150, 136, 8], readonly [22, 158, 127, 9], readonly [25, 167, 110, 8], readonly [34, 175, 98, 8], readonly [48, 183, 84, 9], readonly [65, 192, 47, 8]];
+        readonly regions: readonly [readonly [76, 17, 22, 8], readonly [70, 25, 32, 8], readonly [57, 33, 57, 9], readonly [55, 42, 96, 8], readonly [37, 50, 133, 8], readonly [31, 58, 140, 9], readonly [28, 67, 148, 8], readonly [28, 75, 158, 8], readonly [31, 83, 153, 9], readonly [33, 92, 147, 8], readonly [35, 100, 141, 8], readonly [34, 108, 141, 9], readonly [30, 117, 136, 8], readonly [24, 125, 138, 8], readonly [21, 133, 140, 9], readonly [20, 142, 140, 8], readonly [21, 150, 136, 8], readonly [23, 158, 128, 9], readonly [26, 167, 111, 8], readonly [36, 175, 97, 8], readonly [49, 183, 84, 9], readonly [66, 192, 48, 8]];
     };
     readonly "minimax:lounge": {
         readonly id: "minimax:lounge";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [60, 25, 40, 8], readonly [55, 33, 53, 9], readonly [55, 42, 98, 8], readonly [48, 50, 122, 8], readonly [43, 58, 133, 9], readonly [42, 67, 143, 8], readonly [41, 75, 144, 8], readonly [37, 83, 143, 9], readonly [36, 92, 144, 8], readonly [34, 100, 140, 8], readonly [30, 108, 144, 9], readonly [24, 117, 139, 8], readonly [21, 125, 138, 8], readonly [20, 133, 139, 9], readonly [20, 142, 135, 8], readonly [23, 150, 130, 8], readonly [24, 158, 121, 9], readonly [32, 167, 97, 8], readonly [42, 175, 67, 8], readonly [74, 183, 33, 9]];
+        readonly regions: readonly [readonly [61, 25, 40, 8], readonly [57, 33, 52, 9], readonly [56, 42, 99, 8], readonly [49, 50, 123, 8], readonly [45, 58, 132, 9], readonly [43, 67, 143, 8], readonly [42, 75, 144, 8], readonly [38, 83, 143, 9], readonly [37, 92, 144, 8], readonly [35, 100, 140, 8], readonly [31, 108, 144, 9], readonly [25, 117, 136, 8], readonly [22, 125, 139, 8], readonly [21, 133, 140, 9], readonly [21, 142, 135, 8], readonly [24, 150, 130, 8], readonly [25, 158, 121, 9], readonly [34, 167, 97, 8], readonly [43, 175, 67, 8], readonly [75, 183, 33, 9]];
     };
     readonly "minimax:doze": {
         readonly id: "minimax:doze";
-        readonly width: 190;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [67, 17, 89, 8], readonly [56, 25, 101, 8], readonly [39, 33, 118, 9], readonly [34, 42, 119, 8], readonly [34, 50, 115, 8], readonly [34, 58, 118, 9], readonly [31, 67, 123, 8], readonly [30, 75, 124, 8], readonly [31, 83, 119, 9], readonly [32, 92, 116, 8], readonly [26, 100, 120, 8], readonly [22, 108, 135, 9], readonly [22, 117, 136, 8], readonly [19, 125, 141, 8], readonly [19, 133, 141, 9], readonly [19, 142, 139, 8], readonly [21, 150, 133, 8], readonly [27, 158, 123, 9], readonly [29, 167, 122, 8], readonly [29, 175, 122, 8], readonly [30, 183, 120, 9], readonly [35, 192, 110, 8]];
+        readonly regions: readonly [readonly [68, 17, 89, 8], readonly [57, 25, 101, 8], readonly [40, 33, 118, 9], readonly [36, 42, 118, 8], readonly [35, 50, 116, 8], readonly [35, 58, 118, 9], readonly [32, 67, 123, 8], readonly [32, 75, 123, 8], readonly [32, 83, 120, 9], readonly [34, 92, 115, 8], readonly [28, 100, 119, 8], readonly [23, 108, 135, 9], readonly [23, 117, 136, 8], readonly [20, 125, 141, 8], readonly [20, 133, 141, 9], readonly [21, 142, 138, 8], readonly [22, 150, 133, 8], readonly [28, 158, 123, 9], readonly [30, 167, 122, 8], readonly [30, 175, 122, 8], readonly [31, 183, 120, 9], readonly [36, 192, 111, 8]];
     };
     readonly ernie: {
         readonly id: "ernie";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [64, 0, 175, 8], readonly [69, 8, 112, 9], readonly [74, 17, 135, 8], readonly [87, 25, 123, 8], readonly [79, 33, 131, 9], readonly [79, 42, 130, 8], readonly [55, 50, 149, 8], readonly [70, 58, 144, 9], readonly [69, 67, 145, 8], readonly [67, 75, 149, 8], readonly [23, 83, 228, 9], readonly [23, 92, 228, 8], readonly [23, 100, 227, 8], readonly [23, 108, 227, 9], readonly [23, 117, 189, 8], readonly [14, 125, 201, 8], readonly [14, 133, 203, 9], readonly [0, 142, 219, 8], readonly [0, 150, 219, 8], readonly [0, 158, 217, 9], readonly [0, 167, 215, 8], readonly [0, 175, 220, 8], readonly [0, 183, 230, 9], readonly [0, 192, 235, 8]];
+        readonly regions: readonly [readonly [18, 0, 155, 8], readonly [23, 8, 111, 9], readonly [27, 17, 135, 8], readonly [41, 25, 122, 8], readonly [32, 33, 131, 9], readonly [32, 42, 131, 8], readonly [9, 50, 148, 8], readonly [24, 58, 143, 9], readonly [23, 67, 144, 8], readonly [23, 75, 147, 8], readonly [0, 83, 186, 9], readonly [0, 92, 186, 8], readonly [0, 100, 186, 8], readonly [0, 108, 186, 9], readonly [6, 117, 159, 8], readonly [0, 125, 169, 8], readonly [0, 133, 170, 9], readonly [0, 142, 173, 8], readonly [0, 150, 173, 8], readonly [0, 158, 170, 9], readonly [0, 167, 169, 8], readonly [0, 175, 174, 8], readonly [0, 183, 183, 9], readonly [0, 192, 186, 8]];
     };
     readonly "ernie:idle": {
         readonly id: "ernie:idle";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [122, 25, 45, 8], readonly [116, 33, 49, 9], readonly [110, 42, 67, 8], readonly [103, 50, 80, 8], readonly [101, 58, 85, 9], readonly [98, 67, 90, 8], readonly [95, 75, 96, 8], readonly [91, 83, 103, 9], readonly [91, 92, 103, 8], readonly [91, 100, 103, 8], readonly [94, 108, 99, 9], readonly [89, 117, 108, 8], readonly [88, 125, 111, 8], readonly [88, 133, 111, 9], readonly [89, 142, 108, 8], readonly [89, 150, 108, 8], readonly [97, 158, 94, 9], readonly [121, 167, 42, 8], readonly [123, 175, 39, 8], readonly [127, 183, 30, 9]];
+        readonly regions: readonly [readonly [75, 25, 45, 8], readonly [70, 33, 49, 9], readonly [63, 42, 67, 8], readonly [57, 50, 80, 8], readonly [54, 58, 85, 9], readonly [52, 67, 90, 8], readonly [48, 75, 96, 8], readonly [44, 83, 104, 9], readonly [44, 92, 104, 8], readonly [44, 100, 104, 8], readonly [47, 108, 99, 9], readonly [42, 117, 109, 8], readonly [41, 125, 111, 8], readonly [41, 133, 111, 9], readonly [42, 142, 109, 8], readonly [42, 150, 108, 8], readonly [51, 158, 94, 9], readonly [75, 167, 42, 8], readonly [76, 175, 40, 8], readonly [81, 183, 30, 9]];
     };
     readonly "ernie:waiting": {
         readonly id: "ernie:waiting";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [140, 17, 11, 8], readonly [87, 25, 97, 8], readonly [79, 33, 117, 9], readonly [79, 42, 122, 8], readonly [77, 50, 125, 8], readonly [72, 58, 135, 9], readonly [70, 67, 139, 8], readonly [69, 75, 142, 8], readonly [66, 83, 146, 9], readonly [63, 92, 149, 8], readonly [63, 100, 150, 8], readonly [63, 108, 148, 9], readonly [63, 117, 149, 8], readonly [59, 125, 156, 8], readonly [57, 133, 160, 9], readonly [57, 142, 162, 8], readonly [61, 150, 158, 8], readonly [61, 158, 156, 9], readonly [73, 167, 142, 8], readonly [88, 175, 112, 8], readonly [103, 183, 57, 9]];
+        readonly regions: readonly [readonly [94, 17, 10, 8], readonly [41, 25, 97, 8], readonly [32, 33, 118, 9], readonly [32, 42, 123, 8], readonly [30, 50, 126, 8], readonly [25, 58, 136, 9], readonly [24, 67, 139, 8], readonly [23, 75, 141, 8], readonly [19, 83, 146, 9], readonly [17, 92, 149, 8], readonly [17, 100, 149, 8], readonly [16, 108, 149, 9], readonly [17, 117, 148, 8], readonly [13, 125, 156, 8], readonly [10, 133, 160, 9], readonly [10, 142, 163, 8], readonly [14, 150, 159, 8], readonly [15, 158, 155, 9], readonly [26, 167, 143, 8], readonly [42, 175, 111, 8], readonly [56, 183, 58, 9]];
     };
     readonly "ernie:running": {
         readonly id: "ernie:running";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [64, 0, 119, 8], readonly [69, 8, 112, 9], readonly [74, 17, 103, 8], readonly [124, 25, 49, 8], readonly [114, 33, 56, 9], readonly [112, 42, 61, 8], readonly [105, 50, 75, 8], readonly [102, 58, 81, 9], readonly [100, 67, 87, 8], readonly [92, 75, 100, 8], readonly [23, 83, 169, 9], readonly [23, 92, 173, 8], readonly [23, 100, 173, 8], readonly [23, 108, 173, 9], readonly [23, 117, 177, 8], readonly [14, 125, 191, 8], readonly [14, 133, 191, 9], readonly [0, 142, 201, 8], readonly [0, 150, 200, 8], readonly [0, 158, 204, 9], readonly [0, 167, 212, 8], readonly [0, 175, 220, 8], readonly [0, 183, 230, 9], readonly [0, 192, 235, 8]];
+        readonly regions: readonly [readonly [18, 0, 118, 8], readonly [23, 8, 111, 9], readonly [27, 17, 103, 8], readonly [78, 25, 48, 8], readonly [68, 33, 56, 9], readonly [65, 42, 62, 8], readonly [59, 50, 74, 8], readonly [55, 58, 81, 9], readonly [53, 67, 88, 8], readonly [46, 75, 99, 8], readonly [0, 83, 146, 9], readonly [0, 92, 150, 8], readonly [0, 100, 149, 8], readonly [0, 108, 149, 9], readonly [6, 117, 147, 8], readonly [0, 125, 158, 8], readonly [0, 133, 158, 9], readonly [0, 142, 155, 8], readonly [0, 150, 154, 8], readonly [0, 158, 158, 9], readonly [0, 167, 166, 8], readonly [0, 175, 174, 8], readonly [0, 183, 183, 9], readonly [0, 192, 186, 8]];
     };
     readonly "ernie:running-right": {
         readonly id: "ernie:running-right";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [119, 17, 37, 8], readonly [105, 25, 58, 8], readonly [95, 33, 68, 9], readonly [95, 42, 78, 8], readonly [99, 50, 81, 8], readonly [96, 58, 87, 9], readonly [95, 67, 90, 8], readonly [93, 75, 97, 8], readonly [91, 83, 101, 9], readonly [88, 92, 106, 8], readonly [89, 100, 106, 8], readonly [88, 108, 119, 9], readonly [80, 117, 127, 8], readonly [80, 125, 127, 8], readonly [80, 133, 127, 9], readonly [80, 142, 126, 8], readonly [81, 150, 121, 8], readonly [88, 158, 105, 9], readonly [102, 167, 77, 8], readonly [109, 175, 56, 8], readonly [116, 183, 43, 9]];
+        readonly regions: readonly [readonly [72, 17, 38, 8], readonly [58, 25, 59, 8], readonly [48, 33, 69, 9], readonly [48, 42, 79, 8], readonly [53, 50, 80, 8], readonly [50, 58, 86, 9], readonly [48, 67, 90, 8], readonly [46, 75, 97, 8], readonly [44, 83, 101, 9], readonly [42, 92, 105, 8], readonly [43, 100, 105, 8], readonly [41, 108, 120, 9], readonly [34, 117, 127, 8], readonly [34, 125, 126, 8], readonly [34, 133, 126, 9], readonly [34, 142, 125, 8], readonly [35, 150, 120, 8], readonly [41, 158, 105, 9], readonly [56, 167, 76, 8], readonly [63, 175, 56, 8], readonly [70, 183, 43, 9]];
     };
     readonly "ernie:running-left": {
         readonly id: "ernie:running-left";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [123, 17, 37, 8], readonly [116, 25, 58, 8], readonly [116, 33, 68, 9], readonly [106, 42, 78, 8], readonly [99, 50, 81, 8], readonly [96, 58, 87, 9], readonly [94, 67, 90, 8], readonly [89, 75, 97, 8], readonly [87, 83, 101, 9], readonly [85, 92, 106, 8], readonly [84, 100, 106, 8], readonly [72, 108, 119, 9], readonly [72, 117, 127, 8], readonly [72, 125, 127, 8], readonly [72, 133, 127, 9], readonly [73, 142, 126, 8], readonly [77, 150, 121, 8], readonly [86, 158, 105, 9], readonly [100, 167, 77, 8], readonly [114, 175, 56, 8], readonly [120, 183, 43, 9]];
+        readonly regions: readonly [readonly [76, 17, 38, 8], readonly [69, 25, 59, 8], readonly [69, 33, 69, 9], readonly [59, 42, 79, 8], readonly [53, 50, 80, 8], readonly [50, 58, 86, 9], readonly [48, 67, 90, 8], readonly [43, 75, 97, 8], readonly [41, 83, 101, 9], readonly [39, 92, 105, 8], readonly [38, 100, 105, 8], readonly [25, 108, 120, 9], readonly [25, 117, 127, 8], readonly [26, 125, 126, 8], readonly [26, 133, 126, 9], readonly [27, 142, 125, 8], readonly [31, 150, 120, 8], readonly [40, 158, 105, 9], readonly [54, 167, 76, 8], readonly [67, 175, 56, 8], readonly [73, 183, 43, 9]];
     };
     readonly "ernie:waving": {
         readonly id: "ernie:waving";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [138, 17, 26, 8], readonly [114, 25, 61, 8], readonly [107, 33, 68, 9], readonly [107, 42, 69, 8], readonly [100, 50, 84, 8], readonly [95, 58, 94, 9], readonly [94, 67, 96, 8], readonly [93, 75, 98, 8], readonly [88, 83, 107, 9], readonly [87, 92, 109, 8], readonly [86, 100, 111, 8], readonly [83, 108, 119, 9], readonly [80, 117, 126, 8], readonly [79, 125, 127, 8], readonly [79, 133, 126, 9], readonly [79, 142, 126, 8], readonly [81, 150, 124, 8], readonly [87, 158, 110, 9], readonly [98, 167, 90, 8], readonly [121, 175, 42, 8], readonly [125, 183, 34, 9]];
+        readonly regions: readonly [readonly [91, 17, 27, 8], readonly [67, 25, 61, 8], readonly [61, 33, 67, 9], readonly [61, 42, 69, 8], readonly [54, 50, 83, 8], readonly [48, 58, 95, 9], readonly [47, 67, 97, 8], readonly [46, 75, 99, 8], readonly [42, 83, 107, 9], readonly [41, 92, 108, 8], readonly [40, 100, 110, 8], readonly [36, 108, 120, 9], readonly [33, 117, 127, 8], readonly [33, 125, 127, 8], readonly [32, 133, 127, 9], readonly [32, 142, 127, 8], readonly [35, 150, 123, 8], readonly [41, 158, 110, 9], readonly [52, 167, 89, 8], readonly [74, 175, 43, 8], readonly [79, 183, 34, 9]];
     };
     readonly "ernie:jumping": {
         readonly id: "ernie:jumping";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [121, 17, 47, 8], readonly [111, 25, 60, 8], readonly [108, 33, 66, 9], readonly [102, 42, 79, 8], readonly [98, 50, 87, 8], readonly [96, 58, 92, 9], readonly [93, 67, 97, 8], readonly [90, 75, 103, 8], readonly [87, 83, 111, 9], readonly [84, 92, 115, 8], readonly [84, 100, 115, 8], readonly [79, 108, 129, 9], readonly [75, 117, 134, 8], readonly [75, 125, 135, 8], readonly [74, 133, 136, 9], readonly [74, 142, 136, 8], readonly [77, 150, 130, 8], readonly [81, 158, 124, 9], readonly [87, 167, 110, 8], readonly [98, 175, 91, 8], readonly [126, 183, 33, 9]];
+        readonly regions: readonly [readonly [74, 17, 47, 8], readonly [64, 25, 60, 8], readonly [62, 33, 66, 9], readonly [56, 42, 78, 8], readonly [52, 50, 87, 8], readonly [50, 58, 91, 9], readonly [47, 67, 97, 8], readonly [43, 75, 103, 8], readonly [40, 83, 111, 9], readonly [38, 92, 115, 8], readonly [38, 100, 115, 8], readonly [32, 108, 130, 9], readonly [29, 117, 134, 8], readonly [29, 125, 134, 8], readonly [27, 133, 136, 9], readonly [27, 142, 136, 8], readonly [30, 150, 131, 8], readonly [34, 158, 125, 9], readonly [40, 167, 110, 8], readonly [51, 175, 91, 8], readonly [79, 183, 34, 9]];
     };
     readonly "ernie:failed": {
         readonly id: "ernie:failed";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [137, 17, 19, 8], readonly [116, 25, 49, 8], readonly [106, 33, 63, 9], readonly [105, 42, 68, 8], readonly [101, 50, 79, 8], readonly [96, 58, 89, 9], readonly [94, 67, 93, 8], readonly [93, 75, 97, 8], readonly [89, 83, 104, 9], readonly [88, 92, 106, 8], readonly [88, 100, 107, 8], readonly [88, 108, 110, 9], readonly [86, 117, 115, 8], readonly [85, 125, 116, 8], readonly [84, 133, 118, 9], readonly [84, 142, 118, 8], readonly [84, 150, 114, 8], readonly [89, 158, 108, 9], readonly [98, 167, 89, 8], readonly [122, 175, 40, 8], readonly [127, 183, 31, 9]];
+        readonly regions: readonly [readonly [91, 17, 18, 8], readonly [69, 25, 50, 8], readonly [59, 33, 64, 9], readonly [58, 42, 69, 8], readonly [54, 50, 80, 8], readonly [49, 58, 90, 9], readonly [48, 67, 93, 8], readonly [46, 75, 97, 8], readonly [43, 83, 104, 9], readonly [41, 92, 107, 8], readonly [41, 100, 107, 8], readonly [42, 108, 109, 9], readonly [39, 117, 115, 8], readonly [38, 125, 116, 8], readonly [38, 133, 117, 9], readonly [37, 142, 118, 8], readonly [38, 150, 114, 8], readonly [42, 158, 109, 9], readonly [52, 167, 88, 8], readonly [76, 175, 40, 8], readonly [81, 183, 30, 9]];
     };
     readonly "ernie:drag": {
         readonly id: "ernie:drag";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [213, 0, 26, 8], readonly [147, 17, 16, 8], readonly [121, 25, 79, 8], readonly [118, 33, 82, 9], readonly [87, 42, 112, 8], readonly [55, 50, 144, 8], readonly [82, 58, 121, 9], readonly [82, 67, 121, 8], readonly [92, 75, 102, 8], readonly [91, 83, 103, 9], readonly [91, 92, 103, 8], readonly [90, 100, 106, 8], readonly [82, 108, 122, 9], readonly [81, 117, 123, 8], readonly [81, 125, 122, 8], readonly [83, 133, 119, 9], readonly [88, 142, 112, 8], readonly [101, 150, 89, 8], readonly [3, 158, 172, 9], readonly [3, 167, 171, 8], readonly [19, 175, 144, 8], readonly [22, 183, 29, 9], readonly [21, 192, 10, 8]];
+        readonly regions: readonly [readonly [166, 0, 7, 8], readonly [101, 17, 15, 8], readonly [74, 25, 79, 8], readonly [72, 33, 81, 9], readonly [41, 42, 111, 8], readonly [9, 50, 143, 8], readonly [36, 58, 121, 9], readonly [36, 67, 121, 8], readonly [45, 75, 102, 8], readonly [44, 83, 103, 9], readonly [44, 92, 103, 8], readonly [43, 100, 107, 8], readonly [35, 108, 123, 9], readonly [34, 117, 124, 8], readonly [35, 125, 122, 8], readonly [37, 133, 118, 9], readonly [41, 142, 112, 8], readonly [55, 150, 88, 8], readonly [55, 158, 73, 9], readonly [57, 167, 71, 8], readonly [0, 175, 116, 8], readonly [0, 183, 5, 9]];
     };
     readonly "ernie:sleep-intro": {
         readonly id: "ernie:sleep-intro";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [126, 17, 24, 8], readonly [109, 25, 74, 8], readonly [103, 33, 80, 9], readonly [103, 42, 76, 8], readonly [100, 50, 86, 8], readonly [96, 58, 95, 9], readonly [88, 67, 105, 8], readonly [82, 75, 111, 8], readonly [77, 83, 117, 9], readonly [77, 92, 117, 8], readonly [81, 100, 117, 8], readonly [90, 108, 116, 9], readonly [87, 117, 120, 8], readonly [84, 125, 123, 8], readonly [83, 133, 124, 9], readonly [85, 142, 122, 8], readonly [88, 150, 116, 8], readonly [92, 158, 108, 9], readonly [121, 167, 67, 8], readonly [121, 175, 45, 8], readonly [127, 183, 32, 9]];
+        readonly regions: readonly [readonly [79, 17, 25, 8], readonly [63, 25, 73, 8], readonly [56, 33, 80, 9], readonly [56, 42, 76, 8], readonly [53, 50, 87, 8], readonly [49, 58, 95, 9], readonly [41, 67, 105, 8], readonly [36, 75, 111, 8], readonly [31, 83, 116, 9], readonly [30, 92, 118, 8], readonly [34, 100, 117, 8], readonly [44, 108, 115, 9], readonly [41, 117, 120, 8], readonly [37, 125, 124, 8], readonly [37, 133, 124, 9], readonly [39, 142, 122, 8], readonly [41, 150, 117, 8], readonly [46, 158, 107, 9], readonly [74, 167, 67, 8], readonly [74, 175, 46, 8], readonly [81, 183, 32, 9]];
     };
     readonly "ernie:sleep": {
         readonly id: "ernie:sleep";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [126, 25, 84, 8], readonly [113, 33, 97, 9], readonly [111, 42, 98, 8], readonly [105, 50, 99, 8], readonly [101, 58, 97, 9], readonly [86, 67, 102, 8], readonly [82, 75, 110, 8], readonly [77, 83, 115, 9], readonly [77, 92, 116, 8], readonly [79, 100, 115, 8], readonly [90, 108, 109, 9], readonly [85, 117, 116, 8], readonly [84, 125, 118, 8], readonly [85, 133, 117, 9], readonly [86, 142, 113, 8], readonly [87, 150, 112, 8], readonly [96, 158, 93, 9], readonly [121, 167, 45, 8], readonly [122, 175, 44, 8], readonly [129, 183, 30, 9]];
+        readonly regions: readonly [readonly [79, 25, 84, 8], readonly [66, 33, 97, 9], readonly [64, 42, 99, 8], readonly [59, 50, 98, 8], readonly [55, 58, 97, 9], readonly [40, 67, 101, 8], readonly [36, 75, 109, 8], readonly [30, 83, 116, 9], readonly [30, 92, 116, 8], readonly [33, 100, 114, 8], readonly [44, 108, 108, 9], readonly [38, 117, 117, 8], readonly [38, 125, 118, 8], readonly [38, 133, 118, 9], readonly [39, 142, 114, 8], readonly [40, 150, 113, 8], readonly [49, 158, 93, 9], readonly [75, 167, 45, 8], readonly [75, 175, 45, 8], readonly [83, 183, 30, 9]];
     };
     readonly "ernie:standup": {
         readonly id: "ernie:standup";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [125, 25, 46, 8], readonly [113, 33, 57, 9], readonly [111, 42, 69, 8], readonly [105, 50, 81, 8], readonly [87, 58, 102, 9], readonly [79, 67, 112, 8], readonly [79, 75, 114, 8], readonly [77, 83, 120, 9], readonly [77, 92, 119, 8], readonly [83, 100, 112, 8], readonly [91, 108, 105, 9], readonly [87, 117, 114, 8], readonly [85, 125, 118, 8], readonly [85, 133, 118, 9], readonly [88, 142, 111, 8], readonly [88, 150, 111, 8], readonly [96, 158, 93, 9], readonly [117, 167, 49, 8], readonly [121, 175, 45, 8], readonly [128, 183, 33, 9]];
+        readonly regions: readonly [readonly [78, 25, 46, 8], readonly [67, 33, 57, 9], readonly [64, 42, 70, 8], readonly [59, 50, 81, 8], readonly [41, 58, 101, 9], readonly [32, 67, 113, 8], readonly [32, 75, 115, 8], readonly [30, 83, 120, 9], readonly [30, 92, 119, 8], readonly [33, 100, 115, 8], readonly [45, 108, 105, 9], readonly [41, 117, 114, 8], readonly [39, 125, 118, 8], readonly [39, 133, 118, 9], readonly [41, 142, 112, 8], readonly [41, 150, 111, 8], readonly [49, 158, 93, 9], readonly [70, 167, 50, 8], readonly [74, 175, 46, 8], readonly [81, 183, 33, 9]];
     };
     readonly "ernie:perk": {
         readonly id: "ernie:perk";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [134, 17, 30, 8], readonly [118, 25, 50, 8], readonly [111, 33, 55, 9], readonly [107, 42, 69, 8], readonly [102, 50, 81, 8], readonly [98, 58, 87, 9], readonly [96, 67, 92, 8], readonly [92, 75, 100, 8], readonly [89, 83, 105, 9], readonly [89, 92, 107, 8], readonly [89, 100, 107, 8], readonly [92, 108, 105, 9], readonly [87, 117, 115, 8], readonly [86, 125, 116, 8], readonly [86, 133, 115, 9], readonly [86, 142, 117, 8], readonly [87, 150, 116, 8], readonly [94, 158, 105, 9], readonly [96, 167, 99, 8], readonly [104, 175, 85, 8], readonly [115, 183, 70, 9]];
+        readonly regions: readonly [readonly [87, 17, 30, 8], readonly [72, 25, 49, 8], readonly [65, 33, 55, 9], readonly [61, 42, 69, 8], readonly [55, 50, 81, 8], readonly [52, 58, 87, 9], readonly [49, 67, 92, 8], readonly [45, 75, 101, 8], readonly [43, 83, 105, 9], readonly [42, 92, 107, 8], readonly [42, 100, 107, 8], readonly [46, 108, 105, 9], readonly [40, 117, 115, 8], readonly [39, 125, 116, 8], readonly [39, 133, 116, 9], readonly [39, 142, 117, 8], readonly [41, 150, 115, 8], readonly [47, 158, 106, 9], readonly [49, 167, 100, 8], readonly [57, 175, 86, 8], readonly [68, 183, 71, 9]];
     };
     readonly "ernie:knock": {
         readonly id: "ernie:knock";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [116, 8, 59, 9], readonly [111, 17, 65, 8], readonly [106, 25, 70, 8], readonly [101, 33, 82, 9], readonly [86, 42, 101, 8], readonly [76, 50, 117, 8], readonly [70, 58, 144, 9], readonly [69, 67, 145, 8], readonly [67, 75, 149, 8], readonly [67, 83, 150, 9], readonly [66, 92, 151, 8], readonly [66, 100, 151, 8], readonly [66, 108, 149, 9], readonly [69, 117, 142, 8], readonly [73, 125, 138, 8], readonly [72, 133, 138, 9], readonly [72, 142, 138, 8], readonly [77, 150, 132, 8], readonly [83, 158, 119, 9], readonly [95, 167, 96, 8], readonly [118, 175, 48, 8], readonly [123, 183, 38, 9]];
+        readonly regions: readonly [readonly [70, 8, 59, 9], readonly [64, 17, 65, 8], readonly [59, 25, 70, 8], readonly [55, 33, 81, 9], readonly [40, 42, 101, 8], readonly [30, 50, 116, 8], readonly [24, 58, 143, 9], readonly [23, 67, 144, 8], readonly [23, 75, 147, 8], readonly [20, 83, 151, 9], readonly [20, 92, 151, 8], readonly [20, 100, 150, 8], readonly [20, 108, 148, 9], readonly [23, 117, 141, 8], readonly [26, 125, 138, 8], readonly [25, 133, 139, 9], readonly [25, 142, 138, 8], readonly [31, 150, 131, 8], readonly [36, 158, 119, 9], readonly [48, 167, 97, 8], readonly [71, 175, 49, 8], readonly [77, 183, 37, 9]];
     };
     readonly "ernie:peek": {
         readonly id: "ernie:peek";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [146, 8, 15, 9], readonly [122, 17, 39, 8], readonly [120, 25, 47, 8], readonly [110, 33, 63, 9], readonly [105, 42, 75, 8], readonly [102, 50, 81, 8], readonly [98, 58, 88, 9], readonly [94, 67, 96, 8], readonly [93, 75, 98, 8], readonly [92, 83, 103, 9], readonly [92, 92, 102, 8], readonly [87, 100, 109, 8], readonly [86, 108, 113, 9], readonly [85, 117, 116, 8], readonly [84, 125, 117, 8], readonly [84, 133, 118, 9], readonly [83, 142, 119, 8], readonly [82, 150, 121, 8], readonly [82, 158, 121, 9], readonly [82, 167, 121, 8], readonly [84, 175, 117, 8], readonly [91, 183, 104, 9], readonly [128, 192, 29, 8]];
+        readonly regions: readonly [readonly [99, 8, 15, 9], readonly [75, 17, 39, 8], readonly [73, 25, 47, 8], readonly [64, 33, 63, 9], readonly [58, 42, 76, 8], readonly [55, 50, 82, 8], readonly [52, 58, 88, 9], readonly [47, 67, 97, 8], readonly [46, 75, 99, 8], readonly [46, 83, 102, 9], readonly [45, 92, 103, 8], readonly [41, 100, 108, 8], readonly [39, 108, 114, 9], readonly [38, 117, 116, 8], readonly [38, 125, 117, 8], readonly [37, 133, 118, 9], readonly [37, 142, 119, 8], readonly [36, 150, 120, 8], readonly [35, 158, 122, 9], readonly [35, 167, 122, 8], readonly [38, 175, 117, 8], readonly [45, 183, 104, 9], readonly [81, 192, 30, 8]];
     };
     readonly "ernie:swing": {
         readonly id: "ernie:swing";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [144, 17, 20, 8], readonly [121, 25, 46, 8], readonly [112, 33, 55, 9], readonly [109, 42, 69, 8], readonly [104, 50, 81, 8], readonly [83, 58, 118, 9], readonly [80, 67, 125, 8], readonly [80, 75, 127, 8], readonly [36, 83, 215, 9], readonly [36, 92, 215, 8], readonly [36, 100, 214, 8], readonly [36, 108, 214, 9], readonly [78, 117, 122, 8], readonly [79, 125, 123, 8], readonly [88, 133, 114, 9], readonly [87, 142, 115, 8], readonly [87, 150, 114, 8], readonly [90, 158, 107, 9], readonly [101, 167, 78, 8], readonly [101, 175, 84, 8], readonly [101, 183, 84, 9], readonly [120, 192, 45, 8]];
+        readonly regions: readonly [readonly [98, 17, 19, 8], readonly [74, 25, 47, 8], readonly [65, 33, 55, 9], readonly [62, 42, 70, 8], readonly [57, 50, 81, 8], readonly [37, 58, 118, 9], readonly [33, 67, 125, 8], readonly [33, 75, 127, 8], readonly [0, 83, 186, 9], readonly [0, 92, 186, 8], readonly [0, 100, 186, 8], readonly [0, 108, 186, 9], readonly [32, 117, 121, 8], readonly [32, 125, 123, 8], readonly [41, 133, 114, 9], readonly [41, 142, 114, 8], readonly [41, 150, 114, 8], readonly [44, 158, 106, 9], readonly [55, 167, 78, 8], readonly [54, 175, 84, 8], readonly [54, 183, 84, 9], readonly [74, 192, 45, 8]];
     };
     readonly "ernie:lounge": {
         readonly id: "ernie:lounge";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [134, 17, 24, 8], readonly [116, 25, 45, 8], readonly [110, 33, 51, 9], readonly [108, 42, 65, 8], readonly [103, 50, 77, 8], readonly [98, 58, 85, 9], readonly [96, 67, 89, 8], readonly [94, 75, 95, 8], readonly [90, 83, 101, 9], readonly [90, 92, 102, 8], readonly [83, 100, 109, 8], readonly [80, 108, 116, 9], readonly [80, 117, 121, 8], readonly [80, 125, 121, 8], readonly [82, 133, 119, 9], readonly [89, 142, 112, 8], readonly [89, 150, 109, 8], readonly [93, 158, 96, 9], readonly [112, 167, 51, 8], readonly [122, 175, 40, 8], readonly [127, 183, 30, 9]];
+        readonly regions: readonly [readonly [88, 17, 23, 8], readonly [70, 25, 44, 8], readonly [64, 33, 51, 9], readonly [62, 42, 65, 8], readonly [57, 50, 76, 8], readonly [51, 58, 85, 9], readonly [49, 67, 89, 8], readonly [47, 75, 96, 8], readonly [43, 83, 102, 9], readonly [43, 92, 103, 8], readonly [36, 100, 110, 8], readonly [33, 108, 117, 9], readonly [33, 117, 121, 8], readonly [33, 125, 121, 8], readonly [36, 133, 118, 9], readonly [42, 142, 112, 8], readonly [42, 150, 109, 8], readonly [47, 158, 95, 9], readonly [66, 167, 51, 8], readonly [76, 175, 39, 8], readonly [81, 183, 30, 9]];
     };
     readonly "ernie:doze": {
         readonly id: "ernie:doze";
-        readonly width: 279;
+        readonly width: 186;
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [125, 17, 84, 8], readonly [108, 25, 101, 8], readonly [103, 33, 106, 9], readonly [103, 42, 103, 8], readonly [100, 50, 102, 8], readonly [90, 58, 108, 9], readonly [86, 67, 107, 8], readonly [80, 75, 116, 8], readonly [77, 83, 119, 9], readonly [77, 92, 118, 8], readonly [85, 100, 111, 8], readonly [86, 108, 115, 9], readonly [84, 117, 121, 8], readonly [84, 125, 121, 8], readonly [85, 133, 119, 9], readonly [86, 142, 118, 8], readonly [87, 150, 114, 8], readonly [83, 158, 119, 9], readonly [82, 167, 122, 8], readonly [82, 175, 122, 8], readonly [82, 183, 121, 9], readonly [87, 192, 111, 8]];
+        readonly regions: readonly [readonly [78, 17, 84, 8], readonly [62, 25, 100, 8], readonly [56, 33, 107, 9], readonly [56, 42, 103, 8], readonly [53, 50, 103, 8], readonly [43, 58, 108, 9], readonly [40, 67, 106, 8], readonly [34, 75, 115, 8], readonly [30, 83, 119, 9], readonly [30, 92, 118, 8], readonly [38, 100, 111, 8], readonly [39, 108, 116, 9], readonly [38, 117, 120, 8], readonly [38, 125, 120, 8], readonly [38, 133, 120, 9], readonly [39, 142, 118, 8], readonly [41, 150, 113, 8], readonly [36, 158, 120, 9], readonly [35, 167, 122, 8], readonly [35, 175, 122, 8], readonly [35, 183, 122, 9], readonly [42, 192, 110, 8]];
     };
 };
 //# sourceMappingURL=pet-hit-envelopes.generated.d.ts.map
