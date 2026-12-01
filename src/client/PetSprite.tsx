@@ -313,7 +313,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
     || (definition.id === 'blue-whale-business' && columns === 8 && cell.height === 128))
   const phase = snapshot?.phase ?? 'idle'
   const baseAnimation = snapshot?.animation ?? 'idle'
-  const waveKey = !sessionMotionPet(definition.id) ? undefined
+  const waveKey = !sessionMotionPet(definition.id, definition.frames2d?.tracks as Record<string, unknown> | undefined) ? undefined
     : feedback?.kind === 'pet' ? 'pet:' + feedback.at : snapshot?.waveKey
   const [wave, setWave] = useState<string | undefined>()
   const seenWaves = useRef(new Set<string>())
