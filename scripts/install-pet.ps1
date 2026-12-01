@@ -23,7 +23,11 @@ param(
   [string]$DshCli = 'D:\Users\Ming\AppData\Local\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd',
   [string]$AppExe = 'D:\Users\Ming\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe',
   [int[]]$WaitForPids = @(),
-  [int]$QuitTimeoutSec = 300,
+  # The worker is inert while it waits — one existence check every 700 ms — so an
+  # impatient timeout buys nothing and fails silently: the first run used 300 s
+  # and expired while the user was still busy, installing nothing. Default to
+  # effectively unbounded; pass a positive value only when a deadline is wanted.
+  [int]$QuitTimeoutSec = 0,
   [string]$Version = '1.6.1',
   [switch]$DryRun
 )
@@ -32,31 +36,22 @@ $root = Split-Path -Parent $PSScriptRoot
 if ([string]::IsNullOrWhiteSpace($Tgz)) { $Tgz = Join-Path $root "output\dsh-pets-multiworkers-$Version.tgz" }
 if ([string]::IsNullOrWhiteSpace($ExpectedSha256)) { $ExpectedSha256 = $env:DSH_PET_TGZ_SHA256 }
 
-# The launcher and the desktop-host process are BOTH app processes of the same
-# executable, and the process name itself is unreliable to match on. Identify
-# the host that owns this profile by its COMMAND LINE only:
-#   <exe> --expose-internals ...dsh-desktop-host... <DSH_HOME>\profiles\<name> ...
-# Matching on name alone would also wait for unrelated instances and relaunch
-# the wrong one.
-$allHosts = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and ($_.CommandLine -match [regex]::Escape($AppExe)) })
-if ($WaitForPids.Count -eq 0) {
-  $WaitForPids = @($allHosts |
-    Where-Object { $_.CommandLine -notmatch '--type=' -and $_.CommandLine -match [regex]::Escape("profiles\$Profile") } |
-    Select-Object -ExpandProperty ProcessId)
+$dshRoot = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $env:USERPROFILE '.dsh' }
+$profileDir = [IO.Path]::GetFullPath((Join-Path $dshRoot "profiles\$Profile"))
+$profileArg = '(?:^|\s)"?' + [regex]::Escape($profileDir) + '"?(?=\s|$)'
+$appProcesses = @(Get-CimInstance Win32_Process | Where-Object {
+  $_.ExecutablePath -eq $AppExe -and $_.SessionId -eq [Diagnostics.Process]::GetCurrentProcess().SessionId
+})
+$hosts = @($appProcesses | Where-Object {
+  $_.CommandLine -match '[/\\]dsh-desktop-host[/\\]lib[/\\]index\.js' -and $_.CommandLine -match $profileArg
+})
+if ($hosts.Count -gt 1 -and $WaitForPids.Count) {
+  $hosts = @($hosts | Where-Object { $_.ProcessId -in $WaitForPids -or $_.ParentProcessId -in $WaitForPids })
 }
-if ($WaitForPids.Count -eq 0) {
-  # Fall back to any host process whose command line names this profile.
-  $WaitForPids = @($allHosts |
-    Where-Object { $_.CommandLine -match [regex]::Escape("profiles\$Profile") } |
-    Select-Object -ExpandProperty ProcessId)
-}
-if ($WaitForPids.Count -eq 0) {
-  # Last resort: the desktop host entry point itself (not the web CLI).
-  $WaitForPids = @($allHosts |
-    Where-Object { $_.CommandLine -match 'dsh-desktop-host' -and $_.CommandLine -notmatch '--profile' } |
-    Select-Object -ExpandProperty ProcessId)
-}
-if ($WaitForPids.Count -eq 0) { throw "找不到承载 profile '$Profile' 的 DSH 进程；请用 -WaitForPids 指定。" }
+if ($hosts.Count -ne 1) { throw "无法唯一识别 profile '$profileDir' 的 desktop Host。" }
+$launcher = $appProcesses | Where-Object ProcessId -eq $hosts[0].ParentProcessId
+if (!$launcher) { throw '无法核对 Host 所属的桌面主进程。' }
+$WaitForPids = @(($WaitForPids + @($launcher.ProcessId, $hosts[0].ProcessId)) | Sort-Object -Unique)
 
 $logDir = Join-Path $env:TEMP 'dsh-pet-install'
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
@@ -82,9 +77,10 @@ if ($actual -ne $ExpectedSha256.ToLower()) {
 Say "SHA256  : $actual (一致)"
 Say ("大小    : " + [math]::Round((Get-Item -LiteralPath $Tgz).Length / 1MB, 1) + ' MB')
 
-$pkgDir = Join-Path $env:USERPROFILE ".dsh\profiles\$Profile\node_modules\dsh-pets-multiworkers"
-$backupDir = Join-Path $env:USERPROFILE ".dsh\pet-backups\$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+$pkgDir = Join-Path $profileDir 'node_modules\dsh-pets-multiworkers'
+$backupDir = Join-Path $dshRoot "pet-backups\$(Get-Date -Format 'yyyyMMdd-HHmmss')"
 Say "目标    : $pkgDir"
+Say "等待退出: 桌面 PID=$($launcher.ProcessId)，Host PID=$($hosts[0].ProcessId)"
 Say "备份    : $backupDir"
 
 if ($DryRun) {
@@ -112,11 +108,21 @@ function Say([string]$line) { $line | Tee-Object -FilePath $Log -Append | Out-Ho
 Say "[worker] 启动 $(Get-Date -Format o)  pid=$PID"
 Say "[worker] 等待这些 PID 退出：$($WaitForPids -join ', ')"
 
-$deadline = (Get-Date).AddSeconds($QuitTimeoutSec)
+# QuitTimeoutSec <= 0 means wait indefinitely.
+$deadline = if ($QuitTimeoutSec -gt 0) { (Get-Date).AddSeconds($QuitTimeoutSec) } else { $null }
 $gone = $false
-while ((Get-Date) -lt $deadline) {
+# A silent multi-minute wait is indistinguishable from a dead worker, so report
+# liveness while polling.
+$lastBeat = Get-Date
+while ($true) {
   $alive = @($WaitForPids | Where-Object { Get-Process -Id $_ -ErrorAction SilentlyContinue })
   if ($alive.Count -eq 0) { $gone = $true; break }
+  if ($deadline -and (Get-Date) -ge $deadline) { break }
+  if (((Get-Date) - $lastBeat).TotalSeconds -ge 300) {
+    $left = if ($deadline) { "$([int]($deadline - (Get-Date)).TotalSeconds) 秒" } else { '不限' }
+    Say "[worker] 仍在等待 PID $($alive -join ', ') 退出，剩余 $left"
+    $lastBeat = Get-Date
+  }
   Start-Sleep -Milliseconds 700
 }
 if (-not $gone) {
@@ -125,6 +131,25 @@ if (-not $gone) {
 }
 Say '[worker] DSH 已退出。'
 Start-Sleep -Seconds 2
+
+# --- pre-flight: refuse to start a half-install ------------------------------
+# pnpm replaces the directory wholesale. If any file were held open, the result
+# would be a partially populated package, which is worse than not installing.
+# Nothing in this plugin is a native module, so a clean exclusive open of every
+# file proves the swap is safe.
+if (Test-Path -LiteralPath $PkgDir) {
+  $lockedFiles = @()
+  Get-ChildItem -LiteralPath $PkgDir -Recurse -File -Force -ErrorAction SilentlyContinue | ForEach-Object {
+    try { $s = [IO.File]::Open($_.FullName, 'Open', 'Read', 'None'); $s.Close() }
+    catch { $lockedFiles += $_.FullName }
+  }
+  if ($lockedFiles.Count -gt 0) {
+    Say "[worker] 有 $($lockedFiles.Count) 个文件仍被占用，放弃安装以免留下半成品。"
+    $lockedFiles | Select-Object -First 10 | ForEach-Object { Say "  $_" }
+    exit 4
+  }
+  Say '[worker] 预检通过：目标包无文件占用。'
+}
 
 # --- backup ---------------------------------------------------------------
 New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
@@ -138,7 +163,7 @@ if (Test-Path -LiteralPath $PkgDir) {
   } catch { Say "[worker] 记录旧包哈希失败（不阻塞）：$($_.Exception.Message)" }
 }
 foreach ($f in @('package.json','pnpm-lock.yaml','cordis.patch.yml')) {
-  $p = Join-Path (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PkgDir))) $f
+  $p = Join-Path (Split-Path -Parent (Split-Path -Parent $PkgDir)) $f
   if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination (Join-Path $BackupDir $f) -Force }
 }
 Say '[worker] profile 配置已复制。'
@@ -190,17 +215,11 @@ try {
 Set-Content -LiteralPath $worker -Value $workerBody -Encoding utf8
 Say "worker  : $worker"
 
-# Capture the LAUNCHER's launch line (the Electron main process that opens the
-# window), not the desktop-host child that serves this profile. The launcher is
-# the same executable with no extra arguments — it is what a double-click runs,
-# and it re-derives the profile itself.
-$launcher = $null
-foreach ($cand in $allHosts) {
-  if ($cand.CommandLine -notmatch '--type=' -and ($cand.CommandLine.Trim() -match '^"[^"]+"\s*$')) { $launcher = $cand; break }
-}
-$relaunchExe = if ($launcher) { $launcher.ExecutablePath } else { $AppExe }
-$relaunchArgs = ''
-Say "重启方式: $relaunchExe （无参数，等同双击）"
+$relaunchExe = $launcher.ExecutablePath
+$launchLine = [regex]::Match($launcher.CommandLine, '^\s*(?:"[^"]+"|\S+)(?:\s+(.*))?\s*$', 'Singleline')
+if (!$launchLine.Success) { throw '无法读取桌面启动参数。' }
+$relaunchArgs = $launchLine.Groups[1].Value
+Say "重启方式: $relaunchExe（沿用桌面原参数）"
 
 # Bake the relaunch line into the worker instead of passing it on the command
 # line: the host arguments contain spaces, quotes and backslashes that would be
@@ -214,12 +233,18 @@ $pids = ($WaitForPids | ForEach-Object { $_ }) -join ','
 $cmdLine = '"{0}" -NoProfile -ExecutionPolicy Bypass -File "{1}" -Profile "{2}" -PkgDir "{3}" -BackupDir "{4}" -Tgz "{5}" -DshCli "{6}" -AppExe "{7}" -Log "{8}" -QuitTimeoutSec {9} -WaitForPidList "{10}" -RelaunchFile "{11}" -ExpectedVersion "{12}"' -f `
   $psExe, $worker, $Profile, $pkgDir, $backupDir, $Tgz, $DshCli, $AppExe, $log, $QuitTimeoutSec, $pids, $relaunchFile, $Version
 
-$created = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmdLine }
+$skipEnv = @('ELECTRON_RUN_AS_NODE','NODE_CHANNEL_FD','NODE_CHANNEL_SERIALIZATION_MODE','DSH_PRIMARY_RUNTIME')
+$workerEnv = [Environment]::GetEnvironmentVariables().GetEnumerator() | Where-Object { $_.Key -notin $skipEnv } | ForEach-Object { "$($_.Key)=$($_.Value)" }
+$startup = New-CimInstance Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0; EnvironmentVariables = [string[]]$workerEnv }
+$created = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmdLine; ProcessStartupInformation = $startup }
 if ($created.ReturnValue -ne 0) { throw "无法创建独立安装进程（ReturnValue=$($created.ReturnValue)）" }
-Say ''
+Write-Host ''
 Say "已启动独立安装进程 PID=$($created.ProcessId)（不随 DSH 退出）"
-Say '接下来它会在 DSH 退出后自动：备份 → 安装 → 重开 DSH。'
+Say '接下来它会在 DSH 退出后自动：备份 → 预检 → 安装 → 重开 DSH。'
 Say ''
-Say '现在请完整退出 DSH（托盘右键 → 退出，不是关窗口）。'
-Say '若 3 分钟内没有退出，worker 会放弃且不做任何改动。'
+Say "【推荐】在会话内调用 session_telecom_restart，text 写下一步，并传 installerPid=$($created.ProcessId)。"
+Say '  该工具会由插件关闭桌面，且因 installerPid 存在而**不自行重开**，把重开交给本安装进程；'
+Say '  新桌面启动后插件会自动把 text 续接回原会话，安装与恢复一步到位，无需手动退出 DSH。'
+Say ''
+Say "【备选】从托盘完整退出 DSH。本进程会一直等，不设时限，你有多少时间都行。"
 Say "进度看日志：$log"
