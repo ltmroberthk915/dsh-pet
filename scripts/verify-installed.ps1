@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
 <#
-  安装后回读：确认 desktop profile 真的换成了 1.6.0，且 16 位姐妹都在。
+  安装后回读：确认 desktop profile 装的是期望版本，且全部形象都在。
 
   用途：装完并重开 DSH 之后跑一次（也可以在 worker 里调用）。
   只读，不修改任何东西。
@@ -8,9 +8,17 @@
 [CmdletBinding()]
 param(
   [string]$Profile = 'desktop',
-  [string]$ExpectedVersion = '1.6.1'
+  # Defaults to the version in the package.json next to this script's repo, so a
+  # release bump does not leave a stale expectation that reports a false failure.
+  [string]$ExpectedVersion = ''
 )
 $ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($ExpectedVersion)) {
+  $repoPkg = Join-Path (Split-Path -Parent $PSScriptRoot) 'package.json'
+  if (-not (Test-Path -LiteralPath $repoPkg)) { throw "缺少 -ExpectedVersion，且找不到 $repoPkg" }
+  $ExpectedVersion = (Get-Content -Raw -LiteralPath $repoPkg | ConvertFrom-Json).version
+  Write-Host "(期望版本取自 package.json：$ExpectedVersion)"
+}
 $pkgDir = Join-Path $env:USERPROFILE ".dsh\profiles\$Profile\node_modules\dsh-pets-multiworkers"
 $fail = 0
 function Check([string]$name, [bool]$ok, [string]$detail = '') {
@@ -29,22 +37,33 @@ $roster = Get-Content -Raw (Join-Path $pkgDir 'docs\ai-sisters-roster.json') -Er
 # The roster is authoring scaffolding and is not part of the published file set;
 # what actually has to ship is the sixteen manifests plus their frames, checked
 # below.
-$ids = @('whale-fish','gemini','kimi','chatgpt','claude','claude-fish','claude-opus','grok',
+# Every curated companion must be present, not just the sixteen sisters: the fat
+# fish and the two sprite2d whales ship too, and a packaging regression once
+# dropped seventeen of them without failing any check.
+$ids = @('whale-refined','miku','blue-whale-business','whale-fish',
+         'gemini','kimi','chatgpt','claude','claude-fish','claude-opus','grok',
          'qwen','qwq','glm','doubao','yuanbao','nvidia','copilot','minimax','ernie')
 $missingDirs = @()
 $missingFrames = @()
+$checkedFrames = 0
 foreach ($id in $ids) {
   $petJson = Join-Path $pkgDir "assets\$id\pet.json"
   if (-not (Test-Path -LiteralPath $petJson)) { $missingDirs += $id; continue }
   $m = Get-Content -Raw $petJson | ConvertFrom-Json
-  $tracks = $m.frames2d.tracks
-  foreach ($t in $tracks.PSObject.Properties) {
-    $first = Join-Path $pkgDir ("assets\{0}\frames\{1}\{2}" -f $id, $t.Name, $t.Value.frames[0])
-    if (-not (Test-Path -LiteralPath $first)) { $missingFrames += "$id/$($t.Name)" }
+  if (-not $m.frames2d) { continue }
+  # frames2d.dir names the frame root; it is 'thumb' for MIKU and 'frames'
+  # elsewhere, so assuming 'frames' silently reports every track as missing.
+  $frameRoot = if ($m.frames2d.dir) { $m.frames2d.dir } else { 'frames' }
+  foreach ($t in $m.frames2d.tracks.PSObject.Properties) {
+    foreach ($f in $t.Value.frames) {
+      $checkedFrames++
+      $p = Join-Path $pkgDir ("assets\{0}\{1}\{2}\{3}" -f $id, $frameRoot, $t.Name, $f)
+      if (-not (Test-Path -LiteralPath $p)) { $missingFrames += "$id/$($t.Name)/$f" }
+    }
   }
 }
-Check '16 位 manifest 全部就位' ($missingDirs.Count -eq 0) $(if ($missingDirs) { "缺: $($missingDirs -join ',')" } else { '' })
-Check '每条轨道首帧存在' ($missingFrames.Count -eq 0) $(if ($missingFrames) { "缺: $($missingFrames[0..([Math]::Min(4,$missingFrames.Count-1))] -join ',')" } else { '' })
+Check "$($ids.Count) 个形象全部就位" ($missingDirs.Count -eq 0) $(if ($missingDirs) { "缺: $($missingDirs -join ',')" } else { '' })
+Check "全部 $checkedFrames 帧存在" ($missingFrames.Count -eq 0) $(if ($missingFrames) { "缺 $($missingFrames.Count) 帧，如: $($missingFrames[0..([Math]::Min(4,$missingFrames.Count-1))] -join ',')" } else { '' })
 
 # The whale must still be installable/selectable: it is the fallback look.
 Check '鲸鱼娘仍随包' (Test-Path -LiteralPath (Join-Path $pkgDir 'assets\whale-refined\pet.json'))
