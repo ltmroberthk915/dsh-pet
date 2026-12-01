@@ -93,6 +93,7 @@ export {
   DEFAULT_PET_ROW_COUNT,
   DEFAULT_TRACK_PATTERNS,
   PET_ROW_ORDER,
+  SINGLE_PET_IDS,
   codexPetsDir,
   loadPetRegistry,
   petEntryView,

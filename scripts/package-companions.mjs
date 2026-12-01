@@ -15,7 +15,12 @@ mkdirSync(output,{recursive:true})
 const stage = mkdtempSync(join(output,'companion-package-stage-'))
 const unpack = mkdtempSync(join(output,'companion-package-unpack-'))
 const manifest = JSON.parse(readFileSync(join(root,'package.json'),'utf8'))
-const { loadPetRegistry: loadSourceRegistry } = await import(pathToFileURL(join(root, 'lib/index.js')))
+// Every curated pet directory must ship, so derive the asset list from the same
+// constant the registry uses. A hand-maintained list here silently omitted the
+// sixteen AI sisters and the fat fish from the package while the source tree
+// still had them, which produced a 175 MB archive instead of 295 MB.
+const { loadPetRegistry: loadSourceRegistry, SINGLE_PET_IDS: sourcePetIds } = await import(pathToFileURL(join(root, 'lib/index.js')))
+const petAssetDirs = sourcePetIds.map(id => 'assets/' + (id === 'whale-girl-refined' ? 'whale-refined' : id))
 const miku = loadSourceRegistry({packageRoot:root,singlePet:true,petsDir:'',dshPetsDir:''}).byId('miku')
 if (!miku) throw new Error('Missing MIKU definition')
 const activeMikuFrames = new Set(miku.servable.map(file => resolve(miku.dir, file)))
@@ -24,7 +29,8 @@ delete manifest.scripts
 delete manifest.devDependencies
 delete manifest.packageManager
 delete manifest.exports['./src/*']
-const includes = ['desktop','assets/whale-refined','assets/miku','assets/blue-whale-business','assets/decorations',
+// 'assets/decorations' is not a pet id, so it is listed explicitly.
+const includes = ['desktop',...petAssetDirs,'assets/decorations',
   'contracts','docs/install-desktop-windows.md','docs/fresh-install-v1.3.3.md','docs/miku-business-pets.md','docs/palettes.png',
   'docs/release-notes/v' + manifest.version + '.md',
   'scripts/migrate-profile.mjs','scripts/migrate-profile.ps1','scripts/migrate-profile.cmd',
@@ -66,7 +72,10 @@ try {
   const registry = loadPetRegistry({packageRoot:installed,singlePet:true,petsDir:'',dshPetsDir:''})
   if (registry.warnings.length) throw new Error(registry.warnings.join('\n'))
   const ids = registry.entries.map(entry=>entry.id).sort()
-  if (ids.join(',')!=='blue-whale-business,miku,whale-girl-refined') throw new Error('Wrong packaged pets: '+ids)
+  // Compare against the curated list instead of a literal, so adding or removing a
+  // companion updates the expectation in one place.
+  const expectedIds = sourcePetIds.map(id => id === 'whale-refined' ? 'whale-girl-refined' : id).sort()
+  if (ids.join(',') !== expectedIds.join(',')) throw new Error('Wrong packaged pets: ' + ids)
   let servedFiles = 0
   for (const pet of registry.entries) for (const path of pet.servable) {
     if (!existsSync(join(pet.dir,path))) throw new Error('Missing packaged asset: '+pet.id+'/'+path)

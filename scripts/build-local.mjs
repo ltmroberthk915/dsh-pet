@@ -1,5 +1,7 @@
 import { build } from 'esbuild'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 const root = resolve(import.meta.dirname, '..')
 const packageName = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).name
@@ -19,4 +21,11 @@ await build({ ...shared, entryPoints: ['src/client/desktop-overlay.tsx'], outfil
 if (/["']node:/.test(readFileSync(resolve(root,'desktop/overlay.js'),'utf8'))) throw new Error('Node dependency leaked into desktop renderer')
 const outCss = resolve(root, 'desktop/overlay.css')
 writeFileSync(outCss, readFileSync(outCss, 'utf8') + '\n' + readFileSync(resolve(root,'desktop/overlay-base.css'),'utf8'))
+// overlay.js and overlay.css were just rewritten, so the sealed checksums are
+// stale by definition. Rebuild them here — otherwise `loadPayload()` rejects the
+// package at companion-host startup and the desktop pet window silently never
+// appears. A previous release shipped exactly that way.
+execFileSync(process.execPath, [resolve(root, 'scripts/build-desktop-manifest.mjs')], { stdio: 'inherit' })
+// Fail the build rather than the user's desktop launch if the seal is still off.
+createRequire(import.meta.url)(resolve(root, 'desktop/archive-support.cjs')).loadPayload(root)
 console.log('Built host, embedded client, and isolated desktop renderer')
