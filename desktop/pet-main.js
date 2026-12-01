@@ -354,11 +354,23 @@ export function installDesktopPet({ owner, request, openMain }) {
       }
       const previous = record.geometry, geometry = measure(view), bounds = record.win.getBounds()
       record.view = view; record.geometry = geometry
-      if (previous.dimensions.width !== geometry.dimensions.width || previous.dimensions.height !== geometry.dimensions.height) {
+      // The window can stay the same size while the artwork inside it grows: for
+      // display.size up to 240 the height is pinned at 460, so a 100 -> 200 bump
+      // keeps the dimensions and only enlarges the character. Keying the re-fit
+      // on dimensions alone then never runs, leaving the bigger character to
+      // grow upward past the screen edge. Re-fit on an artwork change too.
+      const dimensionsChanged = previous.dimensions.width !== geometry.dimensions.width
+        || previous.dimensions.height !== geometry.dimensions.height
+      const artworkChanged = previous.artwork.width !== geometry.artwork.width
+        || previous.artwork.height !== geometry.artwork.height
+      if (dimensionsChanged) {
         record.win.setBounds(fit({ x: bounds.x + (previous.dimensions.width - geometry.dimensions.width) / 2,
           y: bounds.y + previous.dimensions.height - geometry.dimensions.height }, geometry))
+      } else if (artworkChanged) {
+        // Keep the artwork's bottom edge anchored while clamping its top.
+        record.win.setBounds(fit({ x: bounds.x, y: bounds.y + previous.artwork.height - geometry.artwork.height }, geometry))
       }
-      if (previous.artwork.width !== geometry.artwork.width || previous.artwork.height !== geometry.artwork.height) layoutNeeded = true
+      if (artworkChanged) layoutNeeded = true
       keepOnTop(record)
       if (!record.win.isVisible() && !record.showPending) record.win.showInactive()
       publish(record)
