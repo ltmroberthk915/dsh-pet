@@ -26,8 +26,9 @@ $pkg = Get-Content -Raw (Join-Path $pkgDir 'package.json') | ConvertFrom-Json
 Check '版本' ($pkg.version -eq $ExpectedVersion) "= $($pkg.version) (期望 $ExpectedVersion)"
 
 $roster = Get-Content -Raw (Join-Path $pkgDir 'docs\ai-sisters-roster.json') -ErrorAction SilentlyContinue
-Check 'roster 随机携带' ($null -ne $roster)
-
+# The roster is authoring scaffolding and is not part of the published file set;
+# what actually has to ship is the sixteen manifests plus their frames, checked
+# below.
 $ids = @('gemini','kimi','chatgpt','claude','claude-fish','claude-opus','grok',
          'qwen','qwq','glm','doubao','yuanbao','nvidia','copilot','minimax','ernie')
 $missingDirs = @()

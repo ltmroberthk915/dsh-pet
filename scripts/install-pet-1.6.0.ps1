@@ -99,9 +99,13 @@ $workerBody = @'
 param(
   [string]$Profile, [string]$PkgDir, [string]$BackupDir, [string]$Tgz,
   [string]$DshCli, [string]$AppExe, [string]$Log, [int]$QuitTimeoutSec,
-  [int[]]$WaitForPids, [string]$RelaunchFile
+  [string]$WaitForPidList, [string]$RelaunchFile
 )
 $ErrorActionPreference = 'Continue'
+# A `-File` invocation passes @(1,2) through literally, so the parent sends a
+# plain comma-separated string and we split it here.
+$WaitForPids = @($WaitForPidList -split ',' | Where-Object { $_ -match '^\s*\d+\s*$' } | ForEach-Object { [int]$_.Trim() })
+if ($WaitForPids.Count -eq 0) { $WaitForPids = @() }
 function Say([string]$line) { $line | Tee-Object -FilePath $Log -Append | Out-Host }
 
 Say "[worker] 启动 $(Get-Date -Format o)  pid=$PID"
@@ -206,7 +210,7 @@ $relaunchFile = Join-Path $logDir "relaunch-$stamp.json"
 
 $psExe = (Get-Process -Id $PID).Path
 $pids = ($WaitForPids | ForEach-Object { $_ }) -join ','
-$cmdLine = '"{0}" -NoProfile -ExecutionPolicy Bypass -File "{1}" -Profile "{2}" -PkgDir "{3}" -BackupDir "{4}" -Tgz "{5}" -DshCli "{6}" -AppExe "{7}" -Log "{8}" -QuitTimeoutSec {9} -WaitForPids @({10}) -RelaunchFile "{11}"' -f `
+$cmdLine = '"{0}" -NoProfile -ExecutionPolicy Bypass -File "{1}" -Profile "{2}" -PkgDir "{3}" -BackupDir "{4}" -Tgz "{5}" -DshCli "{6}" -AppExe "{7}" -Log "{8}" -QuitTimeoutSec {9} -WaitForPidList "{10}" -RelaunchFile "{11}"' -f `
   $psExe, $worker, $Profile, $pkgDir, $backupDir, $Tgz, $DshCli, $AppExe, $log, $QuitTimeoutSec, $pids, $relaunchFile
 
 $created = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmdLine }
