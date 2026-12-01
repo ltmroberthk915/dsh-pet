@@ -78,8 +78,18 @@ def measure(directory):
 
 if __name__ == '__main__':
     envelopes, report = {}, []
-    for name in ['whale-refined', 'miku', 'blue-whale-business']:
-        for envelope, stats in measure(ROOT / 'assets' / name):
+    # Curated set: the whale variants, miku, and the sixteen AI sisters. Directory
+    # names are listed explicitly because whale-refined's manifest id differs.
+    NAMES = ['whale-refined', 'miku', 'blue-whale-business',
+             'gemini', 'kimi', 'chatgpt', 'claude', 'claude-fish', 'claude-opus',
+             'grok', 'qwen', 'qwq', 'glm', 'doubao', 'yuanbao', 'nvidia',
+             'copilot', 'minimax', 'ernie']
+    for name in NAMES:
+        directory = ROOT / 'assets' / name
+        if not (directory / 'pet.json').is_file():
+            print(f'skip {name}: no pet.json')
+            continue
+        for envelope, stats in measure(directory):
             envelopes[envelope['id']] = envelope
             report.append(stats)
     target = ROOT / 'src/client/pet-hit-envelopes.generated.ts'

@@ -285,8 +285,10 @@ export interface PetRegistryDiagnostic {
 }
 /** Registry sources. */
 export interface PetRegistryOptions {
-    /** Ship only the refined whale; keep user voice and decoration features. */
+    /** Ship only the curated set (see SINGLE_PET_IDS); keep user voice and decoration features. */
     singlePet?: boolean;
+    /** Override the curated directory-name allow-list (only with singlePet). */
+    singlePetNames?: readonly string[];
     /** Absolute package root whose 'assets/*' hold built-in pets. */
     packageRoot: string;
     /** Asset route prefix the browser URLs are built under. */
@@ -298,6 +300,12 @@ export interface PetRegistryOptions {
     /** Extra manifest entries composed by the embedding application. */
     extra?: readonly PetManifest[];
 }
+/**
+ * Directory names the curated (singlePet) deployment ships: the refined whale
+ * stays selectable, the AI sisters are the per-model defaults, and the
+ * business whale keeps its bonus look.
+ */
+export declare const SINGLE_PET_IDS: readonly string[];
 /**
  * Normalize one parsed manifest into a renderable pet entry, or undefined
  * (with a warning recorded) when the manifest violates the contract.

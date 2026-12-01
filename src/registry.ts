@@ -349,8 +349,10 @@ export interface PetRegistryDiagnostic {
 
 /** Registry sources. */
 export interface PetRegistryOptions {
-  /** Ship only the refined whale; keep user voice and decoration features. */
+  /** Ship only the curated set (see SINGLE_PET_IDS); keep user voice and decoration features. */
   singlePet?: boolean
+  /** Override the curated directory-name allow-list (only with singlePet). */
+  singlePetNames?: readonly string[]
   /** Absolute package root whose 'assets/*' hold built-in pets. */
   packageRoot: string
   /** Asset route prefix the browser URLs are built under. */
@@ -363,9 +365,35 @@ export interface PetRegistryOptions {
   extra?: readonly PetManifest[]
 }
 
+/**
+ * Directory names the curated (singlePet) deployment ships: the refined whale
+ * stays selectable, the AI sisters are the per-model defaults, and the
+ * business whale keeps its bonus look.
+ */
+export const SINGLE_PET_IDS: readonly string[] = [
+  'whale-refined',
+  'miku',
+  'blue-whale-business',
+  'gemini',
+  'kimi',
+  'chatgpt',
+  'claude',
+  'claude-fish',
+  'claude-opus',
+  'grok',
+  'qwen',
+  'qwq',
+  'glm',
+  'doubao',
+  'yuanbao',
+  'nvidia',
+  'copilot',
+  'minimax',
+  'ernie',
+]
+
 /** Stable id charset: keeps asset URLs plain and filesystem-safe. */
-const PET_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/
-/** Safe path-segment charset for atlas files. */
+const PET_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$//** Safe path-segment charset for atlas files. */
 const PATH_SEGMENT_PATTERN = /^[A-Za-z0-9._-]+$/
 const PET_NAME_MAX_LENGTH = 80
 const PET_PHASES: readonly ActivityPhase[] = ['idle', 'waiting', 'thinking', 'tool', 'review', 'done', 'failed']
@@ -1119,7 +1147,7 @@ export function loadPetRegistry(options: PetRegistryOptions): PetRegistry {
   const byId = new Map<string, PetEntry>()
   const builtinIds = new Set<string>()
 
-  for (const entry of scanPetDir(join(packageRoot, 'assets'), { assetPrefix, warnings, diagnostics, ...(options.singlePet ? { names: ['whale-refined', 'miku', 'blue-whale-business'] } : {}) })) {
+  for (const entry of scanPetDir(join(packageRoot, 'assets'), { assetPrefix, warnings, diagnostics, ...(options.singlePet ? { names: options.singlePetNames ?? SINGLE_PET_IDS } : {}) })) {
     if (byId.has(entry.id)) {
       warnings.push('duplicate built-in pet id ' + entry.id + '; the first one wins')
       continue

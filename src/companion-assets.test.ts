@@ -1,15 +1,24 @@
 import { expect, it } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { loadPetRegistry, PET_ROW_ORDER, petPackageRoot } from './registry.ts'
+import { loadPetRegistry, PET_ROW_ORDER, petPackageRoot, SINGLE_PET_IDS } from './registry.ts'
 import { imageDimensions } from './image-dimensions.ts'
 import { companionFramePose, whaleFramePose } from './client/whale-stability.ts'
 
-it('ships all three companions with a stable whale default and every declared frame/palette', () => {
+it('ships the whale and every AI sister as one curated companion set', () => {
   const root = petPackageRoot(import.meta.url)
   const registry = loadPetRegistry({ packageRoot:root, singlePet:true, petsDir:'', dshPetsDir:'' })
   expect(registry.warnings).toEqual([])
-  expect(registry.entries.map(entry=>entry.id).sort()).toEqual(['blue-whale-business','miku','whale-girl-refined'])
+  // The curated deployment carries the refined whale plus the sixteen
+  // model-mapped AI sisters. The whale keeps its own entry and stays
+  // selectable; it is no longer the only companion.
+  const expectedIds = SINGLE_PET_IDS.map(name => name === 'whale-refined' ? 'whale-girl-refined' : name).sort()
+  expect(registry.entries.map(entry=>entry.id).sort()).toEqual(expectedIds)
+  expect(registry.entries).toHaveLength(SINGLE_PET_IDS.length)
+  for (const id of ['whale-girl-refined', 'miku', 'blue-whale-business', 'gemini', 'claude', 'chatgpt']) {
+    expect(registry.byId(id), id).toBeDefined()
+  }
+  // The whale remains the default until the per-model default lands.
   expect(registry.defaultEntry().id).toBe('whale-girl-refined')
   const miku = registry.byId('miku')!
   for (const name of PET_ROW_ORDER) expect(miku.frames2d!.tracks[name]?.frames.length, name).toBeGreaterThan(0)
