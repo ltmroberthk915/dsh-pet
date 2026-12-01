@@ -2,7 +2,7 @@ import { app, BrowserWindow, ipcMain, screen, session } from 'electron'
 import { readFile, writeFile, rename } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SECONDARY_SCALE, artworkRect, findOpenPosition, petRenderSize } from './pet-layout.js'
+import { SECONDARY_SCALE, artworkRect, clampArtworkToDisplay, findOpenPosition, petRenderSize } from './pet-layout.js'
 
 const PAGE = 'dsh-app://pet/index.html'
 const DIR = fileURLToPath(new URL('.', import.meta.url))
@@ -148,15 +148,21 @@ export function installDesktopPet({ owner, request, openMain }) {
   }
   function fit(bounds, geometry) {
     const { dimensions, artwork } = geometry
-    const left = (dimensions.width - artwork.width) / 2, top = dimensions.height - 135 - artwork.height
-    const rect = { x: bounds.x + left, y: bounds.y + top, ...artwork }
+    const rect = artworkRect(bounds, geometry)
+    // The 16px test is a whole-window sanity check: it only catches a window
+    // dragged almost entirely off a display. It is too lenient for the artwork,
+    // which occupies a band inside a much taller transparent window.
     const visible = screen.getAllDisplays().some(({ bounds: area }) =>
       Math.min(rect.x + rect.width, area.x + area.width) - Math.max(rect.x, area.x) >= 16
       && Math.min(rect.y + rect.height, area.y + area.height) - Math.max(rect.y, area.y) >= 16)
-    if (visible) return { x: Math.round(bounds.x), y: Math.round(bounds.y), ...dimensions }
     const area = screen.getDisplayNearestPoint({ x: Math.round(rect.x + rect.width / 2), y: Math.round(rect.y + rect.height / 2) }).bounds
-    return { x: Math.round(Math.min(area.x + area.width - left - 16, Math.max(area.x - left - artwork.width + 16, bounds.x))),
-      y: Math.round(Math.min(area.y + area.height - top - 16, Math.max(area.y - top - artwork.height + 16, bounds.y))), ...dimensions }
+    const clamped = clampArtworkToDisplay(bounds, geometry, area)
+    // Leave a legitimate user position untouched, including a fractional origin
+    // at a screen edge, unless it would clip the character.
+    if (visible && clamped.x === bounds.x && clamped.y === bounds.y) {
+      return { x: Math.round(bounds.x), y: Math.round(bounds.y), ...dimensions }
+    }
+    return { x: Math.round(clamped.x), y: Math.round(clamped.y), ...dimensions }
   }
   function defaultBounds(geometry) {
     const area = screen.getPrimaryDisplay().workArea

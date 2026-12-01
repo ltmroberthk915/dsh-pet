@@ -12,6 +12,25 @@ export function artworkRect(bounds, geometry) {
     y: bounds.y + geometry.dimensions.height - 135 - geometry.artwork.height, ...geometry.artwork }
 }
 
+/**
+ * Clamp a window origin so the ARTWORK stays inside `area`.
+ *
+ * The window is mostly transparent padding — the character occupies a band
+ * inside it — so checking the window against the display is not enough. A saved
+ * origin of y=-175 left the window overlapping the screen (so it looked fine)
+ * while the 100px character sat 90px above the top edge and was effectively
+ * invisible. `top` is the artwork offset from the window origin, so clamping the
+ * artwork clamps the window by the same amount.
+ */
+export function clampArtworkToDisplay(bounds, geometry, area) {
+  const left = (geometry.dimensions.width - geometry.artwork.width) / 2
+  const top = geometry.dimensions.height - 135 - geometry.artwork.height
+  return {
+    x: Math.min(area.x + area.width - left - geometry.artwork.width, Math.max(area.x - left, bounds.x)),
+    y: Math.min(area.y + area.height - top - geometry.artwork.height, Math.max(area.y - top, bounds.y)),
+  }
+}
+
 export function overlapArea(a, b, gap = PET_GAP) {
   return Math.max(0, Math.min(a.x + a.width + gap, b.x + b.width + gap) - Math.max(a.x, b.x))
     * Math.max(0, Math.min(a.y + a.height + gap, b.y + b.height + gap) - Math.max(a.y, b.y))

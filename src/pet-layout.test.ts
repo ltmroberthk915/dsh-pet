@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { artworkRect, findOpenPosition, overlapArea, SECONDARY_SCALE, type PetRect } from '../desktop/pet-layout.js'
+import { artworkRect, clampArtworkToDisplay, findOpenPosition, overlapArea, SECONDARY_SCALE, type PetRect } from '../desktop/pet-layout.js'
 
 describe('desktop pet placement', () => {
   const display = { x: 0, y: 0, width: 800, height: 600 }
@@ -44,5 +44,39 @@ describe('desktop pet placement', () => {
     expect(next.x).toBeGreaterThanOrEqual(810)
     const full = findOpenPosition(rect, occupied, [display])
     expect(Number.isFinite(full.x) && Number.isFinite(full.y)).toBe(true)
+  })
+
+  // The window is mostly transparent padding, so a window that overlaps the
+  // screen can still show nothing. A saved origin of y=-175 on a 1463x914
+  // display left the 100px character 90px above the top edge.
+  const geometry = { artwork: { width: 100, height: 100 }, dimensions: { width: 420, height: 320 } }
+  const screen = { x: 0, y: 0, width: 1463, height: 914 }
+  const within = (origin: { x: number; y: number }) => {
+    const art = artworkRect(origin, geometry)
+    return art.x >= screen.x && art.y >= screen.y
+      && art.x + art.width <= screen.x + screen.width
+      && art.y + art.height <= screen.y + screen.height
+  }
+
+  it('pulls a saved origin back so the character is not cut off at the top', () => {
+    const clamped = clampArtworkToDisplay({ x: 672, y: -175 }, geometry, screen)
+    expect(within(clamped)).toBe(true)
+    // The artwork must end up flush with the top edge, not merely "more visible".
+    expect(artworkRect(clamped, geometry).y).toBe(0)
+  })
+
+  it('leaves a legitimate position exactly where the user put it', () => {
+    // x=1300 is deliberately absent: at 420 wide the artwork starts at x+160, so
+    // that origin runs the character off the 1463px display and is clamped.
+    for (const origin of [{ x: 672, y: 480 }, { x: 24, y: 24 }, { x: 1200, y: 700 }, { x: 0, y: 0 }]) {
+      expect(clampArtworkToDisplay(origin, geometry, screen)).toEqual(origin)
+      expect(within(origin)).toBe(true)
+    }
+  })
+
+  it('recovers a position that is entirely off the display', () => {
+    for (const origin of [{ x: 672, y: 2000 }, { x: -900, y: -900 }, { x: 5000, y: 300 }]) {
+      expect(within(clampArtworkToDisplay(origin, geometry, screen))).toBe(true)
+    }
   })
 })
