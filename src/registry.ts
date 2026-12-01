@@ -367,13 +367,15 @@ export interface PetRegistryOptions {
 
 /**
  * Directory names the curated (singlePet) deployment ships: the refined whale
- * stays selectable, the AI sisters are the per-model defaults, and the
+ * stays selectable, the AI sisters are the per-model defaults, the original fat
+ * fish covers the DeepSeek family (the sisters pack never shipped one), and the
  * business whale keeps its bonus look.
  */
 export const SINGLE_PET_IDS: readonly string[] = [
   'whale-refined',
   'miku',
   'blue-whale-business',
+  'whale-fish',
   'gemini',
   'kimi',
   'chatgpt',

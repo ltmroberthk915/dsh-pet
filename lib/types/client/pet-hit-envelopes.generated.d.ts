@@ -367,6 +367,158 @@ export declare const measuredPetEnvelopes: {
         readonly renderer: "sprite2d";
         readonly regions: readonly [readonly [91, 16, 29, 5], readonly [81, 21, 49, 6], readonly [75, 27, 60, 5], readonly [71, 32, 67, 5], readonly [53, 37, 87, 6], readonly [51, 43, 115, 5], readonly [46, 48, 121, 5], readonly [28, 53, 139, 6], readonly [25, 59, 141, 5], readonly [25, 64, 141, 5], readonly [27, 69, 138, 6], readonly [42, 75, 122, 5], readonly [52, 80, 112, 5], readonly [55, 85, 105, 6], readonly [60, 91, 89, 5], readonly [59, 96, 43, 5], readonly [59, 101, 19, 6]];
     };
+    readonly "whale-fish": {
+        readonly id: "whale-fish";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [32, 0, 122, 8], readonly [0, 8, 173, 9], readonly [0, 17, 175, 8], readonly [0, 25, 175, 8], readonly [0, 33, 170, 9], readonly [0, 42, 179, 8], readonly [0, 50, 179, 8], readonly [0, 58, 178, 9], readonly [0, 67, 164, 8], readonly [0, 75, 164, 8], readonly [0, 83, 174, 9], readonly [1, 92, 173, 8], readonly [6, 100, 169, 8], readonly [11, 108, 172, 9], readonly [19, 117, 166, 8], readonly [19, 125, 167, 8], readonly [17, 133, 169, 9], readonly [18, 142, 168, 8], readonly [22, 150, 158, 8], readonly [17, 158, 159, 9], readonly [16, 167, 154, 8], readonly [17, 175, 148, 8], readonly [17, 183, 146, 9], readonly [61, 192, 5, 8]];
+    };
+    readonly "whale-fish:idle": {
+        readonly id: "whale-fish:idle";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [75, 17, 33, 8], readonly [63, 25, 55, 8], readonly [59, 33, 67, 9], readonly [48, 42, 91, 8], readonly [41, 50, 105, 8], readonly [37, 58, 114, 9], readonly [34, 67, 119, 8], readonly [34, 75, 119, 8], readonly [34, 83, 122, 9], readonly [27, 92, 133, 8], readonly [27, 100, 133, 8], readonly [29, 108, 131, 9], readonly [25, 117, 138, 8], readonly [24, 125, 141, 8], readonly [22, 133, 143, 9], readonly [22, 142, 144, 8], readonly [22, 150, 144, 8], readonly [23, 158, 139, 9], readonly [36, 167, 115, 8], readonly [61, 175, 59, 8], readonly [77, 183, 33, 9]];
+    };
+    readonly "whale-fish:waiting": {
+        readonly id: "whale-fish:waiting";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [58, 25, 67, 8], readonly [52, 33, 79, 9], readonly [51, 42, 90, 8], readonly [45, 50, 105, 8], readonly [40, 58, 117, 9], readonly [36, 67, 124, 8], readonly [32, 75, 129, 8], readonly [29, 83, 132, 9], readonly [29, 92, 133, 8], readonly [30, 100, 132, 8], readonly [33, 108, 128, 9], readonly [31, 117, 134, 8], readonly [29, 125, 138, 8], readonly [29, 133, 140, 9], readonly [29, 142, 140, 8], readonly [29, 150, 140, 8], readonly [31, 158, 138, 9], readonly [32, 167, 131, 8], readonly [61, 175, 99, 8], readonly [71, 183, 46, 9]];
+    };
+    readonly "whale-fish:running": {
+        readonly id: "whale-fish:running";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [80, 17, 20, 8], readonly [64, 25, 43, 8], readonly [59, 33, 67, 9], readonly [57, 42, 78, 8], readonly [51, 50, 92, 8], readonly [46, 58, 102, 9], readonly [43, 67, 108, 8], readonly [42, 75, 110, 8], readonly [39, 83, 120, 9], readonly [30, 92, 132, 8], readonly [30, 100, 132, 8], readonly [32, 108, 129, 9], readonly [37, 117, 123, 8], readonly [36, 125, 127, 8], readonly [33, 133, 130, 9], readonly [33, 142, 131, 8], readonly [35, 150, 129, 8], readonly [39, 158, 122, 9], readonly [55, 167, 105, 8], readonly [60, 175, 95, 8], readonly [78, 183, 34, 9]];
+    };
+    readonly "whale-fish:running-right": {
+        readonly id: "whale-fish:running-right";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [77, 17, 18, 8], readonly [64, 25, 44, 8], readonly [61, 33, 63, 9], readonly [56, 42, 77, 8], readonly [50, 50, 90, 8], readonly [46, 58, 99, 9], readonly [45, 67, 103, 8], readonly [41, 75, 108, 8], readonly [32, 83, 128, 9], readonly [30, 92, 131, 8], readonly [31, 100, 130, 8], readonly [42, 108, 120, 9], readonly [39, 117, 127, 8], readonly [36, 125, 130, 8], readonly [32, 133, 137, 9], readonly [32, 142, 136, 8], readonly [37, 150, 126, 8], readonly [41, 158, 118, 9], readonly [54, 167, 95, 8], readonly [70, 175, 50, 8], readonly [74, 183, 39, 9]];
+    };
+    readonly "whale-fish:running-left": {
+        readonly id: "whale-fish:running-left";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [91, 17, 18, 8], readonly [78, 25, 44, 8], readonly [62, 33, 63, 9], readonly [53, 42, 77, 8], readonly [46, 50, 90, 8], readonly [41, 58, 99, 9], readonly [38, 67, 103, 8], readonly [37, 75, 108, 8], readonly [26, 83, 128, 9], readonly [25, 92, 131, 8], readonly [25, 100, 130, 8], readonly [24, 108, 120, 9], readonly [20, 117, 127, 8], readonly [20, 125, 130, 8], readonly [17, 133, 137, 9], readonly [18, 142, 136, 8], readonly [23, 150, 126, 8], readonly [27, 158, 118, 9], readonly [37, 167, 95, 8], readonly [66, 175, 50, 8], readonly [73, 183, 39, 9]];
+    };
+    readonly "whale-fish:waving": {
+        readonly id: "whale-fish:waving";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [79, 8, 22, 9], readonly [72, 17, 30, 8], readonly [58, 25, 55, 8], readonly [51, 33, 76, 9], readonly [50, 42, 85, 8], readonly [46, 50, 95, 8], readonly [41, 58, 106, 9], readonly [39, 67, 111, 8], readonly [39, 75, 112, 8], readonly [37, 83, 121, 9], readonly [29, 92, 133, 8], readonly [29, 100, 133, 8], readonly [29, 108, 129, 9], readonly [38, 117, 123, 8], readonly [35, 125, 128, 8], readonly [32, 133, 131, 9], readonly [32, 142, 131, 8], readonly [33, 150, 130, 8], readonly [37, 158, 120, 9], readonly [52, 167, 105, 8], readonly [65, 175, 90, 8], readonly [74, 183, 38, 9]];
+    };
+    readonly "whale-fish:jumping": {
+        readonly id: "whale-fish:jumping";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [32, 0, 111, 8], readonly [31, 8, 142, 9], readonly [31, 17, 144, 8], readonly [24, 25, 151, 8], readonly [17, 33, 153, 9], readonly [17, 42, 162, 8], readonly [15, 50, 164, 8], readonly [15, 58, 163, 9], readonly [17, 67, 142, 8], readonly [36, 75, 123, 8], readonly [34, 83, 129, 9], readonly [31, 92, 137, 8], readonly [29, 100, 142, 8], readonly [26, 108, 148, 9], readonly [24, 117, 151, 8], readonly [24, 125, 151, 8], readonly [26, 133, 147, 9], readonly [29, 142, 139, 8], readonly [30, 150, 135, 8], readonly [33, 158, 124, 9], readonly [53, 167, 99, 8], readonly [58, 175, 90, 8], readonly [62, 183, 62, 9]];
+    };
+    readonly "whale-fish:failed": {
+        readonly id: "whale-fish:failed";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [74, 17, 27, 8], readonly [9, 25, 97, 8], readonly [3, 33, 122, 9], readonly [1, 42, 132, 8], readonly [1, 50, 139, 8], readonly [2, 58, 143, 9], readonly [7, 67, 140, 8], readonly [37, 75, 111, 8], readonly [37, 83, 117, 9], readonly [34, 92, 126, 8], readonly [33, 100, 126, 8], readonly [32, 108, 124, 9], readonly [32, 117, 126, 8], readonly [37, 125, 124, 8], readonly [34, 133, 127, 9], readonly [32, 142, 128, 8], readonly [32, 150, 128, 8], readonly [38, 158, 116, 9], readonly [54, 167, 98, 8], readonly [66, 175, 83, 8], readonly [76, 183, 33, 9]];
+    };
+    readonly "whale-fish:drag": {
+        readonly id: "whale-fish:drag";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [64, 0, 28, 8], readonly [57, 8, 50, 9], readonly [55, 17, 68, 8], readonly [52, 25, 82, 8], readonly [46, 33, 95, 9], readonly [44, 42, 101, 8], readonly [42, 50, 105, 8], readonly [37, 58, 112, 9], readonly [35, 67, 123, 8], readonly [31, 75, 128, 8], readonly [31, 83, 131, 9], readonly [32, 92, 137, 8], readonly [32, 100, 139, 8], readonly [27, 108, 148, 9], readonly [27, 117, 148, 8], readonly [28, 125, 145, 8], readonly [28, 133, 145, 9], readonly [30, 142, 139, 8], readonly [32, 150, 131, 8], readonly [41, 158, 116, 9], readonly [54, 167, 100, 8], readonly [70, 175, 55, 8], readonly [76, 183, 35, 9]];
+    };
+    readonly "whale-fish:sleep-intro": {
+        readonly id: "whale-fish:sleep-intro";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [84, 17, 27, 8], readonly [67, 25, 49, 8], readonly [62, 33, 66, 9], readonly [58, 42, 82, 8], readonly [51, 50, 94, 8], readonly [48, 58, 100, 9], readonly [43, 67, 108, 8], readonly [37, 75, 116, 8], readonly [34, 83, 119, 9], readonly [33, 92, 125, 8], readonly [33, 100, 126, 8], readonly [34, 108, 125, 9], readonly [34, 117, 125, 8], readonly [32, 125, 129, 8], readonly [30, 133, 135, 9], readonly [30, 142, 135, 8], readonly [35, 150, 133, 8], readonly [35, 158, 133, 9], readonly [35, 167, 131, 8], readonly [36, 175, 129, 8], readonly [60, 183, 79, 9]];
+    };
+    readonly "whale-fish:sleep": {
+        readonly id: "whale-fish:sleep";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [14, 8, 22, 9], readonly [12, 17, 26, 8], readonly [11, 25, 28, 8], readonly [11, 33, 31, 9], readonly [13, 42, 33, 8], readonly [14, 50, 77, 8], readonly [19, 58, 94, 9], readonly [25, 67, 103, 8], readonly [32, 75, 104, 8], readonly [42, 83, 99, 9], readonly [39, 92, 105, 8], readonly [39, 100, 106, 8], readonly [38, 108, 117, 9], readonly [37, 117, 118, 8], readonly [29, 125, 125, 8], readonly [29, 133, 128, 9], readonly [35, 142, 123, 8], readonly [34, 150, 127, 8], readonly [30, 158, 131, 9], readonly [30, 167, 131, 8], readonly [34, 175, 126, 8], readonly [54, 183, 93, 9]];
+    };
+    readonly "whale-fish:standup": {
+        readonly id: "whale-fish:standup";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [79, 17, 28, 8], readonly [64, 25, 57, 8], readonly [59, 33, 67, 9], readonly [56, 42, 82, 8], readonly [49, 50, 94, 8], readonly [43, 58, 104, 9], readonly [39, 67, 111, 8], readonly [38, 75, 115, 8], readonly [37, 83, 119, 9], readonly [33, 92, 125, 8], readonly [33, 100, 128, 8], readonly [37, 108, 126, 9], readonly [35, 117, 129, 8], readonly [31, 125, 133, 8], readonly [28, 133, 138, 9], readonly [24, 142, 145, 8], readonly [23, 150, 147, 8], readonly [17, 158, 153, 9], readonly [16, 167, 154, 8], readonly [17, 175, 148, 8], readonly [17, 183, 146, 9], readonly [61, 192, 5, 8]];
+    };
+    readonly "whale-fish:perk": {
+        readonly id: "whale-fish:perk";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [0, 8, 57, 9], readonly [0, 17, 57, 8], readonly [0, 25, 113, 8], readonly [0, 33, 126, 9], readonly [0, 42, 138, 8], readonly [0, 50, 144, 8], readonly [0, 58, 151, 9], readonly [0, 67, 154, 8], readonly [0, 75, 156, 8], readonly [0, 83, 156, 9], readonly [1, 92, 160, 8], readonly [6, 100, 155, 8], readonly [11, 108, 149, 9], readonly [19, 117, 142, 8], readonly [28, 125, 135, 8], readonly [32, 133, 131, 9], readonly [31, 142, 132, 8], readonly [32, 150, 130, 8], readonly [37, 158, 125, 9], readonly [55, 167, 100, 8], readonly [65, 175, 83, 8], readonly [72, 183, 52, 9]];
+    };
+    readonly "whale-fish:knock": {
+        readonly id: "whale-fish:knock";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [64, 25, 33, 8], readonly [53, 33, 70, 9], readonly [47, 42, 85, 8], readonly [47, 50, 93, 8], readonly [42, 58, 103, 9], readonly [39, 67, 108, 8], readonly [37, 75, 111, 8], readonly [35, 83, 119, 9], readonly [28, 92, 131, 8], readonly [25, 100, 133, 8], readonly [26, 108, 130, 9], readonly [33, 117, 125, 8], readonly [38, 125, 123, 8], readonly [34, 133, 127, 9], readonly [33, 142, 128, 8], readonly [33, 150, 128, 8], readonly [38, 158, 120, 9], readonly [54, 167, 96, 8], readonly [64, 175, 57, 8], readonly [76, 183, 36, 9]];
+    };
+    readonly "whale-fish:peek": {
+        readonly id: "whale-fish:peek";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [89, 17, 42, 8], readonly [80, 25, 60, 8], readonly [66, 33, 77, 9], readonly [57, 42, 92, 8], readonly [50, 50, 103, 8], readonly [48, 58, 111, 9], readonly [44, 67, 119, 8], readonly [35, 75, 129, 8], readonly [30, 83, 135, 9], readonly [25, 92, 140, 8], readonly [23, 100, 149, 8], readonly [23, 108, 149, 9], readonly [23, 117, 148, 8], readonly [27, 125, 146, 8], readonly [31, 133, 144, 9], readonly [31, 142, 149, 8], readonly [34, 150, 146, 8], readonly [38, 158, 138, 9], readonly [52, 167, 110, 8], readonly [53, 175, 102, 8], readonly [77, 183, 39, 9]];
+    };
+    readonly "whale-fish:swing": {
+        readonly id: "whale-fish:swing";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [47, 0, 94, 8], readonly [47, 8, 92, 9], readonly [46, 17, 94, 8], readonly [45, 25, 95, 8], readonly [44, 33, 97, 9], readonly [44, 42, 108, 8], readonly [42, 50, 116, 8], readonly [41, 58, 121, 9], readonly [38, 67, 126, 8], readonly [34, 75, 130, 8], readonly [28, 83, 146, 9], readonly [26, 92, 148, 8], readonly [28, 100, 147, 8], readonly [31, 108, 152, 9], readonly [25, 117, 160, 8], readonly [19, 125, 167, 8], readonly [19, 133, 167, 9], readonly [20, 142, 166, 8], readonly [22, 150, 156, 8], readonly [22, 158, 151, 9], readonly [27, 167, 140, 8], readonly [31, 175, 131, 8], readonly [76, 183, 73, 9]];
+    };
+    readonly "whale-fish:lounge": {
+        readonly id: "whale-fish:lounge";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [126, 0, 28, 8], readonly [116, 8, 41, 9], readonly [108, 17, 49, 8], readonly [64, 25, 93, 8], readonly [55, 33, 97, 9], readonly [51, 42, 90, 8], readonly [48, 50, 92, 8], readonly [43, 58, 102, 9], readonly [41, 67, 106, 8], readonly [39, 75, 109, 8], readonly [38, 83, 119, 9], readonly [29, 92, 129, 8], readonly [28, 100, 130, 8], readonly [28, 108, 129, 9], readonly [28, 117, 131, 8], readonly [36, 125, 126, 8], readonly [32, 133, 130, 9], readonly [32, 142, 131, 8], readonly [32, 150, 131, 8], readonly [32, 158, 129, 9], readonly [37, 167, 117, 8], readonly [50, 175, 89, 8], readonly [64, 183, 47, 9]];
+    };
+    readonly "whale-fish:doze": {
+        readonly id: "whale-fish:doze";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [91, 0, 10, 8], readonly [88, 8, 13, 9], readonly [74, 17, 36, 8], readonly [63, 25, 59, 8], readonly [52, 33, 77, 9], readonly [45, 42, 93, 8], readonly [40, 50, 107, 8], readonly [35, 58, 116, 9], readonly [32, 67, 121, 8], readonly [32, 75, 130, 8], readonly [32, 83, 130, 9], readonly [29, 92, 133, 8], readonly [28, 100, 137, 8], readonly [24, 108, 146, 9], readonly [24, 117, 148, 8], readonly [26, 125, 146, 8], readonly [26, 133, 146, 9], readonly [28, 142, 144, 8], readonly [28, 150, 140, 8], readonly [32, 158, 128, 9], readonly [38, 167, 123, 8], readonly [57, 175, 104, 8], readonly [76, 183, 75, 9]];
+    };
     readonly gemini: {
         readonly id: "gemini";
         readonly width: 186;

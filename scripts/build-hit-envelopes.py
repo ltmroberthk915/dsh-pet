@@ -80,7 +80,7 @@ if __name__ == '__main__':
     envelopes, report = {}, []
     # Curated set: the whale variants, miku, and the sixteen AI sisters. Directory
     # names are listed explicitly because whale-refined's manifest id differs.
-    NAMES = ['whale-refined', 'miku', 'blue-whale-business',
+    NAMES = ['whale-refined', 'miku', 'blue-whale-business', 'whale-fish',
              'gemini', 'kimi', 'chatgpt', 'claude', 'claude-fish', 'claude-opus',
              'grok', 'qwen', 'qwq', 'glm', 'doubao', 'yuanbao', 'nvidia',
              'copilot', 'minimax', 'ernie']

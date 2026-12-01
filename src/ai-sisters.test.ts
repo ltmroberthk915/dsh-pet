@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { loadPetRegistry, petPackageRoot, SINGLE_PET_IDS } from './registry.ts'
@@ -107,3 +107,93 @@ describe('imported AI sisters', () => {
     }
   })
 })
+
+describe('the original fat fish as the DeepSeek companion', () => {
+  // The upstream sisters pack ships sixteen vendors and no DeepSeek entry,
+  // while this repo's modelPalette() resolves `deepseek` to the `ds` palette.
+  // The original dsh-pet fat fish fills that slot.
+  const FISH = 'whale-fish'
+  let manifest: any
+
+  beforeAll(() => {
+    const path = join(petPackageRoot(import.meta.url), 'assets', FISH, 'pet.json')
+    manifest = JSON.parse(readFileSync(path, 'utf8'))
+  })
+
+  it('is a valid frames2d pet that passes the real parser', () => {
+    const parsed = parsePetManifest(manifest, FISH)
+    expect(parsed.diagnostics.filter((d) => d.level === 'error').map((d) => d.message)).toEqual([])
+    expect(parsed.ok).toBe(true)
+    expect(manifest.renderer).toBe('frames2d')
+    expect(manifest.license).toBe('MIT')
+    // Upstream attribution must survive the port (MIT requires it).
+    expect(manifest.homepage).toBe('https://github.com/PC2005-cloud/dsh-pet')
+  })
+
+  it('answers the same phase and track vocabulary as the sisters', () => {
+    const block = manifest.frames2d
+    for (const phase of REQUIRED_PHASES) {
+      expect(block.phases[phase], phase).toBeTypeOf('string')
+      expect(block.tracks[block.phases[phase]], phase).toBeDefined()
+    }
+    expect(block.tracks['running-right']).toBeDefined()
+    expect(block.tracks['running-left']).toBeDefined()
+    for (const [name, track] of Object.entries(block.tracks) as [string, any][]) {
+      expect(track.frames.length, name).toBeLessThanOrEqual(MAX_FRAMES_PER_TRACK)
+      expect(name).toMatch(/^[a-z0-9][a-z0-9-]*$/)
+      for (const frame of track.frames) {
+        expect(existsSync(join(petPackageRoot(import.meta.url), 'assets', FISH, 'frames', name, frame)),
+          `${name}/${frame}`).toBe(true)
+      }
+    }
+  })
+
+  it('keeps the fat-fish body scale identical to the imported sisters', () => {
+    // The fish is 267 px tall on a foot baseline of y=330 and its >=5%
+    // envelope is 320 px wide, so the port lands on the same 186x200 cell as
+    // thirteen of the sisters. A drift here would make one character visibly
+    // bigger than the rest in the same desktop window.
+    const first = manifest.frames2d.tracks.idle.frames[0]
+    const probe = join(petPackageRoot(import.meta.url), 'assets', FISH, 'frames', 'idle', first)
+    expect(existsSync(probe)).toBe(true)
+    const gemini = JSON.parse(readFileSync(
+      join(petPackageRoot(import.meta.url), 'assets', 'gemini', 'pet.json'), 'utf8'))
+    const fishFrame = manifest.frames2d.tracks.idle.frames[0]
+    const gemFrame = gemini.frames2d.tracks.idle.frames[0]
+    const fishSize = imageSize(join(petPackageRoot(import.meta.url), 'assets', FISH, 'frames', 'idle', fishFrame))
+    const gemSize = imageSize(join(petPackageRoot(import.meta.url), 'assets', 'gemini', 'frames', 'idle', gemFrame))
+    expect(fishSize.height).toBe(gemSize.height)
+    expect(Math.abs(fishSize.width - gemSize.width)).toBeLessThanOrEqual(4)
+  })
+
+  it('registers next to the sisters in the curated set', () => {
+    const registry = loadPetRegistry({
+      packageRoot: petPackageRoot(import.meta.url),
+      singlePet: true,
+      petsDir: '',
+      dshPetsDir: '',
+    })
+    expect(registry.warnings).toEqual([])
+    expect(registry.byId(FISH)).toBeDefined()
+    expect(SINGLE_PET_IDS).toContain(FISH)
+    // The refined whale stays as well; the fish does not replace it.
+    expect(registry.byId('whale-girl-refined')).toBeDefined()
+  })
+})
+
+/** Read a WebP's pixel size from its VP8/VP8L/VP8X header. */
+function imageSize(path: string): { width: number; height: number } {
+  const buf = readFileSync(path)
+  const riff = buf.subarray(0, 4).toString('ascii')
+  if (riff !== 'RIFF') return { width: 0, height: 0 }
+  const fourcc = buf.subarray(12, 16).toString('ascii')
+  if (fourcc === 'VP8X') {
+    const w = 1 + (buf[24]! | (buf[25]! << 8) | (buf[26]! << 16))
+    const h = 1 + (buf[27]! | (buf[28]! << 8) | (buf[29]! << 16))
+    return { width: w, height: h }
+  }
+  if (fourcc === 'VP8 ') {
+    return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff }
+  }
+  return { width: 0, height: 0 }
+}
