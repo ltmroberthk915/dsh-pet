@@ -81,7 +81,10 @@ describe('imported AI sisters', () => {
     }
     // The original whale stays selectable; it is no longer the only default.
     expect(registry.byId('whale-girl-refined')).toBeDefined()
-    expect(registry.byId('miku')).toBeDefined()
+    // MIKU left the curated set when the package had to shrink for npm; the
+    // asset directory may still exist in a working tree, but the registry must
+    // not serve it as a shipped companion.
+    expect(SINGLE_PET_IDS).not.toContain('miku')
     // The curated allow-list and the roster must not drift apart.
     for (const id of SISTER_IDS) {
       expect(SINGLE_PET_IDS).toContain(id)

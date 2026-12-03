@@ -1,19 +1,19 @@
 import { expect, it } from 'vitest'
-import { paletteAtlas, paletteFrames2d } from './palette.ts'
-import type { PetFrames2dDefinition } from '../registry.ts'
+import { paletteAtlas } from './palette.ts'
 
 it('selects packaged business palettes and keeps unrelated atlases intact', () => {
   expect(paletteAtlas('/pet/blue-whale-business/spritesheet.webp','blue-whale-business',{ palette:'claude' })).toBe('/pet/blue-whale-business/palettes/claude.png')
   expect(paletteAtlas('/pet/custom/spritesheet.webp','custom',{ palette:'claude' })).toBe('/pet/custom/spritesheet.webp')
 })
 
-it('colors every Miku session/interaction frame without mutating the registry or an older Miku pack', () => {
-  const track = { frames:['/pet/miku/thumb/idle/1.webp'], durations:[200], loop:true }
-  const block: PetFrames2dDefinition = { phases:{idle:'idle'}, tracks:{ idle:track, 'running-right':track, 'running-left':track, eat:track } }
-  const colored = paletteFrames2d(block,'miku',{palette:'gpt'})
-  expect(colored.tracks.eat!.frames[0]).toBe('/pet/miku/palettes/gpt/thumb/idle/1.webp')
-  expect(block.tracks.eat!.frames[0]).toBe('/pet/miku/thumb/idle/1.webp')
-  expect(paletteFrames2d(block,'miku',{palette:'ds'})).toBe(block)
-  const legacy = { phases:{idle:'idle' as const}, tracks:{idle:track} }
-  expect(paletteFrames2d(legacy,'miku',{palette:'gpt'})).toBe(legacy)
+// The frames2d palette rewriting existed only for MIKU's prebuilt hue-shifted
+// siblings, and those left the package when the archive had to shrink to fit
+// npm's upload limit. A frames2d pet now renders its own frames unchanged; the
+// atlas helper above still covers the two sprite2d companions that do ship
+// palette PNGs.
+it('leaves frames2d pets on their own frames regardless of session colour', () => {
+  for (const pet of ['gemini', 'claude', 'whale-fish', 'chatgpt']) {
+    expect(paletteAtlas('/pet/' + pet + '/frames/idle/1.webp', pet, { palette: 'gpt' }))
+      .toBe('/pet/' + pet + '/frames/idle/1.webp')
+  }
 })

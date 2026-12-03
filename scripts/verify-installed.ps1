@@ -40,7 +40,9 @@ $roster = Get-Content -Raw (Join-Path $pkgDir 'docs\ai-sisters-roster.json') -Er
 # Every curated companion must be present, not just the sixteen sisters: the fat
 # fish and the two sprite2d whales ship too, and a packaging regression once
 # dropped seventeen of them without failing any check.
-$ids = @('whale-refined','miku','blue-whale-business','whale-fish',
+# MIKU is intentionally absent: its 512x512 frames pushed the archive past the
+# npm size limit, so it no longer ships. See SINGLE_PET_IDS.
+$ids = @('whale-refined','blue-whale-business','whale-fish',
          'gemini','kimi','chatgpt','claude','claude-fish','claude-opus','grok',
          'qwen','qwq','glm','doubao','yuanbao','nvidia','copilot','minimax','ernie')
 $missingDirs = @()
@@ -51,8 +53,8 @@ foreach ($id in $ids) {
   if (-not (Test-Path -LiteralPath $petJson)) { $missingDirs += $id; continue }
   $m = Get-Content -Raw $petJson | ConvertFrom-Json
   if (-not $m.frames2d) { continue }
-  # frames2d.dir names the frame root; it is 'thumb' for MIKU and 'frames'
-  # elsewhere, so assuming 'frames' silently reports every track as missing.
+  # frames2d.dir names the frame root; a manifest may put frames under any
+  # directory, so assuming 'frames' would silently report every track missing.
   $frameRoot = if ($m.frames2d.dir) { $m.frames2d.dir } else { 'frames' }
   foreach ($t in $m.frames2d.tracks.PSObject.Properties) {
     foreach ($f in $t.Value.frames) {

@@ -15,23 +15,15 @@ it('ships the whale and every AI sister as one curated companion set', () => {
   const expectedIds = SINGLE_PET_IDS.map(name => name === 'whale-refined' ? 'whale-girl-refined' : name).sort()
   expect(registry.entries.map(entry=>entry.id).sort()).toEqual(expectedIds)
   expect(registry.entries).toHaveLength(SINGLE_PET_IDS.length)
-  for (const id of ['whale-girl-refined', 'miku', 'blue-whale-business', 'gemini', 'claude', 'chatgpt']) {
+  for (const id of ['whale-girl-refined', 'blue-whale-business', 'gemini', 'claude', 'chatgpt', 'whale-fish']) {
     expect(registry.byId(id), id).toBeDefined()
   }
   // The whale remains the default until the per-model default lands.
   expect(registry.defaultEntry().id).toBe('whale-girl-refined')
-  const miku = registry.byId('miku')!
-  for (const name of PET_ROW_ORDER) expect(miku.frames2d!.tracks[name]?.frames.length, name).toBeGreaterThan(0)
-  expect(miku.frames2d!.tracks['running-right']!.frames).toHaveLength(8)
-  expect(Object.values(miku.frames2d!.tracks).reduce((sum,track)=>sum+track.frames.length,0)).toBe(128)
-  expect(miku.gameplay?.dragState).toBe('drag')
-  expect(miku.gameplay?.sleep?.state).toBe('sleep-intro')
-  expect(miku.gameplay?.shop?.items).toHaveLength(3)
   for (const pet of registry.entries) {
     expect(pet.frameDensity, pet.id).toBe(1)
     for (const path of pet.servable) expect(existsSync(join(pet.dir,path)),pet.id+':'+path).toBe(true)
   }
-  expect(miku.servable).toContain('palettes/gpt/thumb/running-left/frame-1.webp')
   const business = registry.byId('blue-whale-business')!
   expect(business.rows).toEqual([8,8,8,8,8,8,8,8,8])
   expect(imageDimensions(readFileSync(join(business.dir,'spritesheet.webp')))).toEqual({width:1536,height:1152})

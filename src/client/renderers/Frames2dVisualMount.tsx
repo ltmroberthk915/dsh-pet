@@ -16,7 +16,6 @@ import type { ActivityPhase } from '../../state.ts'
 import type { PetStateView } from '../../service.ts'
 import type { PetFeedback } from '../pet-store.ts'
 import { sessionMotionPet } from '../../animation-bindings.ts'
-import { paletteFrames2d } from '../palette.ts'
 import { createPhaseStream, type PhaseStream } from '../phase-stream.ts'
 import type { DragStream } from '../drag-stream.ts'
 import type { PetRendererContext } from '../../contracts/renderer.ts'
@@ -46,8 +45,13 @@ export function Frames2dVisualMount(props: {
   const handleRef = useRef<Frames2dRendererHandle | null>(null)
   const [invalid, setInvalid] = useState(false)
   const palette = props.snapshot?.color?.palette
+  // MIKU's prebuilt palette siblings are no longer packaged, so a frames2d pet
+  // renders its own frames directly; the session colour is applied by the
+  // renderer's own rules rather than by rewriting asset URLs.
   const frames2d = useMemo(() => props.definition.frames2d === undefined ? undefined
-    : { ...paletteFrames2d(props.definition.frames2d, props.definition.id, props.snapshot?.color), frameDensity: props.definition.frameDensity },
+    : { ...props.definition.frames2d, frameDensity: props.definition.frameDensity },
+  // `palette` is listed so the memo still invalidates when the session colour
+  // changes, even though the frames no longer depend on it.
   [props.definition, palette])
   // Session motion is a capability: any frames2d pet that declares both run
   // directions gets phase binding and token-speed pacing, not just the three

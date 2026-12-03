@@ -305,6 +305,12 @@ export interface PetRegistryOptions {
  * stays selectable, the AI sisters are the per-model defaults, the original fat
  * fish covers the DeepSeek family (the sisters pack never shipped one), and the
  * business whale keeps its bonus look.
+ *
+ * MIKU is deliberately absent. Its 512x512 frames cost ~198 KB each (the sisters
+ * are ~10 KB), so shipping it pushed the package to 294 MB and npm rejected the
+ * upload with E413. Dropping it brings the archive back under the size that the
+ * registry accepted for 1.5.1. The asset directory still exists in the working
+ * tree for anyone who restores it as a local pet.
  */
 export declare const SINGLE_PET_IDS: readonly string[];
 /**

@@ -19,12 +19,8 @@ const manifest = JSON.parse(readFileSync(join(root,'package.json'),'utf8'))
 // constant the registry uses. A hand-maintained list here silently omitted the
 // sixteen AI sisters and the fat fish from the package while the source tree
 // still had them, which produced a 175 MB archive instead of 295 MB.
-const { loadPetRegistry: loadSourceRegistry, SINGLE_PET_IDS: sourcePetIds } = await import(pathToFileURL(join(root, 'lib/index.js')))
+const { SINGLE_PET_IDS: sourcePetIds } = await import(pathToFileURL(join(root, 'lib/index.js')))
 const petAssetDirs = sourcePetIds.map(id => 'assets/' + (id === 'whale-girl-refined' ? 'whale-refined' : id))
-const miku = loadSourceRegistry({packageRoot:root,singlePet:true,petsDir:'',dshPetsDir:''}).byId('miku')
-if (!miku) throw new Error('Missing MIKU definition')
-const activeMikuFrames = new Set(miku.servable.map(file => resolve(miku.dir, file)))
-let omittedInactiveFrames = 0
 delete manifest.scripts
 delete manifest.devDependencies
 delete manifest.packageManager
@@ -44,12 +40,6 @@ const copy = (relative,filter) => {
 try {
   for (const relative of includes) copy(relative,file=>{
     if (file.endsWith('.test.ts') || file.endsWith('.test.tsx')) return false
-    // The calm animation tracks no longer reference these generated in-between
-    // frames. Keep them in source control, but ship only those the registry uses.
-    if (file.startsWith(resolve(miku.dir) + sep) && /^mid-\d+\.webp$/.test(basename(file)) && !activeMikuFrames.has(resolve(file))) {
-      omittedInactiveFrames++
-      return false
-    }
     return true
   })
   // Include every runtime chunk/vendor bundle. A fixed list of entrypoints
@@ -92,7 +82,7 @@ try {
   const sha256 = createHash('sha256').update(readFileSync(archive)).digest('hex')
   const result = {status:'passed',name:manifest.name,version:manifest.version,archive:basename(archive),
     bytes:statSync(archive).size,sha256,packageFiles:metadata.files.length,petIds:ids,defaultPet:registry.defaultEntry().id,
-    servedFiles,omittedInactiveFrames,installScripts:false,files:metadata.files.map(file=>file.path)}
+    servedFiles,installScripts:false,files:metadata.files.map(file=>file.path)}
   mkdirSync(join(output, 'companion-verification'), { recursive: true })
   writeFileSync(join(output,'companion-verification/package-results.json'),JSON.stringify(result,null,2)+'\n')
   writeFileSync(archive+'.sha256',sha256+'  '+basename(archive)+'\n')

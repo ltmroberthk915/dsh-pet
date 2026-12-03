@@ -26,7 +26,9 @@ it('gives every companion with run tracks the same generation and tool gestures'
     [{ phase: 'thinking', toolKind: 'result' }, 'review'],
     [{ phase: 'done', animation: 'jumping' }, 'jumping'],
   ]
-  for (const id of ['whale-girl-refined', 'miku', 'blue-whale-business']) {
+  // The id-only path recognises the original companions that still ship. MIKU
+  // is no longer one of them.
+  for (const id of ['whale-girl-refined', 'blue-whale-business']) {
     for (const [motion, expected] of cases) {
       expect(boundAnimation(id, { animation: 'idle', phase: 'idle', sessionActive: true, animationStartedAt: 0, ...motion }), id).toBe(expected)
     }
@@ -58,7 +60,7 @@ it('every shipped frames2d pet actually declares both run directions', () => {
   const root = petPackageRoot(import.meta.url)
   for (const dir of ['gemini', 'kimi', 'chatgpt', 'claude', 'claude-fish', 'claude-opus',
     'grok', 'qwen', 'qwq', 'glm', 'doubao', 'yuanbao', 'nvidia', 'copilot', 'minimax',
-    'ernie', 'whale-fish', 'miku']) {
+    'ernie', 'whale-fish']) {
     const manifest = JSON.parse(readFileSync(join(root, 'assets', dir, 'pet.json'), 'utf8'))
     const tracks = manifest.frames2d?.tracks
     expect(hasRunTracks(tracks), dir).toBe(true)

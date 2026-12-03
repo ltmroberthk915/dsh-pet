@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "packageName": "dsh-pets-multiworkers",
-  "version": "1.7.4",
+  "version": "1.7.5",
   "hostVersion": "0.2.0-rc.2",
   "files": {
     "pet-main.js": "1d356cebcfd24c96b96c2ff2fe4d899174d5758378beea8b2cd1ab4987e243ac",
     "pet-layout.js": "f0e9cc4b1bfb31e670ba9e5cc73cbebee40aaaa957d99da3c19ebcc30f8eeded",
     "pet-preload.cjs": "770b6bd9b96555b31fe755ce0134e8856584dc2dfef83db0ac6356cfaa047a8a",
     "pet-window.html": "57789e977aa35aa603e3c2bf9158e1b004f188c41f0728d94d3f14281a2e88ec",
-    "overlay.js": "2700a66e82abda5cdea6b879595acb4835290b9ec67f36801800145a33822c64",
+    "overlay.js": "e0513f6e0137bb1ae94a04d3e03174945db353377c6d0caf3f348944f9f931ac",
     "overlay.css": "bf8c139c3c579eb861f7526474972dc4fd860d03f40742370b9a58b9783270e5",
     "patch-desktop.cjs": "740a5225bdb9ae95946988a34d62f02e9418cfb4fdbd24721311d84c666d29da",
     "archive-support.cjs": "6b33173ca7ef85c4f2ac005443168c06547a15f8558253df9bd422c3595d8101",

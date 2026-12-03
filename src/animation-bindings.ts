@@ -15,11 +15,12 @@ import type { PetAnimation, PetStateSnapshot } from './state.ts'
  * reached the sprite.
  *
  * The id-only overload exists for callers that only have the id; it recognises
- * the three original companions. Anything else must pass its tracks.
+ * the original companions that remain packaged. Anything else must pass its
+ * tracks. MIKU is no longer among them: its frames left the package when the
+ * archive had to shrink for npm, so an id-only caller can never meet it.
  */
 const ORIGINAL_SESSION_MOTION_IDS: readonly string[] = [
   'whale-girl-refined',
-  'miku',
   'blue-whale-business',
 ]
 
