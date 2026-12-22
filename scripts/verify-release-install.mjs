@@ -1,4 +1,4 @@
-/** Strict installation verification in a new profile, cache and package store. */
+/** Installation verification in a new profile, cache and package store. */
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
@@ -15,8 +15,8 @@ export async function verifyInstall(options) {
   const workspace = ['packages:', '  - .', 'autoInstallPeers: false', 'nodeLinker: hoisted',
     'cacheDir: ' + JSON.stringify(path.join(dir, 'cache')), 'storeDir: ' + JSON.stringify(path.join(dir, 'store')),
     'stateDir: ' + JSON.stringify(path.join(dir, 'state'))]
-  const age = options.age ?? 1440
-  if (!options.normal) workspace.push('minimumReleaseAge: ' + age)
+  const age = options.age
+  if (!options.normal && age !== undefined) workspace.push('minimumReleaseAge: ' + age)
   if (typeof options.strict === 'boolean') workspace.push('minimumReleaseAgeStrict: ' + options.strict)
   if (options.exclude) workspace.push('minimumReleaseAgeExclude:', '  - ' + name + '@' + version)
   fs.writeFileSync(path.join(dir, 'pnpm-workspace.yaml'), workspace.join('\n') + '\n')

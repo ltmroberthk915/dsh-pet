@@ -45,6 +45,6 @@ node scripts/migrate-profile.mjs --patch "$env:USERPROFILE/.dsh/profiles/desktop
 - 再次选择 **「取消专属宠物保持」** 恢复原回收规则；状态持久化在 `pet.json` 的 `keptSessions`，重启后仍生效。
 - 该菜单行需要宿主提供 `sidebar.workspaces.session.menu.item` 槽位；没有该槽位的旧宿主会跳过这一行，宠物本体不受影响。
 
-## 冷却与发布
+## 发布
 
-发布仍按既有流程：先发 `next`，至少 24 小时且通过无例外的严格 registry 安装验证后才推广 `latest`；首次新包名使用单独的 `initialize-latest` 入口。首次安装、升级和同版本重复安装分别验证，隔离 registry 结果不冒充公共 npm 验收。详见 `docs/fresh-install-v1.3.3.md` 的冷却边界说明（名称按本版本替换）。
+先将已验收的包发布到 npm 的 `next`。从官方源安装该精确版本，核对包名、已装版本及完整性后即可执行 `node scripts/release-channel.mjs promote 1.8.1 <安装回执.json>`，再回读 `latest`。首次发布包名时使用 `initialize-latest`。

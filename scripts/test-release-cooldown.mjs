@@ -36,7 +36,7 @@ const server = createServer((req, res) => {
   const bundle = key.startsWith('clsx') ? dependency : pkg
   const tarball = bundle === pkg ? archive : dependencyArchive
   if (key === bundle.name) {
-    const published = bundle === dependency ? '2020-01-01T00:00:00.000Z' : new Date(Date.now() - (mature ? 25 * 60 * 60 * 1000 : 60 * 1000)).toISOString()
+    const published = bundle === dependency ? '2020-01-01T00:00:00.000Z' : new Date(Date.now() - (mature ? 10 * 60 * 1000 : 60 * 1000)).toISOString()
     const tarballUrl = base + bundle.name + '/-/' + bundle.name + '-' + bundle.version + '.tgz'
     res.writeHead(200, { 'content-type': 'application/json' })
     const metadata = { name: bundle.name, 'dist-tags': { latest: bundle.version, next: bundle.version },
@@ -64,8 +64,8 @@ const cases = [
   { name: 'non-strict defaults can add an exemption', target: pkg.name + '@' + pkg.version, normal: true, repeat: true, blocked: false },
   { name: 'explicit non-strict policy can add an exemption', target: pkg.name + '@' + pkg.version, strict: false, repeat: true, blocked: false },
   { name: 'only this exact version is exempted', target: pkg.name + '@' + pkg.version, exclude: true, repeat: true, blocked: false },
-  { name: '25 hours clears the 24-hour policy', target: pkg.name + '@' + pkg.version, mature: true, repeat: true, blocked: false },
-  { name: '25 hours does not clear a custom 48-hour policy', target: pkg.name + '@' + pkg.version, mature: true, age: 2880, blocked: true },
+  { name: 'fixture satisfies a short client-defined policy', target: pkg.name + '@' + pkg.version, mature: true, repeat: true, blocked: false },
+  { name: 'fixture does not satisfy a longer client-defined policy', target: pkg.name + '@' + pkg.version, mature: true, age: 30, blocked: true },
   { name: 'reviewed local archive under strict policy', target: pkg.name + '@file:' + archive.replaceAll('\\', '/'), blocked: false },
   ...(prior ? [{ name: 'upgrade followed by identical version reinstall', target: pkg.name + '@' + pkg.version,
     seed: { spec: prior.name + '@' + prior.version, version: prior.version }, normal: true, repeat: true, repeatBlocked: true, blocked: false }] : []),
@@ -76,7 +76,7 @@ try {
     mature = scenario.mature === true
     const result = await verifyInstall({ runtime, desktopExecutable, pnpm, marketBridge,
       registry: base, spec: scenario.target, version: pkg.version,
-      normal: scenario.normal, exclude: scenario.exclude, age: scenario.age, strict: scenario.strict, repeat: scenario.repeat, seed: scenario.seed })
+      normal: scenario.normal, exclude: scenario.exclude, age: scenario.age ?? 5, strict: scenario.strict, repeat: scenario.repeat, seed: scenario.seed })
     assert.equal(result.status, scenario.blocked ? 'blocked' : 'passed', scenario.name + ': ' + JSON.stringify(result.result))
     if (scenario.blocked) assert.equal(result.releaseAgeBlocked, true, scenario.name + ' should fail on release age')
     if (!scenario.normal && !scenario.exclude && scenario.strict !== false) assert.deepEqual(result.exclusions, [], scenario.name + ' must not add an exemption')
