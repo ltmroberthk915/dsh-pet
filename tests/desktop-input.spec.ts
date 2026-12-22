@@ -72,6 +72,19 @@ beforeEach(() => {
 afterEach(async () => { app.emit('before-quit'); await tick(); vi.useRealTimers() })
 
 describe('native pet coordinates and idle sampling', () => {
+  it('tracks a held cursor without renderer moves and stops following on release', async () => {
+    await controller.configure({ enabled: true })
+    const win = currentWindow(), before = win.getBounds()
+    drag(win, 'start')
+    cursor = { x: 764, y: 576 }
+    await tick(55)
+    expect(win.getBounds()).toMatchObject({ x: before.x - 36, y: before.y - 24 })
+    drag(win, 'end')
+    cursor = { x: 700, y: 500 }
+    await tick(100)
+    expect(win.getBounds()).toMatchObject({ x: before.x - 36, y: before.y - 24 })
+  })
+
   it('keeps one screen anchor through repeated moves and flushes the final throttled movement', async () => {
     scale = 1.75
     await controller.configure({ enabled: true })

@@ -61,8 +61,6 @@ export interface PetSpriteProps {
     onGameplayTap?: (fractionX: number, fractionY: number) => void;
     /** External gameplay action for standalone renderers without a mounted HUD. */
     onGameplayMenu?: () => void;
-    /** Disable the drag gesture (gameplay work mode blocks dragging). */
-    dragDisabled?: boolean;
     /**
      * Per-pet coordination bus. The chrome registers `walk` here so the gameplay
      * HUD can roam the pet (the same two-way shape the HUD's `tap` uses).

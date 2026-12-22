@@ -95,8 +95,6 @@ export interface PetSpriteProps {
   onGameplayTap?: (fractionX: number, fractionY: number) => void
   /** External gameplay action for standalone renderers without a mounted HUD. */
   onGameplayMenu?: () => void
-  /** Disable the drag gesture (gameplay work mode blocks dragging). */
-  dragDisabled?: boolean
   /**
    * Per-pet coordination bus. The chrome registers `walk` here so the gameplay
    * HUD can roam the pet (the same two-way shape the HUD's `tap` uses).
@@ -609,7 +607,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
   useEffect(() => () => clearHideTimer(), [])
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>): void => {
-    if ((!bubbleOnly && props.dragDisabled === true) || e.button !== 0 || dragRef.current !== null) return
+    if (e.button !== 0 || dragRef.current !== null) return
     if (bubbleOnly && e.target instanceof Element) {
       const control = e.target.closest('button,input,select,textarea,[data-pet-care-panel]')
       if (control && !control.hasAttribute('data-pet-status-entry')) return

@@ -4,11 +4,11 @@
   "version": "1.8.2",
   "hostVersion": "0.2.0-rc.2",
   "files": {
-    "pet-main.js": "503718bf56dc896363ff37bf190bccbe2aa556febadb163a6218870cf0c4a3c5",
+    "pet-main.js": "05df20d19fa05cd352d7a550ce84233556e313fddfba1330ca32a6e763a8f78a",
     "pet-layout.js": "f0e9cc4b1bfb31e670ba9e5cc73cbebee40aaaa957d99da3c19ebcc30f8eeded",
     "pet-preload.cjs": "5fae094ac413112f4828a726975b7c6e542baf5aac6d666ac6fbd2272c6007fc",
     "pet-window.html": "57789e977aa35aa603e3c2bf9158e1b004f188c41f0728d94d3f14281a2e88ec",
-    "overlay.js": "d89d77d26af1e28971fe786beb82548036731d14887b0fb64af9c36108136294",
+    "overlay.js": "777d192b513707ea11504f38caeedd9222bf59bffafa8777cf48363037e8a802",
     "overlay.css": "2f2ad5ac64db06f4ddb3b515d079f8a8a96d4942db5cdc47da9f7ff40cf42036",
     "patch-desktop.cjs": "05c7784c36a2ad3ac0e02cd691bca0a70d9abac302295aa645d4ae66cc6187e3",
     "archive-support.cjs": "6b33173ca7ef85c4f2ac005443168c06547a15f8558253df9bd422c3595d8101",

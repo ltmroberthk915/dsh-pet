@@ -16,7 +16,6 @@ import { useEffect, useRef, useSyncExternalStore, type ReactElement } from 'reac
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { PetDisplayConfig } from '../persist.ts'
 import type { PetStoreInstance } from './pet-store.ts'
-import { agentWorking } from './work-motion.ts'
 import { useReadyPet } from './ready-pet.ts'
 import { PetSprite } from './PetSprite.tsx'
 import { PetRendererSwitch } from './renderers/PetRendererSwitch.tsx'
@@ -145,7 +144,6 @@ export function PetDockEntry(props: PetDockEntryProps): ReactElement {
                 onOpenSettings={props.openSettings}
                 onFeedbackDone={props.feedbackDone}
                 portalTarget={props.portalTarget}
-                dragDisabled={snapshot.gameplay?.mode === 'work' && !agentWorking(snapshot)}
                 {...(aux === null ? {} : { bus: aux.bus })}
                 {...(gameplay === undefined || aux === null
                   ? {}

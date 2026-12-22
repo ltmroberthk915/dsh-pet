@@ -118,12 +118,12 @@ export function installDesktopPet({ owner, request, openMain }) {
     record.ignoreMouse = ignore
     record.win.setIgnoreMouseEvents(ignore, { forward: true })
   }
-  function moveDrag(record, final = false) {
+  function moveDrag(record, final = false, sampledCursor) {
     if (!record.drag || !live(record) || record.refreshDpi || !final && Date.now() - record.lastMove < 8) return
     record.lastMove = Date.now()
     // Cursor and window bounds are already in DIP. Applying the system scale
     // again makes the pointer drift, especially after changing Windows DPI.
-    const cursor = screen.getCursorScreenPoint(), drag = record.drag
+    const cursor = sampledCursor ?? screen.getCursorScreenPoint(), drag = record.drag
     if (!drag.moved && Math.abs(cursor.x - drag.cursor.x) <= 4 && Math.abs(cursor.y - drag.cursor.y) <= 4) return
     drag.moved = true
     const x = Math.round(drag.bounds.x + cursor.x - drag.cursor.x)
@@ -134,6 +134,9 @@ export function installDesktopPet({ owner, request, openMain }) {
   function endDrag(record, final = false) {
     if (!record.drag || !live(record)) return
     if (final) moveDrag(record, true)
+    // Chromium can deliver down/up/click without a single pointermove.
+    // Suppress only the trailing click. A fresh press always wins.
+    if (record.drag.moved) record.ignoreClickUntil = Date.now() + 200
     record.drag = undefined
     separateOverlaps()
     savePosition(record)
@@ -395,7 +398,12 @@ export function installDesktopPet({ owner, request, openMain }) {
       const cursor = screen.getCursorScreenPoint()
       if (lastPointer?.x === cursor.x && lastPointer?.y === cursor.y) return
       lastPointer = cursor
-      for (const item of windows.values()) syncPointer(item, cursor)
+      for (const item of windows.values()) {
+        // Reuse the shared cursor sample when a transparent window loses
+        // renderer move events during capture. No extra timer or idle work.
+        if (item.drag && !item.retiring) moveDrag(item, false, cursor)
+        else syncPointer(item, cursor)
+      }
     }, 50)
     win.setAlwaysOnTop(true, TOP_LEVEL)
     win.setIgnoreMouseEvents(true, { forward: true })
@@ -590,6 +598,7 @@ export function installDesktopPet({ owner, request, openMain }) {
       const record = assertPet(event), win = record.win
       if (record.retiring || record.refreshDpi) return
       if (phase === 'start') {
+        record.ignoreClickUntil = 0
         // Captured pointer events can be re-delivered after a native move.
         // Keep the original screen anchor for the entire held gesture.
         record.drag ??= { cursor: screen.getCursorScreenPoint(), bounds: win.getBounds() }
@@ -601,6 +610,7 @@ export function installDesktopPet({ owner, request, openMain }) {
   })
   ipcMain.handle(PREFIX + 'open-main', (event, id) => {
     const record = assertPet(event)
+    if (record.ignoreClickUntil > Date.now()) return
     if (id !== undefined && (typeof id !== 'string' || id.length > 200 || (id !== record.view.sessionId && id !== record.view.currentSessionId && !record.view.sessions?.some(s => s.sessionId === id)))) throw new Error('Invalid session')
     openMain(id)
     if (id) owner()?.webContents.send(PREFIX + 'open-session', id)

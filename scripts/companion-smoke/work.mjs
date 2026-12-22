@@ -1,6 +1,6 @@
 /** Isolated Electron integration test. Run with DSH_PET_QA_DIR pointing
  * at an empty scratch directory. Real sandboxed windows stay hidden. */
-import { app, BrowserWindow, protocol } from 'electron'
+import { app, BrowserWindow, protocol, screen } from 'electron'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { homedir, cpus } from 'node:os'
@@ -190,6 +190,45 @@ async function run() {
   }
   await sleep(500)
   await sample('after-switches')
+  // Send real Chromium input to the hidden native window. Only the fixture's
+  // cursor is simulated, so this cannot move the user's desktop pointer.
+  const realCursor = screen.getCursorScreenPoint
+  try {
+    for (const [animation, mode, expected] of [['idle','work','running'], ['running-right','work','running-right'], ['idle',null,'idle']]) {
+      const pet = make('doubao',0,animation)
+      pet.gameplay = {mode,stats:{hunger:100,mood:100,energy:100,affection:100}}
+      select(pet); await refresh(); await expectPose('doubao',expected)
+      const before=win.getBounds(), view=await inspect(win)
+      const x=Math.round(view.x+view.width/2), y=Math.round(view.y+view.height/2)
+      let cursor={x:before.x+x,y:before.y+y}
+      screen.getCursorScreenPoint=()=>cursor
+      const wc=win.webContents
+      wc.focus()
+      wc.sendInputEvent({type:'mouseMove',x,y})
+      await sleep(80)
+      const opens=navigation.length
+      wc.sendInputEvent({type:'mouseDown',x,y,button:'left',clickCount:1})
+      await sleep(100)
+      const held=(await inspect(win)).track
+      for (let step=1; step<=4; step++) {
+        cursor={x:cursor.x-9,y:cursor.y-6}
+        const pos=win.getBounds()
+        wc.sendInputEvent({type:'mouseMove',x:cursor.x-pos.x,y:cursor.y-pos.y,button:'left',modifiers:['leftButtonDown']})
+        await sleep(60)
+      }
+      const moved=win.getBounds()
+      wc.sendInputEvent({type:'mouseUp',x,y,button:'left',clickCount:1})
+      await sleep(100)
+      const after=win.getBounds()
+      const detail={mode,animation,held,before,moved,after,opens:navigation.length-opens}
+      ;(report.drags??=[]).push(detail)
+      check('drag moves and stays '+animation+' '+mode,
+        held==='drag' && Math.abs(moved.x-before.x+36)<=1 && Math.abs(moved.y-before.y+24)<=1 &&
+        moved.x===after.x && moved.y===after.y && navigation.length===opens,detail)
+      await expectPose('doubao',expected)
+      check('drag preserves game mode '+animation+' '+mode,await wc.executeJavaScript("window.dshPetOverlay.call('state').then(s=>s.gameplay.mode)")===mode)
+    }
+  } finally { screen.getCursorScreenPoint=realCursor }
   for(const id of ['whale-fish',whale,'qwen','grok',whale]) {
     select(make(id,0,'idle')); await refresh()
   }
