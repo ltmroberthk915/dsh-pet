@@ -1,33 +1,34 @@
-# 多形象会话桌宠 · dsh-pets-multiworkers
+# DSH 多会话桌宠
 
-**一池多宠，工作状态一眼可见。**
+**每条活跃对话一只桌宠。谁还在忙，谁已收工，一眼就能看见。**
 
-多数桌宠插件只能守着一只形象。这里把**所有活跃顶层会话同时放进一个鱼池**，不用来回切会话就能看到整条工作队列：
+你在一个对话里改代码，另一个对话在跑测试。当前对话的桌宠会放大，其他桌宠缩小后留在旁边，继续用动作显示各自的进度。想看结果，点状态气泡就能回到对应对话。
 
-| 你想知道 | 鱼池怎么告诉你 |
-| --- | --- |
-| 哪个会话在干活 | 每只宠物按真实阶段做动作：思考、执行工具、等待你、完成、失败，并显示该会话自己的状态气泡；后台宠物以 52.7% 大小排在旁边，焦点那只最清楚。 |
-| 哪个模型/供应商在忙 | 每个会话按模型分配稳定配色（DS/GPT/Claude/GLM/Kimi 等），同供应商的并发会话再用额外色相区分。 |
-| 它跑得多快 | 左右跑动速度跟随该会话底栏 tok/s（`FPS = max(1, k × tok/s + b)`），模型越快，宠物跑得越快。 |
-| 哪个对话要一直盯着 | 会话行 `...` 菜单（或右键）→「保持对话专宠」，或直接在宠物右键看板点「保持对话专宠」：结果查看后切走也不回收；聚焦它时主大小，其余保持次大小。 |
-| 子代理在做什么 | 打开子会话时主宠物跟随子代理自己的生成状态与底栏 tok/s，切回父会话恢复；子代理宠物按原逻辑显示/隐藏。 |
-| 桌面也想看 | 可选独立桌面窗口（不改 app.asar）、无素材的纯状态气泡、悬停或右键看板。 |
+[English](README.md) · [下载 1.7.5](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.7.5) · [查看该版本源码](https://github.com/ltmroberthk915/dsh-pet/tree/v1.7.5)
 
-**多宠不添活。** 喂食、亲密度、小鱼干、拖动与大小控制在整个鱼池共享。形象可选鲸鱼娘、MIKU、商务小蓝鲸；商务鲸鱼的图像、底板和点击区域再乘以 0.75。
+## 截图
 
-**1.5.0 新增：**「保持对话专宠」菜单行、保持列表持久化，以及冷会话（例如宿主重启后）按原配色合成一只常驻空闲宠物；删除会话会自动清除保持标记，不留幽灵宠物。同版本把包名从 `dsh-pet-copilot` 改为 `dsh-pets-multiworkers`；插件行 id、`pet.json`、设置命名空间与养成数据不变。见[更新说明](docs/release-notes/v1.5.0.md)。
+![五条对话并行，中央的蓝毛大肥鱼正在运行 npm test，其他四只桌宠缩小显示](docs/screenshots/sessions.png)
 
-**npm 包名是 `dsh-pets-multiworkers`，GitHub 仓库是 `ltmroberthk915/dsh-pet`。** 从本仓库 [Release](https://github.com/ltmroberthk915/dsh-pet/releases) 下载同名预编译包；`dsh-session-pet.tgz` 仅作为同一包的兼容文件名保留。同一份市场文案已提交到两个市场：**dsh-market** 见 [awesome-dsh-plugin PR #13212](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/13212)，**dsh-open-market** 见 [dsh-plugin-index issue #328](https://github.com/polang233/dsh-plugin-index/issues/328)；均需等待维护者合并后上架。
+**从思考到完成**　看 Claude 酱思考、执行测试命令，再跳起来庆祝完成。生成内容时，左右跑动的速度可以跟随这条对话的 tok/s，也可以设置帧率上下限。
 
-本项目 fork 自 [zhu1090093659/dsh-pet](https://github.com/zhu1090093659/dsh-pet)，由 ltmroberthk915 独立维护，沿用 Apache-2.0 与原素材署名。[English](README.md)
+![Claude 酱先思考，再执行测试命令，最后跳起来庆祝任务完成](docs/screenshots/work-phases.png)
 
-![五套模型配色](docs/palettes.png)
+**让重要对话留在桌面**　右键点开看板，选「保持对话专宠」。即使看完结果再切走，它也会留在原处。只想看进度时，还可以切到纯气泡模式。
 
-左右跑动也可改用固定 FPS 或素材原速；可单独限制左右跑动上限，并独立设置其他动作 FPS，关闭第二项时保留素材原始时长。完成后的宠物等你查看；悬停展开默认关闭，设置开关与右键看板仍在。[1.4.0 GitHub 安装包](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.4.0)增加了可拖动的纯状态气泡与按透明轮廓收紧的点击包络，1.4.2 降低了独立桌宠启动 I/O；这些说明对应的仍是旧包名版本。
+![小蓝鲸（商务版）的右键看板，包含补充能量、保持对话专宠和隐藏](docs/screenshots/business-whale.png)
+
+**19 个形象**　小蓝鲸、鲸鱼娘、蓝毛大肥鱼和 16 位 AI 姐妹都在这里。想一直用小蓝鲸，关闭「按模型自动换形象」，再从「统一使用的形象」里选「小蓝鲸（商务版）」。
+
+![按插件内名称排列的全部 19 个桌宠形象](docs/screenshots/characters.png)
+
+以上用市场版 1.7.5 的桌宠组件和示例会话在演示壁纸上截取。动作对照和角色一览为并排展示。
 
 ## 安装与更新
 
-在 **设置 → 插件 → 添加插件** 输入 **`dsh-pets-multiworkers`**。registry 收录同步前，可按下面的 Release 包或本地包安装。填包名即可；填写 GitHub 仓库网址会走源码压缩包下载，可能遇到 GitHub 超时。
+在 **设置 → 插件 → 添加插件** 输入 `dsh-pets-multiworkers`，也可以从 [GitHub Release](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.7.5) 下载预编译包。独立桌面窗口需要 Windows 版 DSH Desktop。
+
+本项目由 ltmroberthk915 基于 [zhu1090093659/dsh-pet](https://github.com/zhu1090093659/dsh-pet) 独立维护，沿用 Apache-2.0 及原素材署名。两个插件共用 `pet` 槽位，请只安装其中一个。仅在可信环境中使用。
 
 终端诊断应使用**桌面安装目录中的 CLI**，不要依赖 PATH 上的旧全局 dsh：
 
@@ -38,10 +39,10 @@ $dsh = "$env:LOCALAPPDATA/Programs/DeepSeek Harness/resources/runtime/cli/bin/ds
 
 自定义安装位置时，把 $dsh 改为那个安装目录下 resources/runtime/cli/bin/dsh.cmd 的完整路径。不要把 resources/runtime/bin 加入全局 PATH。
 
-离线包从对应 Release 下载 `dsh-pets-multiworkers-1.5.0.tgz`，按 `SHA256SUMS.txt` 核对后，用带包名的本地目标安装：
+离线包从对应 Release 下载 `dsh-pets-multiworkers-1.7.5.tgz`，按 `SHA256SUMS.txt` 核对后，用带包名的本地目标安装：
 
 ```powershell
-& $dsh plugin --profile desktop add 'dsh-pets-multiworkers@file:C:/Downloads/dsh-pets-multiworkers-1.5.0.tgz'
+& $dsh plugin --profile desktop add 'dsh-pets-multiworkers@file:C:/Downloads/dsh-pets-multiworkers-1.7.5.tgz'
 ```
 
 替换示例路径为实际下载位置。无需自行 pack 或安装 pnpm。Web 宿主使用 web profile。
@@ -70,4 +71,4 @@ DSH 0.2.0-rc.2 / pnpm 11.7.0 的**默认非严格配置**可能安装刚发布�
 
 使用 pnpm 11.7.0：依次运行 `pnpm install --frozen-lockfile --ignore-scripts`、`pnpm typecheck`、`pnpm test`、`pnpm build`，随后执行 `node scripts/build-desktop-manifest.mjs` 与 `node scripts/package-companions.mjs`。
 
-发布包不含开发源码、测试或安装脚本，剔除未使用的 MIKU 插值帧，并重新解包验证全部素材及 JavaScript 入口。配置迁移使用实际 loadProfileDirectory 与 composeEntries；冷却验证使用隔离 profile、缓存、store、官方管理器和市场桥接。测试 registry、公共 npm 和市场目录结果分别记录，不代替另一台新机器的验收。详见 [Windows 说明](docs/install-desktop-windows.md)。
+发布包不含开发源码、测试或安装脚本，并重新解包验证全部素材及 JavaScript 入口。配置迁移使用实际 loadProfileDirectory 与 composeEntries；冷却验证使用隔离 profile、缓存、store、官方管理器和市场桥接。测试 registry、公共 npm 和市场目录结果分别记录，不代替另一台新机器的验收。详见 [Windows 说明](docs/install-desktop-windows.md)。

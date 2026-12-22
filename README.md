@@ -1,33 +1,34 @@
-# DSH Pets · dsh-pets-multiworkers
+# DSH Pets · One companion per conversation
 
-**One tank, every conversation — see what your AI is doing at a glance.**
+**See which conversations are still busy and which have finished.**
 
-Most pet plugins give you one mascot. This one puts **every active top-level conversation in the same tank at once**, so a whole work queue is visible without switching sessions:
+Work on a fix in one conversation while another runs tests. The focused pet stays large, and smaller pets keep acting out what the other sessions are doing. Click a status bubble to return to its conversation.
 
-| What you need to know | How the tank shows it |
-| --- | --- |
-| Which conversation is working | Each pet plays its own real phase — thinking, tool running, waiting for you, done, failed — with that session's own status bubble. Background pets sit at 52.7% size so the focused one reads first. |
-| Which model or vendor is busy | Stable per-session palettes for DeepSeek, GPT, Claude, GLM, Kimi and more, plus extra hues that keep same-vendor sessions apart. |
-| How fast it is going | Left/right running speed follows that session's footer tok/s (`FPS = max(1, k × tok/s + b)`), so a faster model visibly runs faster. |
-| A conversation to keep watching | Open the row's `...` menu (or right-click it) → **保持对话专宠** (keep this conversation's pet), or use the same toggle on the pet's own right-click panel: the conversation's own pet stops being recycled after its result is viewed and you move on. Focus gives it the main size; the rest stay secondary. |
-| What a subagent is doing | Opening a subagent hands the main pet that session's own generation state and footer rate; returning restores the parent. Subagent pets keep the ordinary show/hide rules. |
-| Desktop presence | Optional native overlay windows without patching app.asar, a status-only bubble mode with no artwork, and a hover or right-click care panel. |
+[中文说明](README.zh.md) · [Download 1.7.5](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.7.5) · [Source for this release](https://github.com/ltmroberthk915/dsh-pet/tree/v1.7.5)
 
-**Multi-pet without multi-chore.** Feeding, affinity, treats, dragging and size controls are shared across the whole tank. Pick the whale-girl, MIKU or business blue whale; the business whale's artwork, base and hit area carry an extra 0.75 scale.
+## Screenshots
 
-**New in 1.5.0:** the keep row, the persisted kept list, and settled idle pets for kept conversations that are cold (for example after a Host restart). Deleting a conversation clears its flag, so no ghost pet remains. The same release renames the package from `dsh-pet-copilot`; the pet row id, `pet.json`, settings namespace and care data are unchanged. See the [release notes](docs/release-notes/v1.5.0.md).
+![Five conversations running together with the focused blue maid running npm test](docs/screenshots/sessions.png)
 
-**The npm package is `dsh-pets-multiworkers`; the repository is `ltmroberthk915/dsh-pet`.** Get the matching precompiled archive from [Releases](https://github.com/ltmroberthk915/dsh-pet/releases). `dsh-session-pet.tgz` remains an identical compatibility filename. The same catalog copy is submitted to both markets: **dsh-market** via [awesome-dsh-plugin PR #13212](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/13212) and **dsh-open-market** via [dsh-plugin-index issue #328](https://github.com/polang233/dsh-plugin-index/issues/328); both appear after maintainer review.
+**Follow a task from start to finish.** Here is Claude at three moments in the same conversation. While the model generates content, the running animation can follow that conversation’s tokens per second. You can set minimum and maximum frame rates.
 
-This independent fork of [zhu1090093659/dsh-pet](https://github.com/zhu1090093659/dsh-pet) is maintained by ltmroberthk915 under Apache-2.0, with artwork attribution preserved. [中文说明](README.zh.md)
+![Claude thinking, running a test command and jumping to celebrate completion](docs/screenshots/work-phases.png)
 
-![Model palettes](docs/palettes.png)
+**Keep an important conversation on screen.** Right-click the pet and select **保持对话专宠** to keep it visible after you read the result and move on. You can also switch to status bubbles alone.
 
-Running animation can instead use fixed FPS or original timings; users may enable a running cap and set other-action FPS separately. Disabling that second control retains original action timings. Completed companions wait until viewed; hover expansion is off by default, with a settings switch and the manual right-click panel still available. The [1.4.0 release](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.4.0) added the draggable status-only bubble and measured alpha click envelopes; 1.4.2 reduced native pet startup I/O. Those notes describe the package under its previous name.
+![The business whale’s panel with buttons for energy, keeping the conversation and hiding the pet](docs/screenshots/business-whale.png)
+
+**Choose from 19 companions.** The business whale, whale girl and blue maid join 16 AI sisters. To keep the business whale across all conversations, turn off **按模型自动换形象** and select **小蓝鲸（商务版）** under **统一使用的形象**.
+
+![All 19 characters labeled with their names in DSH](docs/screenshots/characters.png)
+
+These captures use the desktop renderer from the 1.7.5 market release with sample conversations on a demo wallpaper. The stages and characters are arranged side by side for comparison.
 
 ## Installation
 
-In **Settings → Plugins → Add plugin**, enter **`dsh-pets-multiworkers`**. The registry listing is new; until the catalog index picks it up, install the Release archive or a local archive as described below. Enter the package name instead of the GitHub repository URL to use the precompiled package and avoid downloading the source archive.
+In **Settings → Plugins → Add plugin**, enter `dsh-pets-multiworkers` or download the prebuilt archive from [GitHub Releases](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.7.5). Native windows require DSH Desktop on Windows.
+
+This fork of [zhu1090093659/dsh-pet](https://github.com/zhu1090093659/dsh-pet) is maintained by ltmroberthk915 under Apache-2.0 with artwork credits preserved. Both plugins share the `pet` slot, so install only one. Use it in a trusted environment.
 
 Use the Desktop installation's exact CLI, rather than an older global dsh:
 
@@ -36,10 +37,10 @@ $dsh = "$env:LOCALAPPDATA/Programs/DeepSeek Harness/resources/runtime/cli/bin/ds
 & $dsh plugin --profile desktop why dsh-pets-multiworkers
 ```
 
-For a custom installation, point $dsh to its resources/runtime/cli/bin/dsh.cmd. Do not add resources/runtime/bin to the global PATH. Download `dsh-pets-multiworkers-1.5.0.tgz`, verify SHA256SUMS.txt, then install a named local target, replacing the example path:
+For a custom installation, point $dsh to its resources/runtime/cli/bin/dsh.cmd. Do not add resources/runtime/bin to the global PATH. Download `dsh-pets-multiworkers-1.7.5.tgz`, verify SHA256SUMS.txt, then install a named local target, replacing the example path:
 
 ```powershell
-& $dsh plugin --profile desktop add 'dsh-pets-multiworkers@file:C:/Downloads/dsh-pets-multiworkers-1.5.0.tgz'
+& $dsh plugin --profile desktop add 'dsh-pets-multiworkers@file:C:/Downloads/dsh-pets-multiworkers-1.7.5.tgz'
 ```
 
 Users need not pack the repository or install pnpm. Use web for a web host. First-time bundle additions can hot-load. Fully quit and reopen DSH for a loaded-version replacement, restart-required receipt or stale client UI; successful hot-loading does not itself need a restart. Native companions use the existing Desktop runtime without patching app.asar or installing another Node/Electron/PowerShell runtime.
@@ -66,4 +67,4 @@ Maintainers run `node scripts/release-channel.mjs check 1.5.0`. Checks accept DS
 
 Use pnpm 11.7.0: `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm typecheck`, `pnpm test`, `pnpm build`, then `node scripts/build-desktop-manifest.mjs` and `node scripts/package-companions.mjs`.
 
-Archives omit development source, tests and consumer lifecycle scripts, exclude retired MIKU interpolation frames, and are reopened to validate all served assets and JavaScript entries. Migration tests use actual loadProfileDirectory and composeEntries; release-age tests isolate profiles, caches and stores and use the official manager and market bridge. Fixture-registry, public-registry and catalog results are distinct. See the [Windows guide](docs/install-desktop-windows.md).
+Archives omit development source, tests and consumer lifecycle scripts, and are reopened to validate all served assets and JavaScript entries. Migration tests use actual loadProfileDirectory and composeEntries; release-age tests isolate profiles, caches and stores and use the official manager and market bridge. Fixture-registry, public-registry and catalog results are distinct. See the [Windows guide](docs/install-desktop-windows.md).
