@@ -28,7 +28,7 @@
 
 ## 安装与更新
 
-在 **设置 → 插件 → 添加插件** 输入 `dsh-pets-multiworkers`，也可以从 [GitHub Release](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.1) 下载预编译包。独立桌面窗口需要 Windows 版 DSH Desktop。
+在 **设置 → 插件 → 添加插件** 输入 `dsh-pets-multiworkers@1.8.1`，也可以从 [GitHub Release](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.1) 下载预编译包。独立桌面窗口需要 Windows 版 DSH Desktop。
 
 本项目由 ltmroberthk915 基于 [zhu1090093659/dsh-pet](https://github.com/zhu1090093659/dsh-pet) 独立维护，沿用 Apache-2.0 及原素材署名。两个插件共用 `pet` 槽位，请只安装其中一个。仅在可信环境中使用。
 
