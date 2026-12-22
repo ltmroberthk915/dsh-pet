@@ -243,37 +243,25 @@
   }
 }
 
-/* 悬浮面板默认位于精灵脚下，不再占据精灵上方的空间：
-   会话气泡栈独占精灵头顶区域，两者互不遮挡 —— 气泡因此可以始终
-   显示并保持可点击，不必在 hover 时让位给面板。仅当视口底部空间
-   不足时，面板才回退到精灵上方。 */
+/* The outer panel preserves the pointer bridge. Only the inset surface scrolls. */
 .panel {
   pointer-events: auto;
   position: absolute;
+  z-index: 2;
   top: 100%;
   margin-top: 8px;
-  background: linear-gradient(165deg, rgba(19, 28, 54, 0.95), rgba(7, 11, 26, 0.97));
-  border: 1px solid rgba(126, 152, 255, 0.3);
-  border-radius: 12px;
-  padding: 10px 12px;
-  color: #e6ebf8;
-  font-size: 12px;
-  box-shadow:
-    0 8px 24px rgba(2, 6, 23, 0.45),
-    0 0 0 1px rgba(77, 107, 254, 0.1),
-    inset 0 1px 0 rgba(226, 232, 255, 0.08);
-  backdrop-filter: blur(10px);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  min-width: 148px;
-  animation: pet-panel-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  width: min(214px, calc(100vw - 16px));
+  container-type: inline-size;
+  font: 11px/1.3 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  color: #e6f5ff;
+  color-scheme: dark;
+  outline: none;
+  animation: pet-panel-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
   transform-origin: 50% 0;
 }
 
-/* 面板顶边与精灵底边之间的 hover 桥接（issue #49）：
-   面板在精灵下方留有 8px 间隙，透明伪元素向上覆盖间隙，
-   使指针在精灵与按钮之间始终停留在 hover 区域。 */
+.panel, .panel * { box-sizing: border-box; }
+
 .panel::after {
   content: '';
   position: absolute;
@@ -296,85 +284,188 @@
   bottom: auto;
 }
 
-.rankRow {
+.panelSurface {
+  max-height: var(--panel-room, 100vh);
+  padding: 6px 8px 7px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #376383 transparent;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background:
+    radial-gradient(ellipse at 6% -18%, #13546b 0%, transparent 54%) padding-box,
+    linear-gradient(118deg, #091e30, #0c1426 67%, #141b37) padding-box,
+    linear-gradient(118deg, #5dcadf, #25455e 28%, #253653 68%, #55639a) border-box;
+  box-shadow: 0 4px 12px #020b1c40, inset 0 1px #b8eeff0a;
+}
+
+/* A static instrument scale, with no animation or backdrop filter. */
+.panelSurface::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  width: 42%;
+  height: 2px;
+  background: linear-gradient(90deg, #69eafd, #69eafd00);
+  pointer-events: none;
+}
+
+.panel[data-panel-page="play"] .panelSurface { padding-block: 6px; }
+
+.panelHeader, .settingsKey, .panelIcon, .actions, .panelStats, .panelPlay {
   display: flex;
-  justify-content: space-between;
-  gap: 10px;
+  align-items: center;
+}
+
+.panelHeader {
+  height: 20px;
+  gap: 5px;
+}
+
+.panelHeader > svg { flex-shrink: 0; width: 19px; height: 19px; }
+
+.panel .nameCell {
+  flex: 1;
+  min-width: 0;
+  color: #f3fcff;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+
+.nameCell, .panelStats span, .actions span {
+  overflow: hidden;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.nameCell {
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  background: linear-gradient(90deg, #a9c1ff, #6c8bff 60%, #4d6bfe);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.panel button, .panel select {
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1.25;
 }
 
-/* 面板数值的专属配色：称号浅品牌蓝、小鱼干清蓝、亲密度暖金 ——
-   与 DeepSeek 蓝同族，仅留一枚金色点缀，两行数据扫一眼就能分辨。 */
-.statRank {
-  color: #9db4ff;
-  font-weight: 600;
+.panel button:focus-visible, .panel select:focus-visible {
+  outline: 2px solid #8fe8fd;
+  outline-offset: 1px;
 }
 
-.statTreats {
-  color: #7dd3fc;
-  font-weight: 600;
+.panel .panelIcon, .panel .settingsKey {
+  flex-shrink: 0;
+  justify-content: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #98afc7;
 }
 
-.statPoints {
-  color: #fcd34d;
-  font-weight: 600;
+.panel .panelIcon { width: 20px; }
+.panelIcon svg { width: 14px; height: 14px; }
+.panel .panelIcon:last-child { margin-right: -3px; }
+.panel .settingsKey {
+  padding: 0 5px;
+  border-color: #38627c;
+  color: #aae6f9;
+  background: #133248;
+  font-size: 10px;
 }
+
+.settingsKey svg { width: 12px; height: 12px; }
+
+.panel .settingsKey:hover, .panel .panelIcon:hover {
+  color: #f8ffff;
+  background: #23516a;
+}
+
+.panelStats {
+  margin: 4px 1px 6px;
+  line-height: 14px;
+  gap: 5px;
+  color: #b1c9e3;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.panelStats [data-stat="points"] { color: #ffdb94; }
+.panelStats [data-stat="treats"] { color: #89deee; margin-left: auto; }
 
 .actions {
+  gap: 4px;
+  align-items: stretch;
+}
+
+.actions button, .action {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.action {
-  flex: 1 1 auto;
-  white-space: nowrap;
-  border: none;
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 12px;
-  font-weight: 600;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
   cursor: pointer;
-  color: #fff;
-  background: linear-gradient(180deg, #4a68f5, #3a55e0);
-  box-shadow: 0 2px 6px rgba(77, 107, 254, 0.3);
-  transition: filter 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px;
+  border: 1px solid #2b405a;
+  border-radius: 7px;
+  color: #d3e3f5;
+  background: #172840;
+  transition: background 100ms ease, border-color 100ms ease;
 }
 
-.action:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(77, 107, 254, 0.4);
+.actions button {
+  flex-direction: column;
+  height: 35px;
+  gap: 2px;
 }
 
-.action:active {
-  filter: brightness(0.94);
-  transform: translateY(0);
-  box-shadow: 0 1px 4px rgba(77, 107, 254, 0.3);
+.actions svg { width: 14px; height: 14px; color: #a1c2e8; }
+.actions span { max-width: 100%; }
+.actions .keepAction {
+  flex: 1.72 1 0;
+  min-width: min(72px, 42%);
+  color: #84efff;
+  background: linear-gradient(135deg, #114356, #103448);
+  border-color: #236779;
 }
 
-.action:focus-visible {
-  outline: none;
-  /* 2px DeepSeek-blue ring on the pet's own palette; stays visible on the
-     dark glass panel regardless of the GUI theme (theme-agnostic). */
-  box-shadow: 0 0 0 2px rgba(126, 152, 255, 0.9);
+.actions .keepAction svg { color: inherit; }
+.actions .keepAction[aria-pressed="true"] {
+  color: #092335;
+  border-color: #82f2ff;
+  background: #72dfef;
 }
+.actions button:hover, .panel .action:hover {
+  background: #234057;
+  border-color: #4b95ac;
+  color: white;
+}
+.actions button:hover svg { color: #91edff; }
+.actions button:active, .panel .action:active { background: #1a5167; }
+.action { flex: 1 1 auto; gap: 5px; }
 
-/* 「对话专宠」已开启：按钮换成描边高亮，一眼看出这只宠物是被保持的。 */
-.actionOn {
-  background: linear-gradient(180deg, rgba(77, 107, 254, 0.28), rgba(58, 85, 224, 0.22));
-  box-shadow: inset 0 0 0 1px rgba(126, 152, 255, 0.9);
-  color: #dbe4ff;
+.panelPlay {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  margin-top: 5px;
 }
+.panelPlay [role="status"] { color: #ffd590; }
+.gameSlot:empty { display: none; }
+.panelPlay .petSelect {
+  width: 100%;
+  height: 22px;
+  border: 1px solid #325975;
+  border-radius: 7px;
+  padding: 0 6px;
+  background: #142b42;
+  color: #d7f7ff;
+  font-size: 11px;
+}
+.panelPlay .petSelect:disabled { opacity: .7; cursor: default; }
 
 .summon {
   border: 1px dashed rgba(126, 152, 255, 0.6);
@@ -415,6 +506,7 @@
     opacity: 1;
   }
 
+  .actions button,
   .action,
   .summon,
   .bubbleMore {
@@ -601,6 +693,42 @@
   color: #ffffff;
 }
 
+
+.gameplayCard[data-embedded] {
+  position: static;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  max-height: none;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+}
+.gameSlot .gameplayBars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  margin: 0 1px 6px;
+}
+.gameSlot .gameplayBarRow:only-child { grid-column: 1 / -1; }
+.gameSlot .gameplayBarLabel { color: #b0c8dc; width: auto; font-size: 11px; }
+.gameSlot .gameplayBarTrack { height: 4px; background: #263d57; }
+.gameSlot .gameplayBarFill { background: linear-gradient(90deg, #479dbb, #75edff); }
+.gameSlot .gameplayActions { gap: 5px; }
+.gameSlot .action { padding: 4px; border-radius: 7px; color: #c9efff; }
+@container (width < 198px) {
+  .panelSurface { padding-inline: 6px; }
+  .panelHeader { gap: 3px; }
+  .panelHeader > svg { display: none; }
+  .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .actions button { flex-direction: row; height: 28px; padding: 3px; }
+  .actions .keepAction { min-width: 0; }
+  .actions .keepAction svg { display: none; }
+  .panelStats { margin-block: 4px; }
+  .panelStats [data-stat="points"] { display: none; }
+}
+
 .gameplayFloat {
   position: absolute;
   left: 50%;
@@ -748,20 +876,6 @@
   }
 }
 
-.petSelect {
-  position: relative;
-  pointer-events: auto;
-  height: 26px;
-  width: 100%;
-  max-width: 202px;
-  border: 1px solid #456579;
-  border-radius: 6px;
-  padding: 2px 6px;
-  background: #16243a;
-  color: #d9f2ff;
-  font-size: 12px;
-}
-.petSelect:disabled { opacity: .7; }
 .loadError {
   position: fixed;
   inset: auto 8px 12px auto;

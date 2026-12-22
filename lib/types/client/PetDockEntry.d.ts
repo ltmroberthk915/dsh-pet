@@ -40,6 +40,8 @@ export interface PetInjected {
     setSessionKeep?: (sessionId: string, keep: boolean) => void;
     /** Navigate the GUI to the session a bubble reports on. */
     openSession: (sessionId: string) => void;
+    /** Open this plugin's settings in the DSH main window. */
+    openSettings?: () => void;
     /** Clear the reaction bubble. */
     feedbackDone: () => void;
     /** Gameplay verb API (miku-pet generalization); wired but unused for pets without a gameplay block. */

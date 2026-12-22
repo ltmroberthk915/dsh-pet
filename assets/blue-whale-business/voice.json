@@ -136,9 +136,9 @@
       "hide": "隐藏"
     },
     "stats": {
-      "rank": "协作等级 {rank}",
+      "rank": "等级 {rank}",
       "treats": "能量 ×{n}",
-      "points": "协作积分 {points}"
+      "points": "积分 {points}"
     }
   },
   "ranks": {

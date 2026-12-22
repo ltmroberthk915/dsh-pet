@@ -227,7 +227,7 @@ def build_business():
     voice['remarks'] = {'pet':['已收到互动','继续协作'],'petCooldown':['保持待命'],
         'feed':['能量已补充'],'feedCooldown':['能量充足'],'noTreats':['暂无可用能量']}
     voice['panel'] = {'labels':{'feed':'补充能量','rename':'命名','hide':'隐藏','confirm':'保存'},
-        'stats':{'rank':'协作等级 {rank}','treats':'能量 ×{n}','points':'协作积分 {points}'}}
+        'stats':{'rank':'等级 {rank}','treats':'能量 ×{n}','points':'积分 {points}'}}
     ranks = ['幼鲸','伙伴','挚友','深海羁绊','心有灵犀','传说羁绊','神话羁绊','永恒之契','鲸生共渡']
     voice['ranks'] = dict(zip(ranks,['初识','伙伴','协作','默契','可靠','资深','专家','长期协作','卓越伙伴']))
     save_json(target/'voice.json',voice)

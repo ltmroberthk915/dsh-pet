@@ -320,6 +320,32 @@ function desktopFixture() {
 }
 
 describe('desktop and embedded pet ownership', () => {
+  it('routes a native settings request to the active pet section and acknowledges its revision', async () => {
+    const f = desktopFixture()
+    const openSection = vi.fn()
+    const entriesOfSlot = vi.fn((name: string) => name === 'sidebar.settings'
+      ? [{ store: { create: () => ({ actions: { openSection } }) } }] : [])
+    Object.assign(f.lifecycle.ctx.slots, { entriesOfSlot })
+    f.update({ desktop: { supported: true, active: true, state: 'ready', version: 'test',
+      pendingOpen: { target: 'settings', revision: 21 } } })
+    await act(async () => { apply(f.lifecycle.ctx); await vi.advanceTimersByTimeAsync(4200) })
+    expect(openSection).toHaveBeenCalledExactlyOnceWith('pet')
+    const acks = vi.mocked(fetch).mock.calls.filter(([url]) => url === '/api/pet/desktop/ack-open')
+    expect(acks).toHaveLength(1)
+    expect(JSON.parse(acks[0]![1]!.body as string)).toEqual({ revision: 21 })
+  })
+
+  it('uses the plugin page when the settings shell is absent and detaches the legacy listener', async () => {
+    const f = desktopFixture()
+    const openBundle = vi.fn()
+    Object.assign(f.lifecycle.ctx, { get: (name: string) => name === 'pluginNavigation' ? { openBundle } : undefined })
+    await act(async () => { apply(f.lifecycle.ctx) })
+    window.dispatchEvent(new Event('dsh-pet-open-settings'))
+    await act(async () => { f.lifecycle.setEnabled(false); f.lifecycle.emitSettings() })
+    window.dispatchEvent(new Event('dsh-pet-open-settings'))
+    expect(openBundle).toHaveBeenCalledExactlyOnceWith('dsh-pets-multiworkers')
+  })
+
   it('opening a session promotes it without input, and only a focused visible view acknowledges completion', async () => {
     const f = desktopFixture()
     const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(false)

@@ -34,3 +34,29 @@ it('retains a legacy bridge on an unsupported platform', async () => {
   const { desktopConnection } = await import('./desktop-connection.ts')
   expect(desktopConnection({ ...status, supported: false })).toBe(legacy)
 })
+
+it('retries only the acknowledgement and never reopens settings on a repeated poll', async () => {
+  const { desktopNavigation } = await import('./desktop-connection.ts')
+  const settings = vi.fn(), session = vi.fn()
+  const accept = desktopNavigation(settings, session)
+  const post = vi.fn().mockRejectedValueOnce(new Error('offline'))
+    .mockImplementation(async () => Response.json({ ok: true }))
+  vi.stubGlobal('fetch', post)
+  const click = { target: 'settings', revision: 4 } as const
+  accept(click)
+  accept(click)
+  expect(post).toHaveBeenCalledOnce()
+  await vi.waitFor(() => {
+    accept(click)
+    expect(post).toHaveBeenCalledTimes(2)
+  })
+  accept(click)
+  accept({ sessionId: 'settings', revision: 5 })
+  expect(settings).toHaveBeenCalledOnce()
+  expect(session).toHaveBeenCalledExactlyOnceWith('settings')
+  expect(post.mock.calls.map(([path, body]) => [path, JSON.parse(body.body)])).toEqual([
+    ['/api/pet/desktop/ack-open', { revision: 4 }],
+    ['/api/pet/desktop/ack-open', { revision: 4 }],
+    ['/api/pet/desktop/ack-open', { revision: 5 }],
+  ])
+})

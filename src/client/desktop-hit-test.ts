@@ -1,7 +1,8 @@
 import { petEnvelopes, envelopeRegions } from './pet-hit-envelope.ts'
 type HitRegion = [number, number, number, number]
 type Bridge = Pick<NonNullable<Window['dshPetOverlay']>, 'interactive'>
-const TARGETS = '[role="button"],button,input,select,textarea'
+const PANEL = '[data-pet-care-panel]'
+const TARGETS = '[role="button"],button,input,select,textarea,' + PANEL
 
 /** Native hit testing uses screen coordinates; DOM leave/focus events are only hints. */
 export function installDesktopHitTesting(bridge: Bridge): () => void {
@@ -10,20 +11,27 @@ export function installDesktopHitTesting(bridge: Bridge): () => void {
   let regions: HitRegion[] = [], dirty = true, geometryVersion = 0
   const observed = new Set<Element>()
   let floats: Element[] = []
+  let panels: Element[] = []
   function measure() {
     dirty = false
     geometryVersion++
     const currentFloats = [...document.querySelectorAll('[data-dsh-pet-display]')]
-    if (floats.length !== currentFloats.length || currentFloats.some((element, i) => element !== floats[i])) {
+    const currentPanels = [...document.querySelectorAll(PANEL)]
+    if (floats.length !== currentFloats.length || currentFloats.some((element, i) => element !== floats[i])
+        || panels.length !== currentPanels.length || currentPanels.some((element, i) => element !== panels[i])) {
       layoutMutation.disconnect()
       floats = currentFloats
+      panels = currentPanels
       // Position/scale changes live on the float. Observe that style only;
       // sprite background-position changes every animation frame.
-      for (const element of floats) layoutMutation.observe(element, { attributes: true, attributeFilter: ['style'] })
+      for (const element of [...floats, ...panels]) layoutMutation.observe(element, { attributes: true, attributeFilter: ['style'] })
     }
     const regions: HitRegion[] = []
     const current = new Set<Element>()
     targets: for (const element of document.querySelectorAll<HTMLElement>(TARGETS)) {
+      // One region includes the scroll track and gaps. Offscreen buttons
+      // inside the scroller must never intercept clicks on the desktop.
+      if (panels.length && element.parentElement?.closest(PANEL)) continue
       current.add(element)
       if (!observed.has(element)) { resize?.observe(element); observed.add(element) }
       const style = getComputedStyle(element)

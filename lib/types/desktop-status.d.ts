@@ -8,6 +8,9 @@ export interface DesktopStatus {
     pendingOpen?: {
         revision: number;
         sessionId: string;
+    } | {
+        revision: number;
+        target: 'settings';
     };
 }
 export interface DesktopCompanion {

@@ -38,6 +38,9 @@ preload += `\n// Local DSH Pet bridge: top-level application renderer only.\nif 
  electron.ipcRenderer.on('dsh-pet-v1:open-session', (_event, id) => {
    if (typeof id === 'string') window.dispatchEvent(new CustomEvent('dsh-pet-open-session', { detail: id }));
  });
+ electron.ipcRenderer.on('dsh-pet-v1:open-settings', () => {
+   window.dispatchEvent(new Event('dsh-pet-open-settings'));
+ });
 }\n`;
 replacements.set('lib/preload-app.cjs', Buffer.from(preload));
 // A second app-boot module instance has its own WeakMap. Locate only the

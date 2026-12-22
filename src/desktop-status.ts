@@ -5,7 +5,7 @@ export interface DesktopStatus {
   active: boolean
   version: string
   message?: string
-  pendingOpen?: { revision: number; sessionId: string }
+  pendingOpen?: { revision: number; sessionId: string } | { revision: number; target: 'settings' }
 }
 export interface DesktopCompanion {
   status(): DesktopStatus

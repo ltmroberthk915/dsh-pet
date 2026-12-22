@@ -46,6 +46,12 @@ function interact(kind: 'pet' | 'feed') {
   action(kind).then(result => store.actions.setFeedback({ text: result.reaction, kind: result.delta > 0 ? kind : 'none', at: Date.now() })).catch(() => {})
 }
 
+function openSettings() {
+  void bridge.openSettings?.().catch(() => {
+    store.actions.setFeedback({ text: t('pet.settingsUnavailable'), kind: 'none', at: Date.now() })
+  })
+}
+
 function App() {
   useEffect(() => {
     const unsubscribe = bridge.subscribe(state => {
@@ -68,6 +74,7 @@ function App() {
       hide={() => void action('hide').catch(() => {})} summon={() => void action('show').catch(() => {})}
       dragEnd={() => {}} setSessionKeep={(id, keep) => void action('session-keep', { sessionId: id, keep }).catch(() => {})}
       openSession={id => void bridge.openMain(id)} feedbackDone={() => store.actions.setFeedback(null)} t={t}
+      openSettings={bridge.openSettings ? openSettings : undefined}
       gameplay={{ touch: zone => action('touch', { zone }), setSkin: skin => action('skin', { skin }),
         setMode: mode => action('mode', { mode }), workTick: () => action('work-tick'), buy: item => action('buy', { item }) }} />
     <div className="pet-disconnected">连接恢复中…</div>

@@ -1,7 +1,7 @@
 {
   "name": "dsh-pets-multiworkers",
   "description": "DSH 多会话桌宠。每个活跃对话一只，19 个形象可固定、按模型匹配或按对话指定。工作动作跟随任务阶段，左右跑速联动 tok/s，支持独立桌面窗口。",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "publishConfig": {
     "access": "public"
   },
@@ -82,7 +82,8 @@
     "docs/release-notes/v1.5.1.md",
     "docs/release-notes/v1.7.5.md",
     "docs/release-notes/v1.8.0.md",
-    "docs/release-notes/v1.8.1.md"
+    "docs/release-notes/v1.8.1.md",
+    "docs/release-notes/v1.8.2.md"
   ],
   "license": "Apache-2.0",
   "dsh": {

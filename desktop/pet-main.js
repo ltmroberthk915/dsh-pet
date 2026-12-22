@@ -605,6 +605,13 @@ export function installDesktopPet({ owner, request, openMain }) {
     openMain(id)
     if (id) owner()?.webContents.send(PREFIX + 'open-session', id)
   })
+  ipcMain.handle(PREFIX + 'open-settings', event => {
+    const record = assertPet(event)
+    if (record.retiring || record.refreshDpi) return
+    const activated = openMain(undefined, 'settings')
+    owner()?.webContents.send(PREFIX + 'open-settings')
+    return activated
+  })
   ipcMain.handle(PREFIX + 'owner-state', (event, id) => {
     assertOwner(event)
     if (id !== undefined) {

@@ -86,7 +86,8 @@ async function run() {
       affinity:{points:25,rank:'伙伴',rankEmoji:'*',pets:0,feeds:0,turns:1,petCooldown:false,feedCooldown:false},
       treats:{stocked:3,max:5}}
   }
-  const desktop=installDesktopPet({owner:()=>undefined,openMain:()=>{},request:async path=>{
+  const navigation=[]
+  const desktop=installDesktopPet({owner:()=>undefined,openMain:(id,target)=>navigation.push({id,target}),request:async path=>{
     if (path.startsWith('/api/pet/state')) return Response.json(state)
     if (path.startsWith('/api/pet/pets')) {
       const u=new URL(path,'http://pet.local')
@@ -132,6 +133,18 @@ async function run() {
     check('composited artwork and transparent background '+id,solid>250 && clear>solid,{solid,clear})
   }
   if (process.env.DSH_PET_QA_CAPTURE) await checkPaint(whale)
+  await win.webContents.executeJavaScript("document.querySelector('[data-dsh-character]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true}))")
+  await waitFor(()=>win.webContents.executeJavaScript("!!document.querySelector('[data-pet-care-panel] [aria-keyshortcuts]')"))
+  await sleep(180)
+  const menu=await win.webContents.executeJavaScript(`(()=>{
+    const panel=document.querySelector('[data-pet-care-panel]'), r=panel.getBoundingClientRect()
+    return {w:r.width,h:r.height,inside:r.left>=0 && r.top>=0 && r.bottom<=innerHeight && r.right<=innerWidth,
+      name:getComputedStyle(panel.querySelector('strong')).fontSize, selectors:panel.querySelectorAll('select').length}
+  })()`)
+  check('compact panel fits the native viewport',menu.inside&&menu.w<=214&&menu.h<=96&&menu.name==='11px'&&!menu.selectors,menu)
+  await win.webContents.executeJavaScript("document.querySelector('[data-pet-care-panel] [aria-keyshortcuts]').click()")
+  await waitFor(()=>navigation.length>0)
+  check('desktop settings action does not switch sessions',navigation.length===1&&navigation[0].target==='settings'&&navigation[0].id===undefined,navigation)
   if (process.env.DSH_PET_QA_CAPTURE) {
     report.businessFrames = {}
     for(const track of Object.keys(defs.find(d=>d.id===whale).tracks)) {
@@ -185,6 +198,8 @@ async function run() {
   select(make('whale-fish',0,'idle')); await refresh(); await expectPose('whale-fish','idle')
   if (process.env.DSH_PET_QA_MEDIA) {
     await win.webContents.executeJavaScript(`document.querySelector('[data-dsh-character]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true}))`)
+    await waitFor(()=>win.webContents.executeJavaScript("!!document.querySelector('[data-pet-play]')"))
+    await win.webContents.executeJavaScript("document.querySelector('[data-pet-play]').click()")
     await waitFor(()=>win.webContents.executeJavaScript("!!document.querySelector('select[aria-label=原版动作库]')"))
     const rect=await win.webContents.executeJavaScript(`(()=>{const r=document.querySelector('select[aria-label=原版动作库]').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,innerWidth,innerHeight]})()`)
     check('menu on screen',rect[0]>=0&&rect[1]>=0&&rect[2]<=rect[4]&&rect[3]<=rect[5],rect)

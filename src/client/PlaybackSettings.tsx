@@ -241,7 +241,7 @@ export function PlaybackSettings({ hasPetPicker = false, sessionId, choices = []
     <fieldset disabled={!connected || busy} onChange={() => setEditRevision(value => value + 1)} style={{ display: 'grid', gap: 10, border: 0, padding: 0, margin: 0, minWidth: 0 }}>
     <label><input aria-label="按模型自动换形象" type="checkbox" checked={perSession} onChange={e => setPerSession(e.target.checked)} /> 按模型自动换形象</label>
     <div style={{ opacity: .8, lineHeight: 1.6 }}>{perSession
-      ? '跟随对话模型，右键可单独指定。DeepSeek 默认使用蓝毛大肥鱼，无法匹配时使用设置页上方的备用宠物。'
+      ? '默认跟随对话模型，可在下方「当前对话形象」单独指定。DeepSeek 默认使用蓝毛大肥鱼，无法匹配时使用设置页上方的备用宠物。'
       : '所有对话统一使用指定的宠物，启动时直接显示该形象。'}</div>
     {snapshot?.petSource && <div>当前形象 · {snapshot.pet.displayName} · {({ fixed: '统一指定', session: '对话指定', model: '模型匹配', fallback: '备用形象' })[snapshot.petSource]}</div>}
     {perSession && sessionId && choices.length > 0 && <label>当前对话形象 <select aria-label="当前对话形象"

@@ -9,7 +9,8 @@
  * @module dsh-pets-multiworkers/client/GameplayHud
  */
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
+import { createPortal } from 'react-dom'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { PetDefinition, PetSkinDefinition } from '../registry.ts'
 import type { PetGameplayVerbResult } from '../service.ts'
@@ -18,6 +19,7 @@ import { agentWorking, availableIdleAct } from './work-motion.ts'
 import { declaredModes, modeStateOf, PET_ROAM_DIRECTIONS, touchZoneAt, type PetRoamDirection } from '../gameplay.ts'
 import type { PetStoreInstance } from './pet-store.ts'
 import type { DragStream } from './drag-stream.ts'
+import { GameplaySlot } from './gameplay-slot.ts'
 import type { NS } from './locales.ts'
 import styles from './pet.module.css'
 
@@ -103,6 +105,8 @@ export function GameplayHud(props: {
   // Host-persisted skin selection for this pet (undefined = default look).
   const persistedSkin = ui.snapshot?.skin
 
+  const slot = useContext(GameplaySlot)
+  const standalone = slot === undefined
   const [open, setOpen] = useState(false)
   const [page, setPage] = useState<HudPage>('root')
   // Currently selected skin id (base idle swap); undefined = default look.
@@ -263,16 +267,18 @@ export function GameplayHud(props: {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one registration per pet definition
   }, [definition.id, def, working, conversation, bus])
 
-  // Panel entry (chrome -> HUD): the hover panel's 玩法 button drives the
-  // card through this channel so the chrome never needs the card's state.
+  // Only standalone renderers use the bus. The care panel owns its page
+  // lifetime without remounting the HUD or interrupting the work loop.
   useEffect(() => {
+    if (!standalone) return
     bus.openCard = (next?: boolean) => {
       setOpen(prev => next ?? !prev)
       setPage('root')
     }
     return () => { bus.openCard = undefined }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- one registration per bus
-  }, [bus])
+  }, [bus, standalone])
+
+  useLayoutEffect(() => { setPage('root') }, [slot])
 
   // Card placement: the card must not enter the bubble band above the sprite
   // or the hover-panel band below it, so it opens beside the sprite instead
@@ -281,7 +287,7 @@ export function GameplayHud(props: {
   // the space available to each side (right first; a pet parked near the
   // right viewport edge flips the card to the left).
   useLayoutEffect(() => {
-    if (!open) return undefined
+    if (!standalone || !open) return undefined
     const hud = hudRef.current
     const card = cardRef.current
     if (hud === null || card === null) return undefined
@@ -299,7 +305,7 @@ export function GameplayHud(props: {
     window.addEventListener('resize', place)
     return () => { window.removeEventListener('resize', place) }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one placement per open/page change
-  }, [open, page])
+  }, [standalone, open, page])
 
   // Drag gestures end any non-work mode (sleep wakes, a bath steps out); the
   // drag stream also feeds the idle director's suppression check.
@@ -486,6 +492,26 @@ export function GameplayHud(props: {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one director per pet definition
   }, [definition.id, def, hasSessionMotion, working, companionMode, secondary, awaitingView])
 
+  // Skin selection is persisted host-side (per pet): re-seed the menu from
+  // every fresh state view, so a page reload or client restart keeps the last
+  // choice instead of snapping back to the default look.
+  useEffect(() => {
+    setSkinId(persistedSkin)
+  }, [definition.id, persistedSkin])
+
+  // Push the resolved base idle track into the renderer whenever the pet or
+  // the selection changes. The value is latched on the bus first: the visual
+  // may register later, or remount later (hidden/summoned), and reads the
+  // latch back on activation so a restored skin never falls back to default.
+  useEffect(() => {
+    const skin = definition.frames2d?.skins?.find(candidate => candidate.id === skinId)
+    bus.idleTrack = skin?.idleTrack
+    bus.setIdleTrack?.(skin?.idleTrack)
+    // persistedSkin rides the deps so the host's value also re-pushes on
+    // arrival (a renderer that mounted early still converges).
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one push per selection
+  }, [definition.id, skinId, persistedSkin])
+
   if (def === undefined || view === undefined) return null
 
   const mode = view.mode
@@ -530,26 +556,6 @@ export function GameplayHud(props: {
     void api.setMode(next).then(applyResult, () => undefined)
   }
 
-  // Skin selection is persisted host-side (per pet): re-seed the menu from
-  // every fresh state view, so a page reload or client restart keeps the last
-  // choice instead of snapping back to the default look.
-  useEffect(() => {
-    setSkinId(persistedSkin)
-  }, [definition.id, persistedSkin])
-
-  // Push the resolved base idle track into the renderer whenever the pet or
-  // the selection changes. The value is latched on the bus first: the visual
-  // may register later, or remount later (hidden/summoned), and reads the
-  // latch back on activation so a restored skin never falls back to default.
-  useEffect(() => {
-    const skin = definition.frames2d?.skins?.find(candidate => candidate.id === skinId)
-    bus.idleTrack = skin?.idleTrack
-    bus.setIdleTrack?.(skin?.idleTrack)
-    // persistedSkin rides the deps so the host's value also re-pushes on
-    // arrival (a renderer that mounted early still converges).
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- one push per selection
-  }, [definition.id, skinId, persistedSkin])
-
   const skins = definition.frames2d?.skins
   /** The base idle track one skin id resolves to (undefined = default look). */
   const skinTrackOf = (id: string | undefined): string | undefined =>
@@ -570,6 +576,128 @@ export function GameplayHud(props: {
     }, restore)
   }
 
+  const card = (standalone ? open : slot !== null) ? (
+    <div ref={cardRef} className={styles.gameplayCard} data-page={page} data-embedded={standalone ? undefined : 'true'}>
+      {page === 'root' && (
+        <>
+          <div className={styles.gameplayBars}>
+            {Object.entries(stats).map(([name, stat]) => {
+              const value = view.stats[name] ?? 0
+              return (
+                <div key={name} className={styles.gameplayBarRow} title={statLabel(name) + ' ' + String(value) + '/' + String(stat.max)}>
+                  <span className={styles.gameplayBarLabel}>{statLabel(name)}</span>
+                  <span className={styles.gameplayBarTrack}>
+                    <span
+                      className={styles.gameplayBarFill}
+                      style={{ width: Math.round((value / stat.max) * 100) + '%' }}
+                    />
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+          <div className={styles.gameplayActions}>
+            {menuModes.map(name => (
+              <button
+                key={name}
+                type="button"
+                className={styles.action}
+                onClick={() => setMode(mode === name ? null : name)}
+              >
+                {modeLabel(name, mode === name)}
+              </button>
+            ))}
+            {shop !== undefined && (
+              <button type="button" className={styles.action} onClick={() => setPage('shop')}>
+                {tr('pet.gameplay.shop')}
+              </button>
+            )}
+            {skins !== undefined && skins.length > 0 && (
+              <button type="button" className={styles.action} onClick={() => setPage('skins')}>
+                {tr('pet.gameplay.skin')}
+              </button>
+            )}
+            {def.work !== undefined && (
+              <button
+                type="button"
+                className={styles.action}
+                onClick={() => setMode(mode === 'work' ? null : 'work')}
+              >
+                {tr(mode === 'work' ? 'pet.gameplay.stopWork' : 'pet.gameplay.work')}
+              </button>
+            )}
+          </div>
+        </>
+      )}
+      {page === 'shop' && shop !== undefined && (
+        <>
+          <div className={styles.gameplayShopItems}>
+            {shop.items.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                className={styles.gameplayShopItem}
+                onClick={() => buy(item.id)}
+                title={item.label + ' — ' + String(item.price) + ' ' + currencyLabel(item.currency)}
+              >
+                {item.image !== undefined && (
+                  <img className={styles.gameplayShopItemImage} src={item.image} alt="" draggable={false} />
+                )}
+                <span className={styles.gameplayShopItemLabel}>{item.label}</span>
+                <span className={styles.gameplayShopItemPrice}>
+                  {item.price} {currencyLabel(item.currency)}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className={styles.gameplayActions}>
+            <button type="button" className={styles.action} onClick={() => setPage('root')}>
+              {tr('pet.gameplay.back')}
+            </button>
+          </div>
+        </>
+      )}
+      {page === 'skins' && skins !== undefined && (
+        <>
+          <div className={styles.gameplaySkinItems}>
+            <button
+              type="button"
+              className={skinId === undefined ? styles.gameplaySkinItem + ' ' + styles.gameplaySkinItemActive : styles.gameplaySkinItem}
+              onClick={() => selectSkin(undefined)}
+            >
+              {tr('pet.gameplay.skinDefault')}
+            </button>
+            {skins.map(skin => (
+              <button
+                key={skin.id}
+                type="button"
+                className={skinId === skin.id ? styles.gameplaySkinItem + ' ' + styles.gameplaySkinItemActive : styles.gameplaySkinItem}
+                onClick={() => selectSkin(skin)}
+              >
+                {skin.label}
+              </button>
+            ))}
+          </div>
+          <div className={styles.gameplayActions}>
+            <button type="button" className={styles.action} onClick={() => setPage('root')}>
+              {tr('pet.gameplay.back')}
+            </button>
+          </div>
+        </>
+      )}
+      {standalone && (
+        <button
+          type="button"
+          className={styles.gameplayClose}
+          aria-label={tr('pet.gameplay.back')}
+          onClick={() => setOpen(false)}
+        >
+          ×
+        </button>
+      )}
+    </div>
+  ) : null
+
   return (
     <div ref={hudRef} className={styles.gameplayHud} data-dsh-pet-gameplay={definition.id}>
       {floats.map(entry => (
@@ -580,125 +708,7 @@ export function GameplayHud(props: {
           {modeChip(mode)}
         </div>
       )}
-      {open && (
-        <div ref={cardRef} className={styles.gameplayCard} data-page={page}>
-          {page === 'root' && (
-            <>
-              <div className={styles.gameplayBars}>
-                {Object.entries(stats).map(([name, stat]) => {
-                  const value = view.stats[name] ?? 0
-                  return (
-                    <div key={name} className={styles.gameplayBarRow} title={statLabel(name) + ' ' + String(value) + '/' + String(stat.max)}>
-                      <span className={styles.gameplayBarLabel}>{statLabel(name)}</span>
-                      <span className={styles.gameplayBarTrack}>
-                        <span
-                          className={styles.gameplayBarFill}
-                          style={{ width: Math.round((value / stat.max) * 100) + '%' }}
-                        />
-                      </span>
-                    </div>
-                  )
-                })}
-              </div>
-              <div className={styles.gameplayActions}>
-                {menuModes.map(name => (
-                  <button
-                    key={name}
-                    type="button"
-                    className={styles.action}
-                    onClick={() => setMode(mode === name ? null : name)}
-                  >
-                    {modeLabel(name, mode === name)}
-                  </button>
-                ))}
-                {shop !== undefined && (
-                  <button type="button" className={styles.action} onClick={() => setPage('shop')}>
-                    {tr('pet.gameplay.shop')}
-                  </button>
-                )}
-                {skins !== undefined && skins.length > 0 && (
-                  <button type="button" className={styles.action} onClick={() => setPage('skins')}>
-                    {tr('pet.gameplay.skin')}
-                  </button>
-                )}
-                {def.work !== undefined && (
-                  <button
-                    type="button"
-                    className={styles.action}
-                    onClick={() => setMode(mode === 'work' ? null : 'work')}
-                  >
-                    {tr(mode === 'work' ? 'pet.gameplay.stopWork' : 'pet.gameplay.work')}
-                  </button>
-                )}
-              </div>
-            </>
-          )}
-          {page === 'shop' && shop !== undefined && (
-            <>
-              <div className={styles.gameplayShopItems}>
-                {shop.items.map(item => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={styles.gameplayShopItem}
-                    onClick={() => buy(item.id)}
-                    title={item.label + ' — ' + String(item.price) + ' ' + currencyLabel(item.currency)}
-                  >
-                    {item.image !== undefined && (
-                      <img className={styles.gameplayShopItemImage} src={item.image} alt="" draggable={false} />
-                    )}
-                    <span className={styles.gameplayShopItemLabel}>{item.label}</span>
-                    <span className={styles.gameplayShopItemPrice}>
-                      {item.price} {currencyLabel(item.currency)}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <div className={styles.gameplayActions}>
-                <button type="button" className={styles.action} onClick={() => setPage('root')}>
-                  {tr('pet.gameplay.back')}
-                </button>
-              </div>
-            </>
-          )}
-          {page === 'skins' && skins !== undefined && (
-            <>
-              <div className={styles.gameplaySkinItems}>
-                <button
-                  type="button"
-                  className={skinId === undefined ? styles.gameplaySkinItem + ' ' + styles.gameplaySkinItemActive : styles.gameplaySkinItem}
-                  onClick={() => selectSkin(undefined)}
-                >
-                  {tr('pet.gameplay.skinDefault')}
-                </button>
-                {skins.map(skin => (
-                  <button
-                    key={skin.id}
-                    type="button"
-                    className={skinId === skin.id ? styles.gameplaySkinItem + ' ' + styles.gameplaySkinItemActive : styles.gameplaySkinItem}
-                    onClick={() => selectSkin(skin)}
-                  >
-                    {skin.label}
-                  </button>
-                ))}
-              </div>
-              <div className={styles.gameplayActions}>
-                <button type="button" className={styles.action} onClick={() => setPage('root')}>
-                  {tr('pet.gameplay.back')}
-                </button>
-              </div>
-            </>
-          )}
-          <button
-            type="button"
-            className={styles.gameplayClose}
-            aria-label={tr('pet.gameplay.back')}
-            onClick={() => setOpen(false)}
-          >
-            ×
-          </button>
-        </div>
-      )}
+      {slot ? createPortal(card, slot) : card}
     </div>
   )
 }

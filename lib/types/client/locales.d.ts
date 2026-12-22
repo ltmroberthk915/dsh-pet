@@ -10,6 +10,13 @@ export declare const zh: {
     readonly 'settings.autoSaveFailed': "自动保存失败，输入已保留，稍后自动重试。";
     readonly 'pet.feed': "喂食";
     readonly 'pet.hide': "隐藏";
+    readonly 'pet.panel.settings': "设置";
+    readonly 'pet.panel.openSettings': "打开宠物设置";
+    readonly 'pet.panel.close': "关闭面板";
+    readonly 'pet.panel.stop': "停止播放";
+    readonly 'pet.panel.clips': "原版动作库";
+    readonly 'pet.panel.unavailable': "原片无法播放，请检查动作扩展包";
+    readonly 'pet.panel.busy': "工作中，空闲后可点播";
     readonly 'pet.keepHint': "保持后，这条会话完成、你离开它，宠物仍留在这里";
     readonly 'pet.summon': "召唤{name}";
     readonly 'pet.menu.keep': "保持对话专宠";
@@ -63,6 +70,7 @@ export declare const zh: {
     readonly 'pet.moreSessions': "展开其余 {n} 个会话的气泡";
     readonly 'pet.collapseSessions': "收起会话气泡";
     readonly 'settings.title': "宠物";
+    readonly 'pet.settingsUnavailable': "请在 DSH 的设置中打开「宠物」";
     readonly 'settings.description': "选择宠物并调整它的显示布局。";
     readonly 'settings.pet': "宠物";
     readonly 'settings.petHint': "选择显示哪只宠物。保持对话专宠可在宠物的右键面板里切换。";
@@ -109,6 +117,13 @@ export declare const en: {
     readonly 'settings.autoSaveFailed': "Auto-save failed. Your input is retained and will be retried automatically.";
     readonly 'pet.feed': "Feed";
     readonly 'pet.hide': "Hide";
+    readonly 'pet.panel.settings': "Settings";
+    readonly 'pet.panel.openSettings': "Open pet settings";
+    readonly 'pet.panel.close': "Close panel";
+    readonly 'pet.panel.stop': "Stop playback";
+    readonly 'pet.panel.clips': "Original animations";
+    readonly 'pet.panel.unavailable': "Cannot play clip. Check the animation pack.";
+    readonly 'pet.panel.busy': "Available when idle";
     readonly 'pet.keepHint': "Kept pets stay here after this conversation completes and you move on";
     readonly 'pet.summon': "Summon {name}";
     readonly 'pet.menu.keep': "Keep this conversation pet";
@@ -162,6 +177,7 @@ export declare const en: {
     readonly 'pet.moreSessions': "Expand {n} more session bubbles";
     readonly 'pet.collapseSessions': "Collapse session bubbles";
     readonly 'settings.title': "Pet";
+    readonly 'pet.settingsUnavailable': "Open Pet in DSH settings";
     readonly 'settings.description': "Pick a pet and tune its display layout.";
     readonly 'settings.pet': "Pet";
     readonly 'settings.petHint': "Choose which pet shows. Toggle a kept conversation pet from its right-click panel.";

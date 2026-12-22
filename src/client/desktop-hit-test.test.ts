@@ -20,6 +20,20 @@ function setup() {
   return interactive
 }
 describe('desktop pet hit regions', () => {
+  it('keeps panel gaps interactive without intercepting clicks outside a clipped scroll area', async () => {
+    const panel = document.createElement('div')
+    panel.dataset.petCarePanel = 'true'
+    const bounds = vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue(new DOMRect(12, 30, 214, 94))
+    document.body.append(panel)
+    panel.append(target(10, 175, 210, 30))
+    const send = setup()
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 40, clientY: 70 }))
+    expect(send).toHaveBeenLastCalledWith(true, [[12, 30, 214, 94]])
+    bounds.mockReturnValue(new DOMRect(34, 130, 214, 94))
+    panel.style.left = '34px'
+    await Promise.resolve(); vi.advanceTimersByTime(20)
+    expect(send).toHaveBeenLastCalledWith(false, [[34, 130, 214, 94]])
+  })
   it('passes through transparent corners while retaining the pet contour and newly opened controls', async () => {
     const sprite = target(100, 80, 192, 128)
     sprite.dataset.dshPetHit = 'blue-whale-business'

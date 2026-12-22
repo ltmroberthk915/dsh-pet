@@ -17,6 +17,7 @@ import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type { ISessions } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-api-remotes/client'
 import type { ConfigForm, ConfigForms } from '@deepseek-ai/dsh-client-ui-settings/client'
+import type { SlotCore } from '@deepseek-ai/dsh-client-ui-slots'
 // Type-only: pulls the locale plugin's Context merge (ctx.locale).
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 // Type-only: pulls the shared configuration forms Context merge (ctx.configForms).
@@ -46,7 +47,7 @@ import { NS, en, zh, t } from './locales.ts'
 import { mainViewSessionId } from './main-session.ts'
 import { defaultPetRendererRegistry } from './renderers/registry.ts'
 import { frames2dRenderer } from './renderers/frames2d.ts'
-import { desktopConnection, desktopRequest } from './desktop-connection.ts'
+import { desktopConnection, desktopNavigation } from './desktop-connection.ts'
 
 /** The host pet API as the browser sees it (same-origin JSON endpoints). */
 interface PetHttpApi {
@@ -110,6 +111,31 @@ const POLL_MS = 1000
 
 /** Settings namespace of the pet's settings page. It is the profile entry id the Host serves a form for. */
 const PET_SETTINGS_NS = 'pet'
+
+/** Resolve at click time so a reloaded shell never receives a stale action. */
+function openPetSettings(ctx: ClientContext): boolean {
+  try {
+    // DSH's sidebar.settings handle returns the shared shell instance. Pick
+    // the live slot winner, as the sidebar does, without replacing its launcher.
+    const slots: Pick<SlotCore, 'entries' | 'entriesOfSlot'> = ctx.slots
+    const shell = (slots.entriesOfSlot?.('sidebar.settings') ?? slots.entries('sidebar.settings'))[0]?.store
+    if (shell && typeof shell !== 'function' && typeof shell.create === 'function') {
+      const actions = shell.create().actions
+      if (typeof actions?.openSection === 'function') {
+        actions.openSection(PET_SETTINGS_NS)
+        return true
+      }
+    }
+  } catch { /* The settings shell may be absent on a custom client. */ }
+  try {
+    const navigation = ctx.get('pluginNavigation')
+    if (typeof navigation?.openBundle === 'function') {
+      navigation.openBundle('dsh-pets-multiworkers')
+      return true
+    }
+  } catch { /* No plugin manager in this client. */ }
+  return false
+}
 
 /** Required services (sessions powers bubble-to-session navigation). */
 export const inject = ['slots', 'locale', 'connection', 'configForms', 'remote', 'sessions', 'uiWorkspace']
@@ -341,7 +367,10 @@ export function apply(ctx: ClientContext): void {
       // response may publish, so a slow older one can never roll the
       // snapshot back.
       let stateSeq = 0
-      let navigationRevision = 0
+      const openSettings = (): void => {
+        if (!openPetSettings(ctx)) setFeedback({ text: t('pet.settingsUnavailable'), kind: 'none', at: Date.now() })
+      }
+      const navigate = desktopNavigation(openSettings, openSession)
       const pollNow = (): void => {
         if (uiGone) return
         if (polling) { pollAgain = true; return }
@@ -373,12 +402,7 @@ export function apply(ctx: ClientContext): void {
           nativeBridge = desktopConnection(snapshot.desktop)
           if (snapshot.desktop?.supported) publishNativeState(nativeOptions.enabled && snapshot.desktop.state !== 'error' &&
             (snapshot.desktop.active || snapshot.desktop.state === 'starting' || snapshot.desktop.state === 'idle'))
-          const pending = snapshot.desktop?.pendingOpen
-          if (pending && pending.revision !== navigationRevision) {
-            navigationRevision = pending.revision
-            window.dispatchEvent(new CustomEvent('dsh-pet-open-session', { detail: pending.sessionId }))
-            void desktopRequest('ack-open', { revision: pending.revision }).catch(() => { navigationRevision = 0 })
-          }
+          navigate(snapshot.desktop?.pendingOpen)
           const key = JSON.stringify(nativeOptions)
           if (key !== nativeOptionsKey && nativeBridge) {
             nativeOptionsKey = key
@@ -500,7 +524,7 @@ export function apply(ctx: ClientContext): void {
         return unsubscribe
       }, 'pet: current-session watch')
 
-      const openSession = (sessionId: string): void => {
+      function openSession(sessionId: string): void {
         const list = sessions.list.getSnapshot()
         if ((list.byId as any)[sessionId] === undefined) return
         // Navigation belongs to the workspace UI since the multi-instance Client
@@ -512,9 +536,13 @@ export function apply(ctx: ClientContext): void {
         const id = (event as CustomEvent).detail
         if (typeof id === 'string') openSession(id)
       }
-      ctx.effect(() => {
+      const disposeNavigation = ctx.effect(() => {
         window.addEventListener('dsh-pet-open-session', nativeOpenSession)
-        return () => window.removeEventListener('dsh-pet-open-session', nativeOpenSession)
+        window.addEventListener('dsh-pet-open-settings', openSettings)
+        return () => {
+          window.removeEventListener('dsh-pet-open-session', nativeOpenSession)
+          window.removeEventListener('dsh-pet-open-settings', openSettings)
+        }
       }, 'pet: native session navigation')
 
       const gameplayFor = (id?: string): PetInjected['gameplay'] => ({
@@ -543,6 +571,7 @@ export function apply(ctx: ClientContext): void {
         store: petStore,
         ensure: pollNow,
         openSession,
+        openSettings,
         pet: () => {
           petApi.interact('pet').then((result) => {
             setFeedback({
@@ -636,6 +665,7 @@ export function apply(ctx: ClientContext): void {
         container.remove()
         disposePoll()
         disposeSessionWatch()
+        disposeNavigation()
         if (refreshPet === pollNow) refreshPet = undefined
         disposeUi = undefined
       }

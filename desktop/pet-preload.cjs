@@ -13,6 +13,7 @@ if (process.isMainFrame && location.href === 'dsh-app://pet/index.html') {
     drag: phase => ipcRenderer.send('dsh-pet-v1:drag', phase),
     interactive: (value, regions) => ipcRenderer.send('dsh-pet-v1:interactive', value, regions),
     openMain: id => ipcRenderer.invoke('dsh-pet-v1:open-main', id),
+    openSettings: () => ipcRenderer.invoke('dsh-pet-v1:open-settings'),
     subscribe: (update, disconnected, retire) => {
       const onUpdate = (_event, state) => {
         // Drop unused decoded resources after a burst of changes. This only

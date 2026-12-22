@@ -25,8 +25,8 @@ exports.start = async function start(config) {
   await app.whenReady();
   let activationFlight, latestActivationId;
   const pet = installDesktopPet({ owner: () => undefined, request,
-    openMain: id => {
-      latestActivationId = id;
+    openMain: (id, target) => {
+      latestActivationId = target === 'settings' ? undefined : id;
       // Spawn from the process receiving the user's click. Windows grants a
       // foreground process's child activation rights; Electron's singleton
       // then passes them to DSH. A background Host cannot reliably do this.
@@ -38,10 +38,13 @@ exports.start = async function start(config) {
           activationFlight = focus;
           const done = () => { if (activationFlight === focus) activationFlight = undefined; };
           focus.once('exit', done);
+          // A settings request is already queued. A failed launch must not
+          // replay an older session over it when asking the host for focus.
           focus.once('error', () => { done(); void report({ type: 'open', sessionId: latestActivationId }).catch(() => {}); });
           focus.unref();
         }
       }
+      if (target === 'settings') return report({ type: 'open-settings', activated });
       void report({ type: 'open', sessionId: id, activated }).catch(() => {});
     } });
   let previous, resetRevision = 0, closing = false, timer;

@@ -4,7 +4,7 @@
 
 你在一个对话里改代码，另一个对话在跑测试。当前对话的桌宠会放大，其他桌宠缩小后留在旁边，继续用动作显示各自的进度。想看结果，点状态气泡就能回到对应对话。
 
-[English](README.md) · [下载 1.8.1](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.1) · [查看该版本源码](https://github.com/ltmroberthk915/dsh-pet/tree/v1.8.1)
+[English](README.md) · [下载 1.8.2](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.2) · [查看该版本源码](https://github.com/ltmroberthk915/dsh-pet/tree/v1.8.2)
 
 ## 截图
 
@@ -16,19 +16,19 @@
 
 **让重要对话留在桌面**　右键点开看板，选「保持对话专宠」。即使看完结果再切走，它也会留在原处。只想看进度时，还可以切到纯气泡模式。
 
-![小蓝鲸（商务版）的右键看板，包含补充能量、保持对话专宠和隐藏](https://raw.githubusercontent.com/ltmroberthk915/dsh-pet/desktop-refined-pet/docs/screenshots/business-whale.png)
+![小蓝鲸（商务版）的右键看板，包含补充能量、保持对话专宠和隐藏](https://raw.githubusercontent.com/ltmroberthk915/dsh-pet/v1.8.2/docs/screenshots/business-whale.png)
 
 **19 个形象**　小蓝鲸、鲸鱼娘、蓝毛大肥鱼和 16 位 AI 姐妹都在这里。默认保留你选的形象。也可以开启「按模型自动换形象」，再为特定对话单独指定角色。
 
 ![按插件内名称排列的全部 19 个桌宠形象](https://raw.githubusercontent.com/ltmroberthk915/dsh-pet/desktop-refined-pet/docs/screenshots/characters.png)
 
-以上用1.7.5 的桌宠组件和示例会话在演示壁纸上截取。动作对照和角色一览为并排展示。
+小蓝鲸看板由 1.8.2 渲染，其他截图使用 1.7.5 桌宠组件和示例对话。动作对照和角色一览为并排展示。
 
-**版本说明**　[1.8.0](docs/release-notes/v1.8.0.md) 默认固定手选形象，并加入工作动画和原版动作库。[1.8.1](docs/release-notes/v1.8.1.md) 降低了多个独立窗口的内存占用。
+**[1.8.2 更新说明](docs/release-notes/v1.8.2.md)**　右键打开紧凑看板，点击齿轮或在桌宠获得焦点时按 `Alt + ,` 进入设置。原版动作库收在「玩法」里。
 
 ## 安装与更新
 
-在 **设置 → 插件 → 添加插件** 输入 `dsh-pets-multiworkers@1.8.1`，也可以从 [GitHub Release](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.1) 下载预编译包。独立桌面窗口需要 Windows 版 DSH Desktop。
+在 **设置 → 插件 → 添加插件** 输入 `dsh-pets-multiworkers@1.8.2`，也可以从 [GitHub Release](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.2) 下载预编译包。独立桌面窗口需要 Windows 版 DSH Desktop。
 
 本项目由 ltmroberthk915 基于 [zhu1090093659/dsh-pet](https://github.com/zhu1090093659/dsh-pet) 独立维护，沿用 Apache-2.0 及原素材署名。两个插件共用 `pet` 槽位，请只安装其中一个。仅在可信环境中使用。
 
@@ -41,10 +41,10 @@ $dsh = "$env:LOCALAPPDATA/Programs/DeepSeek Harness/resources/runtime/cli/bin/ds
 
 自定义安装位置时，把 $dsh 改为那个安装目录下 resources/runtime/cli/bin/dsh.cmd 的完整路径。不要把 resources/runtime/bin 加入全局 PATH。
 
-离线包从对应 Release 下载 `dsh-pets-multiworkers-1.8.1.tgz`，按 `SHA256SUMS.txt` 核对后，用带包名的本地目标安装：
+离线包从对应 Release 下载 `dsh-pets-multiworkers-1.8.2.tgz`，按 `SHA256SUMS.txt` 核对后，用带包名的本地目标安装：
 
 ```powershell
-& $dsh plugin --profile desktop add 'dsh-pets-multiworkers@file:C:/Downloads/dsh-pets-multiworkers-1.8.1.tgz'
+& $dsh plugin --profile desktop add 'dsh-pets-multiworkers@file:C:/Downloads/dsh-pets-multiworkers-1.8.2.tgz'
 ```
 
 替换示例路径为实际下载位置。无需自行 pack 或安装 pnpm。Web 宿主使用 web profile。
@@ -59,7 +59,7 @@ $dsh = "$env:LOCALAPPDATA/Programs/DeepSeek Harness/resources/runtime/cli/bin/ds
 
 ## 发布
 
-先将已验收的包发布到 npm 的 `next`。从官方源安装该精确版本，核对包名、已装版本及完整性后即可执行 `node scripts/release-channel.mjs promote 1.8.1 <安装回执.json>`，再回读 `latest`。首次发布包名时使用 `initialize-latest`。
+先将已验收的包发布到 npm 的 `next`。从官方源安装该精确版本，核对包名、已装版本及完整性后即可执行 `node scripts/release-channel.mjs promote 1.8.2 <安装回执.json>`，再回读 `latest`。首次发布包名时使用 `initialize-latest`。
 
 ## 构建与验证
 

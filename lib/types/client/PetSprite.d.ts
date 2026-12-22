@@ -9,7 +9,6 @@ import { NS } from './locales.ts';
 /** Props injected by the plugin apply body (store actions + locale). */
 export interface PetSpriteProps {
     preparedUrl?: string;
-    petChoices?: PetDefinition[];
     /** Latest host snapshot; null while loading. */
     snapshot: PetStateView | null;
     /** The selected pet's registry definition (atlas URL + geometry + tracks). */
@@ -24,6 +23,7 @@ export interface PetSpriteProps {
     onFeed: () => void;
     /** Hide the sprite (panel button). */
     onHide: () => void;
+    onOpenSettings?: () => void;
     /** Persist a drag position. */
     onDragEnd: (right: number, bottom: number) => void;
     /** Drag gesture notifications for renderers with a drag track (frames2d). */
@@ -59,12 +59,7 @@ export interface PetSpriteProps {
      * affinity pet; the HUD decides zones/no-ops.
      */
     onGameplayTap?: (fractionX: number, fractionY: number) => void;
-    /**
-     * Gameplay entry (miku-pet generalization): when present the hover panel
-     * renders a 玩法 action that opens/closes the gameplay card. The chrome
-     * wires it to the HUD through the per-pet bus (openCard), mirroring the
-     * onGameplayTap sink. Absent for pets without a gameplay block.
-     */
+    /** External gameplay action for standalone renderers without a mounted HUD. */
     onGameplayMenu?: () => void;
     /** Disable the drag gesture (gameplay work mode blocks dragging). */
     dragDisabled?: boolean;

@@ -8,8 +8,9 @@ import { createRequire } from 'node:module'
 
 const root = resolve(import.meta.dirname, '..')
 const name = 'dsh-pets-multiworkers'
-const version = '1.8.1'
 const readJson = file => JSON.parse(readFileSync(file,'utf8'))
+const version = readJson(join(root,'package.json')).version
+const previous = '1.8.1'
 const profile = join(process.env.DSH_HOME || join(homedir(),'.dsh'), 'profiles/desktop')
 const pkg = join(profile,'node_modules',name)
 const archive = join(root,'output',name+'-'+version+'.tgz')
@@ -23,14 +24,14 @@ const restore = args.includes('--restore-store')
 
 function verify() {
   const actual = readJson(join(pkg,'package.json')).version
-  if (actual !== (restore ? '1.7.5' : version)) throw Error('安装结果不符，当前版本为 '+actual)
+  if (actual !== (restore ? previous : version)) throw Error('安装结果不符，当前版本为 '+actual)
   const manifest = readJson(join(pkg,'desktop/bridge-manifest.json'))
   if (manifest.version !== actual) throw Error('桌面桥版本不符')
   for (const [file,hash] of Object.entries(manifest.files)) {
     if (sha(join(pkg,'desktop',file)) !== hash) throw Error('桌面组件校验失败，文件为 '+file)
   }
   if (!restore) {
-    const report = readJson(join(root,'output/companion-verification-v181/package-results.json'))
+    const report = readJson(join(root,'output/companion-verification-v'+version.replaceAll('.','')+'/package-results.json'))
     if (sha(archive) !== report.sha256 || report.petIds.length !== 19) throw Error('安装包与验收记录不符')
     for (const file of report.files) if (!existsSync(join(pkg,file))) throw Error('安装缺少 '+file)
     for (const file of ['lib/index.js','lib/client.js','desktop/overlay.js']) {
@@ -58,7 +59,7 @@ function run() {
   // Invoke the desktop CLI exactly as its bin/dsh.cmd does, without shell
   // interpolation of the package path. DSH manages the profile and lockfile.
   const cli = join(app,'resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-desktop-host/lib/cli.js')
-  const spec = restore ? name+'@1.7.5' : name+'@file:'+archive.replaceAll('\\','/')
+  const spec = restore ? name+'@'+previous : name+'@file:'+archive.replaceAll('\\','/')
   execFileSync(join(app,'DeepSeek Harness.exe'),['--expose-internals',cli,'plugin','--profile','desktop','add',spec],{
     env:{...process.env,ELECTRON_RUN_AS_NODE:'1'},windowsHide:true,stdio:'inherit'
   })

@@ -5,7 +5,7 @@
  * verb API and fake timers so every roll is deterministic.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 // The npm SDK's client half is a closure-factory bundle for the GUI's
 // __ModuleLoader__ (not importable under vitest); provide the defineStore
 // the pet store needs (same fake-store pattern as PetDockEntry.test.tsx).
@@ -39,6 +39,7 @@ vi.mock('@deepseek-ai/dsh-client-store', () => ({
   }),
 }))
 import { GameplayHud, type GameplayApi, type GameplayBus } from './gameplay-hud.tsx'
+import { GameplaySlot } from './gameplay-slot.ts'
 import { createPetStore, type PetStoreInstance } from './pet-store.ts'
 import { createDragStream } from './drag-stream.ts'
 import { t } from './locales.ts'
@@ -316,6 +317,46 @@ describe('GameplayHud', () => {
     expect(screen.queryByText('钱包')).toBeNull()
   })
 
+
+  it('mounts just the card inside the care panel and keeps work running while it is closed', async () => {
+    const store = createPetStore().create()
+    const view = gameplayView({ mode: 'work' })
+    store.actions.setSnapshot(snapshot(view))
+    const bus: GameplayBus = { setTrack: vi.fn() }
+    const api = {
+      touch: vi.fn(), setMode: vi.fn(), buy: vi.fn(), setSkin: vi.fn(),
+      workTick: vi.fn(async () => ({ ok: true, view })),
+    }
+    const hud = <GameplayHud definition={petDefinition()} store={store} api={api} bus={bus} drag={createDragStream()} t={t} />
+    const panel = document.createElement('section')
+    const withSlot = (target: HTMLElement | null) => <GameplaySlot.Provider value={target}>{hud}</GameplaySlot.Provider>
+    const { rerender, container } = render(withSlot(null))
+    expect(bus.openCard).toBeUndefined()
+    expect(container.querySelector('[data-page]')).toBeNull()
+    act(() => { vi.advanceTimersByTime(6000) })
+
+    rerender(withSlot(panel))
+    const card = panel.querySelector<HTMLElement>('[data-page="root"][data-embedded="true"]')!
+    expect(card.style.transform).toBe('')
+    expect(card.style.maxHeight).toBe('')
+    expect(within(card).queryByText('×')).toBeNull()
+    expect(container.querySelector('[data-page]')).toBeNull()
+    expect(within(container).getByText('打工中')).toBeDefined()
+    fireEvent.click(within(card).getByText('商店'))
+    expect(within(panel).getByText('Bread')).toBeDefined()
+    rerender(withSlot(null))
+    expect(panel.childElementCount).toBe(0)
+    await act(async () => { await vi.advanceTimersByTimeAsync(4000) })
+    expect(api.workTick).toHaveBeenCalledTimes(1)
+    rerender(withSlot(panel))
+    expect(within(panel).getByText('收工')).toBeDefined()
+    expect(within(panel).queryByText('Bread')).toBeNull()
+    // An incoming character can temporarily have no gameplay state.
+    act(() => { store.actions.setSnapshot({ ...snapshot(view), gameplay: undefined }) })
+    expect(panel.childElementCount).toBe(0)
+    act(() => { store.actions.setSnapshot(snapshot(view)) })
+    expect(within(panel).getByText('收工')).toBeDefined()
+  })
 
   it('opens the card beside the pet, on the right when the space allows', () => {
     // The parent float box (160x160) sits away from the viewport edges, so

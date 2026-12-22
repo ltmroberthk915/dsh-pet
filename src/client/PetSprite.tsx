@@ -1,5 +1,6 @@
 import { effectiveFps, playbackFrameDuration, retimeTracks } from '../animation.ts'
-import { OriginalMenu } from './OriginalMenu.tsx'
+import { CarePanel } from './CarePanel.tsx'
+import { GameplaySlot } from './gameplay-slot.ts'
 import { agentWorking } from './work-motion.ts'
 import { sessionMotionPet } from '../animation-bindings.ts'
 import { compactAtlas } from './compact-atlas.generated.ts'
@@ -42,7 +43,6 @@ import { petHitEnvelope, envelopeClipPath, applyEnvelopeTrack } from './pet-hit-
 /** Props injected by the plugin apply body (store actions + locale). */
 export interface PetSpriteProps {
   preparedUrl?: string
-  petChoices?: PetDefinition[]
   /** Latest host snapshot; null while loading. */
   snapshot: PetStateView | null
   /** The selected pet's registry definition (atlas URL + geometry + tracks). */
@@ -57,6 +57,7 @@ export interface PetSpriteProps {
   onFeed: () => void
   /** Hide the sprite (panel button). */
   onHide: () => void
+  onOpenSettings?: () => void
   /** Persist a drag position. */
   onDragEnd: (right: number, bottom: number) => void
   /** Drag gesture notifications for renderers with a drag track (frames2d). */
@@ -92,12 +93,7 @@ export interface PetSpriteProps {
    * affinity pet; the HUD decides zones/no-ops.
    */
   onGameplayTap?: (fractionX: number, fractionY: number) => void
-  /**
-   * Gameplay entry (miku-pet generalization): when present the hover panel
-   * renders a 玩法 action that opens/closes the gameplay card. The chrome
-   * wires it to the HUD through the per-pet bus (openCard), mirroring the
-   * onGameplayTap sink. Absent for pets without a gameplay block.
-   */
+  /** External gameplay action for standalone renderers without a mounted HUD. */
   onGameplayMenu?: () => void
   /** Disable the drag gesture (gameplay work mode blocks dragging). */
   dragDisabled?: boolean
@@ -277,7 +273,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
   const whaleFrameRef = useRef<HTMLDivElement | null>(null)
   const whaleLegsRef = useRef<HTMLDivElement | null>(null)
   const floatRef = useRef<HTMLDivElement | null>(null)
-  const panelRef = useRef<HTMLDivElement | null>(null)
+  const [gameSlot, setGameSlot] = useState<HTMLDivElement | null>(null)
   // Whichever bubble surface is currently rendered (feedback, the session
   // stack, or the legacy status bubble) — only one exists at a time.
   const bubbleRef = useRef<HTMLDivElement | null>(null)
@@ -331,10 +327,6 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
   // it, so the pointer target cannot flicker.
   const [stackPeek, setStackPeek] = useState(false)
   const [stackPinned, setStackPinned] = useState(false)
-  const [panelAbove, setPanelAbove] = useState(false)
-  // Extra margin-bottom for the above-panel so it stacks clear of the
-  // bubbles instead of overlapping them (both anchor at the sprite's top).
-  const [panelLift, setPanelLift] = useState(0)
   const [dragPos, setDragPos] = useState<{ right: number; bottom: number } | null>(null)
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; right: number; bottom: number } | null>(null)
   const hideTimerRef = useRef<number | null>(null)
@@ -388,34 +380,6 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
   const fps = effectiveFps(display, snapshot?.performance?.tokensPerSecond)
   const tracks = useMemo(() => retimeTracks(definition.tracks, fps, display.animationRunFpsLimit, display.animationActionFps) as typeof definition.tracks,
     [definition.tracks, fps, display.animationRunFpsLimit, display.animationActionFps])
-  // Hover-panel chrome from the pet's voice pack (pet-center M4, issue
-  // #677): every slot falls back to the i18n dictionary when unset. Stat
-  // formats carry {rank}/{n}/{points} placeholders the host validated.
-  const panel = definition.panel
-  const panelLabel = (slot: 'feed' | 'keep' | 'hide', i18n: string): string =>
-    panel?.labels?.[slot] ?? i18n
-  const panelStat = (
-    slot: 'rank' | 'treats' | 'points',
-    i18nKey: 'pet.rank' | 'pet.treats' | 'pet.points',
-    values: Record<string, string | number>,
-  ): string => {
-    const format = panel?.stats?.[slot] ?? props.t(i18nKey, values)
-    if (panel?.stats?.[slot] === undefined) return format
-    // The host whitelists {rank}/{n}/{points} in every stat slot, so a pack
-    // format may reference any of them; substitute all three live values
-    // (the slot's own value plus the siblings) instead of only the slot's.
-    const all: Record<string, string | number> = {
-      rank: snapshot?.affinity.rank ?? '?',
-      n: snapshot?.treats.stocked ?? 0,
-      points: snapshot?.affinity.points ?? 0,
-    }
-    let text = format
-    for (const [name, value] of Object.entries(all)) text = text.replaceAll('{' + name + '}', String(value))
-    return text
-  }
-  const panelShows = (action: 'feed' | 'keep' | 'hide'): boolean =>
-    panel?.actions === undefined || panel.actions.includes(action)
-
   // Load the atlas once; the definition carries the authoritative per-row
   // frame counts and per-track durations, so nothing else is fetched. A
   // custom visual (pet-center M3) replaces the atlas entirely.
@@ -710,6 +674,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
     if (e.target instanceof Element && e.target.closest('[data-pet-care-panel]')) return
     e.preventDefault()
     clearHideTimer()
+    setHovered(false)
     setManualPanel(open => !open)
     if (!bubbleOnly && props.onGameplayTap !== undefined && spriteRef.current !== null) {
       const rect = spriteRef.current.getBoundingClientRect()
@@ -844,8 +809,6 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
   // never wears two voices at once. Interaction feedback takes over the
   // whole bubble area while it plays, so whispers yield to it like status
   // copy.
-  const bubblePresent = allowBubbles && (feedback !== null || sessionBubbles.length > 0 || statusBubble !== undefined || usageAnnouncement !== undefined)
-  const displayName = snapshot?.name ?? definition.displayName
   // The host-served status decoration (M5, #567); absent = text-only bubbles.
   const decoration = snapshot?.decoration
 
@@ -854,33 +817,29 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
     if (sessionBubbles.length <= 1) setStackPinned(false)
   }, [sessionBubbles.length])
 
-  useLayoutEffect(() => {
-    if (!panelOpen) {
-      setPanelAbove(false)
-      setPanelLift(0)
-      return
-    }
-    const updatePanelPlacement = (): void => {
-      const sprite = bubbleOnly ? floatRef.current : spriteRef.current
-      const panel = panelRef.current
-      if (sprite === null || panel === null) return
-      const availableBelow = window.innerHeight - sprite.getBoundingClientRect().bottom
-      const above = availableBelow < panel.getBoundingClientRect().height + 8
-      setPanelAbove(above)
-      // The fallback above-placement shares the sprite's top edge with the
-      // bubble(s); lift the panel by the bubble area's height so the two
-      // never overlap (8px base gap + 6px clearance above the top bubble).
-      const bubbleHeight = above && !bubbleOnly ? bubbleRef.current?.getBoundingClientRect().height ?? 0 : 0
-      setPanelLift(bubbleHeight > 0 ? Math.ceil(bubbleHeight) + 14 : 0)
-    }
-    updatePanelPlacement()
-    window.addEventListener('resize', updatePanelPlacement)
-    return () => window.removeEventListener('resize', updatePanelPlacement)
-  }, [panelOpen, pos.right, pos.bottom, display.size, bubblePresent, sessionBubbles.length, stackOpen, feedback, bubbleOnly, original, clipFailure])
+  const closePanel = () => {
+    clearHideTimer()
+    setManualPanel(false)
+    setHovered(false)
+  }
 
   const float = (
     <div
       ref={floatRef}
+      onKeyDownCapture={event => {
+        if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.nativeEvent.isComposing
+            && (event.code === 'Comma' || event.key === ',') && props.onOpenSettings) {
+          event.preventDefault()
+          event.stopPropagation()
+          if (!event.repeat) { closePanel(); props.onOpenSettings() }
+        }
+      }}
+      onKeyDown={event => {
+        if (event.key === 'Escape' && panelOpen) {
+          event.stopPropagation()
+          closePanel()
+        }
+      }}
       className={clsx(styles.float, bubbleOnly && styles.floatBubbleOnly)}
       data-dsh-pet-display={bubbleOnly ? 'bubble-only' : 'pet'}
       style={{
@@ -950,7 +909,6 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
           onLostPointerCapture={onPointerUp}
           onContextMenu={petAndOpenPanel}
           onKeyDown={e => {
-            if (e.key === 'Escape') { setHovered(false); setManualPanel(false) }
             if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); draggedRef.current = false; openMain() }
           }}
           onClick={openMain}
@@ -984,7 +942,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
           style={{ position: 'absolute', left: '50%', bottom: 0, height: '104.65%', width: 'auto',
             maxWidth: 'none', transform: 'translateX(-50%)', pointerEvents: 'none', opacity: showClip ? 1 : 0 }} />}
       </div>}
-      {!bubbleOnly && props.hud}
+      {!bubbleOnly && props.hud && <GameplaySlot.Provider value={gameSlot}>{props.hud}</GameplaySlot.Provider>}
       {allowBubbles && feedback !== null && (
         <div key={feedback.at} ref={bubbleRef} className={clsx(styles.bubble, bubbleOnly && styles.bubbleStatus, feedback.kind === 'feed' ? styles.bubbleFeed : styles.bubblePet)}
           {...(bubbleOnly ? bubbleEntry : {})}>
@@ -1068,79 +1026,10 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
         </div>
       )}
       {panelOpen && dragRef.current === null && (
-        <div
-          ref={panelRef}
-          data-pet-care-panel="true"
-          className={clsx(styles.panel, panelAbove && styles.panelAbove)}
-          data-placement={panelAbove ? 'above' : 'below'}
-          style={panelAbove && panelLift > 0
-            ? ({ marginBottom: panelLift } as CSSProperties)
-            : undefined}
-          onPointerEnter={() => {
-            // Reaching the panel (or its bridge) must cancel any hide timer
-            // the container's pointerleave may have armed while the pointer
-            // crossed the sliver between the sprite and the panel.
-            clearHideTimer()
-          }}
-        >
-          <>
-            <div className={styles.rankRow}>
-              <span className={styles.nameCell}>{displayName}</span>
-              <span className={styles.statRank}>
-                {(() => {
-                  const rawRank = snapshot?.affinity.rank ?? '?'
-                  const rankKey = `pet.rank.name.${rawRank}`
-                  const localized = props.t(rankKey as any)
-                  const rankName = localized !== rankKey ? localized : rawRank
-                  return panelStat('rank', 'pet.rank', { rank: rankName })
-                })()}
-              </span>
-            </div>
-            <div className={styles.rankRow}>
-              <span className={styles.statTreats}>{panelStat('treats', 'pet.treats', { n: snapshot?.treats.stocked ?? 0 })}</span>
-              <span className={styles.statPoints}>{panelStat('points', 'pet.points', { points: snapshot?.affinity.points ?? 0 })}</span>
-            </div>
-            {snapshot && <OriginalMenu snapshot={snapshot} pets={props.petChoices ?? []} busy={busy}
-              onSelect={index => { setClipFailure(false); setOriginal(index) }} />}
-            {original !== undefined && !busy && <button type="button" className={styles.action}
-              onClick={() => setOriginal(undefined)}>停止播放</button>}
-            {clipFailure && <span role="status">原片无法播放，请检查动作扩展包</span>}
-            {original !== undefined && <button type="button" className={styles.action} onClick={() => setOriginal(undefined)}>停止点播</button>}
-            <div className={styles.actions}>
-              {panelShows('feed') && (
-                <button type="button" className={styles.action} onClick={props.onFeed}>
-                  {panelLabel('feed', props.t('pet.feed'))}
-                </button>
-              )}
-              {panelShows('keep') && props.onToggleKeep !== undefined && (
-                <button
-                  type="button"
-                  className={clsx(styles.action, props.kept === true && styles.actionOn)}
-                  title={props.t('pet.keepHint')}
-                  aria-pressed={props.kept === true}
-                  onClick={() => props.onToggleKeep?.(props.kept !== true)}
-                >
-                  {/* A pack may word the "keep" action; releasing it is a
-                      state flip, so it always speaks the dictionary's
-                      release copy (same split as the conversation menu row). */}
-                  {props.kept === true
-                    ? props.t('pet.menu.unkeep')
-                    : panelLabel('keep', props.t('pet.menu.keep'))}
-                </button>
-              )}
-              {panelShows('hide') && (
-                <button type="button" className={styles.action} onClick={props.onHide}>
-                  {panelLabel('hide', props.t('pet.hide'))}
-                </button>
-              )}
-              {props.onGameplayMenu !== undefined && (
-                <button type="button" className={styles.action} onClick={props.onGameplayMenu}>
-                  {props.t('pet.gameplay.menu')}
-                </button>
-              )}
-            </div>
-          </>
-        </div>
+        <CarePanel pet={props} bubble={bubbleRef} busy={busy} manual={manualPanel}
+          failed={clipFailure} original={original} gameSlot={setGameSlot}
+          onPlay={index => { setClipFailure(false); setOriginal(index) }}
+          onEnter={clearHideTimer} onClose={closePanel} />
       )}
     </div>
   )

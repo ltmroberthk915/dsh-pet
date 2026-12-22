@@ -103,12 +103,14 @@ function createCompanion(options) {
                 message = undefined; heartbeatAt = Date.now();
                 healthySince ||= heartbeatAt;
                 if (heartbeatAt - healthySince >= 30000) failures = 0;
-              } else if (event.type === 'open' && (event.sessionId === undefined || typeof event.sessionId === 'string' && event.sessionId.length <= 200)) {
-                if (event.sessionId) pendingOpen = { revision: ++openRevision, sessionId: event.sessionId };
-                if (Date.now() - lastOpenAt > 1000) {
+              } else if ((event.type === 'open-settings' && event.sessionId === undefined)
+                || (event.type === 'open' && (event.sessionId === undefined || typeof event.sessionId === 'string' && event.sessionId.length <= 200))) {
+                if (event.type === 'open-settings') pendingOpen = { revision: ++openRevision, target: 'settings' };
+                else if (event.sessionId) pendingOpen = { revision: ++openRevision, sessionId: event.sessionId };
+                if ((options.openMain || event.activated !== true) && Date.now() - lastOpenAt > 1000) {
                   lastOpenAt = Date.now();
                   if (options.openMain) options.openMain();
-                  else if (event.activated !== true) {
+                  else {
                     // DSH's existing single-instance handler restores its main
                     // window. No process is killed and no restart is requested.
                     const focus = spawn(appExecutable, [], { cwd: dirname(appExecutable), env: childEnvironment(), stdio: 'ignore', windowsHide: true });

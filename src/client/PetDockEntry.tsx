@@ -50,6 +50,8 @@ export interface PetInjected {
   setSessionKeep?: (sessionId: string, keep: boolean) => void
   /** Navigate the GUI to the session a bubble reports on. */
   openSession: (sessionId: string) => void
+  /** Open this plugin's settings in the DSH main window. */
+  openSettings?: () => void
   /** Clear the reaction bubble. */
   feedbackDone: () => void
   /** Gameplay verb API (miku-pet generalization); wired but unused for pets without a gameplay block. */
@@ -131,7 +133,6 @@ export function PetDockEntry(props: PetDockEntryProps): ReactElement {
               <PetSprite
                 snapshot={snapshot}
                 preparedUrl={prepared.preparedUrl}
-                petChoices={ui.pets}
                 definition={definition}
                 display={snapshot.display}
                 feedback={feedback}
@@ -141,6 +142,7 @@ export function PetDockEntry(props: PetDockEntryProps): ReactElement {
                 onDragEnd={props.dragEnd}
                 {...keep}
                 onOpenSession={props.openSession}
+                onOpenSettings={props.openSettings}
                 onFeedbackDone={props.feedbackDone}
                 portalTarget={props.portalTarget}
                 dragDisabled={snapshot.gameplay?.mode === 'work' && !agentWorking(snapshot)}
@@ -149,7 +151,6 @@ export function PetDockEntry(props: PetDockEntryProps): ReactElement {
                   ? {}
                   : {
                       onGameplayTap: (fx: number, fy: number) => aux.bus.tap?.(fx, fy),
-                      onGameplayMenu: () => aux.bus.openCard?.(),
                       hud: (
                         <GameplayHud
                           definition={definition}

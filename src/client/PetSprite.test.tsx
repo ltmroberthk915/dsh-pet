@@ -458,6 +458,42 @@ describe('PetSprite conversation keep action (对话专宠)', () => {
 })
 
 describe('PetSprite hover panel placement', () => {
+  it('keeps the complete long name in the title and opens settings from the focused panel only', () => {
+    const onOpenSettings = vi.fn()
+    const name = '豆包酱的超长名字测试 · 绑定的测试会话'
+    renderPet({ snapshot: { ...snapshot, name }, onOpenSettings })
+    const sprite = screen.getByRole('button', { name: '鲸鱼娘' })
+    fireEvent.contextMenu(sprite)
+    const panel = screen.getByRole('group', { name })
+    expect(document.activeElement).toBe(panel)
+    expect(screen.getByTitle(name).textContent).toBe(name)
+    fireEvent.keyDown(document.body, { altKey: true, code: 'Comma' })
+    fireEvent.keyDown(panel, { ctrlKey: true, code: 'Comma' })
+    expect(onOpenSettings).not.toHaveBeenCalled()
+    fireEvent.keyDown(panel, { altKey: true, code: 'Comma' })
+    expect(onOpenSettings).toHaveBeenCalledOnce()
+    expect(panel.isConnected).toBe(false)
+    fireEvent.contextMenu(sprite)
+    fireEvent.click(screen.getByRole('button', { name: '打开宠物设置' }))
+    expect(onOpenSettings).toHaveBeenCalledTimes(2)
+    expect(screen.queryByRole('group', { name })).toBeNull()
+  })
+
+  it('keeps the library on the play page and returns to the same panel on Escape', () => {
+    renderPet({ definition: { ...petDefinition(), id: 'whale-fish' } })
+    fireEvent.contextMenu(screen.getByRole('button', { name: '鲸鱼娘' }))
+    const panel = screen.getByRole('group')
+    expect(screen.queryByRole('combobox')).toBeNull()
+    fireEvent.click(screen.getByText('玩法'))
+    expect(screen.getByLabelText('原版动作库').querySelectorAll('option')).toHaveLength(116)
+    expect(screen.queryByText('喂食')).toBeNull()
+    fireEvent.keyDown(panel, { key: 'Escape' })
+    expect(screen.getByText('喂食')).toBeTruthy()
+    expect(screen.queryByRole('combobox')).toBeNull()
+    fireEvent.keyDown(panel, { key: 'Escape' })
+    expect(panel.isConnected).toBe(false)
+  })
+
   it('places the panel above when an old saved position leaves no room below', () => {
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 900 })
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
