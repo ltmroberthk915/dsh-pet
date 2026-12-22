@@ -24,10 +24,9 @@ import {
 } from './treats.ts'
 import { RemarkPicker, type PetRemarks } from './remarks.ts'
 import type { PetDisplayConfig, PetPersist } from './persist.ts'
-import { KEPT_SESSIONS_MAX } from './persist.ts'
+import { KEPT_SESSIONS_MAX, playbackConfig } from './persist.ts'
 import type { PetGameplayState } from './gameplay.ts'
 import type { SessionColor } from './session-colors.ts'
-import { animationFps, animationMode, optionalFps, tickSlope, tickIntercept } from './animation.ts'
 
 /** Tuning overrides for the affinity economy. */
 export interface LedgerConfig {
@@ -110,33 +109,46 @@ export class PetLedger {
     this.dirty = true
   }
 
-  /** Replace the display block (clamping stays a caller concern). */
-  setDisplay(display: PetDisplayConfig): void {
-    this.current = { ...this.current, display, playback: { ...this.current.playback, [this.current.petId]: {
-      animationRunFpsLimit: optionalFps(display.animationRunFpsLimit), animationActionFps: optionalFps(display.animationActionFps),
-      animationRunFpsCeiling: optionalFps(display.animationRunFpsCeiling), animationRunFpsFloor: optionalFps(display.animationRunFpsFloor),
-      animationFps: animationFps(display.animationFps), animationMode: animationMode(display.animationMode),
-      animationTickSlope: tickSlope(display.animationTickSlope), animationTickIntercept: tickIntercept(display.animationTickIntercept),
-    } } }
+  setSessionPet(id: string, petId: string, key: 'matchedPets' | 'sessionPets' = 'sessionPets'): boolean {
+    const previous = this.current[key] ?? {}
+    if (Object.hasOwn(previous, id) ? previous[id] === petId : !petId) return false
+    const entries = Object.entries(previous).filter(([session]) => id !== session)
+    if (petId) entries.push([id, petId])
+    this.current = { ...this.current, [key]: Object.fromEntries(entries.slice(-KEPT_SESSIONS_MAX)) }
+    this.dirty = true
+    return true
+  }
+
+  /** Shared timing never overwrites a character's saved personal timing. */
+  setDisplay(display: PetDisplayConfig, confirmSelection = false): void {
+    const { petId, display: previous } = this.current
+    const shared = display.sharedPlayback !== false
+    const wasShared = previous.sharedPlayback !== false
+    const playback = this.current.playback ?? {}
+    const personal = Object.hasOwn(playback, petId) ? playback[petId] : undefined
+    if (shared !== wasShared) {
+      const restored = shared ? this.current.sharedMotion : personal
+      if (restored) display = { ...display, ...restored }
+    }
+    this.current = {
+      ...this.current, display,
+      ...(confirmSelection ? { modelSelectionConfirmed: true } : {}),
+      sharedMotion: shared ? playbackConfig(display) : this.current.sharedMotion ?? playbackConfig(previous),
+      ...(!shared ? { playback: { ...playback, [petId]: playbackConfig(display) } } : {}),
+    }
     this.dirty = true
   }
 
-  /** Replace the selected pet id (validation stays a caller concern). */
+  /** A new character inherits current timing until there is an explicit personal preset. */
   setPetId(petId: string): void {
     if (this.current.petId === petId) return
-    const playback = { ...this.current.playback, [this.current.petId]: {
-      animationRunFpsLimit: optionalFps(this.current.display.animationRunFpsLimit), animationActionFps: optionalFps(this.current.display.animationActionFps),
-      animationRunFpsCeiling: optionalFps(this.current.display.animationRunFpsCeiling), animationRunFpsFloor: optionalFps(this.current.display.animationRunFpsFloor),
-      animationFps: animationFps(this.current.display.animationFps), animationMode: animationMode(this.current.display.animationMode),
-      animationTickSlope: tickSlope(this.current.display.animationTickSlope), animationTickIntercept: tickIntercept(this.current.display.animationTickIntercept),
-    } }
-    const selected = Object.hasOwn(playback, petId) ? playback[petId] : undefined
-    this.current = { ...this.current, petId, playback, display: { ...this.current.display,
-      animationRunFpsLimit: optionalFps(selected?.animationRunFpsLimit), animationActionFps: optionalFps(selected?.animationActionFps),
-      animationRunFpsCeiling: optionalFps(selected?.animationRunFpsCeiling), animationRunFpsFloor: optionalFps(selected?.animationRunFpsFloor),
-      animationFps: animationFps(selected?.animationFps), animationMode: animationMode(selected?.animationMode),
-      animationTickSlope: tickSlope(selected?.animationTickSlope), animationTickIntercept: tickIntercept(selected?.animationTickIntercept),
-    } }
+    const { display, playback = {} } = this.current
+    const personal = display.sharedPlayback === false && Object.hasOwn(playback, petId) ? playback[petId] : undefined
+    this.current = {
+      ...this.current, petId,
+      display: personal ? { ...display, ...personal } : display,
+      sharedMotion: this.current.sharedMotion ?? playbackConfig(display),
+    }
     this.dirty = true
   }
 

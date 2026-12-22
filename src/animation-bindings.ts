@@ -55,6 +55,7 @@ export function boundAnimation(
   }
   if (snapshot.phase === 'thinking' && snapshot.toolKind === 'result') return 'review'
   if (snapshot.phase === 'tool') {
+    if (snapshot.workCue === 'test' || snapshot.workCue === 'command') return 'running'
     if (snapshot.toolKind === 'command' || snapshot.toolCategory === 'shell') return 'running'
     if (['read', 'grep', 'find', 'ls', 'memory'].includes(snapshot.toolCategory ?? '')) return 'review'
     if (snapshot.toolCategory === 'ask' || snapshot.toolCategory === 'wait') return 'waiting'

@@ -5,13 +5,17 @@ export declare function whaleFramePose(animation: PetAnimation, column: number, 
     pivotY: number;
     offsetX: number;
     offsetY: number;
+    brightness: number;
+    angle: number;
 };
-/** Register whole drawings with translation only; never resize the body or graft legs. */
+/** Transform complete drawings around the centre of their own cell. */
 export declare function companionFramePose(petId: string, animation: PetAnimation, column: number): {
     planted: boolean;
     scale: number;
     pivotY: number;
     offsetX: number;
     offsetY: number;
+    brightness: number;
+    angle: number;
 };
 //# sourceMappingURL=whale-stability.d.ts.map

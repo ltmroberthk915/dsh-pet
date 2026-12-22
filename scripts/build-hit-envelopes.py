@@ -54,9 +54,23 @@ def measure(directory):
             for column in track.get('frames', range(sprite['frames'][row])):
                 alpha = sheet.getchannel('A').crop((column * width, row * height,
                                                    (column + 1) * width, (row + 1) * height))
-                dx, dy = REGISTRATION.get(manifest['id'], {}).get(animation, [[0, 0]])[column]
-                registered = Image.new('L', (width, height))
-                registered.paste(alpha, (dx, dy))
+                if manifest['id'] == 'blue-whale-business':
+                    table = (ROOT / 'src/client/business-poses.generated.ts').read_text(encoding='utf8')
+                    poses = json.loads(table.split(' = ',1)[1].split(' as const')[0])
+                    dx, dy, scale, angle = (poses[animation][column][i] for i in [0,1,2,4])
+                    c,s = np.cos(np.radians(angle)),np.sin(np.radians(angle))
+                    y,x = np.where(np.asarray(alpha) >= 16)
+                    x,y = x+.5-width/2,y+.5-height/2
+                    u = np.floor(width/2+dx+scale*(x*c-y*s)).astype(int)
+                    v = np.floor(height/2+dy+scale*(x*s+y*c)).astype(int)
+                    assert min(u) >= 2 and max(u) < width-2 and min(v) >= 2 and max(v) < height-2
+                    hit = np.zeros((height,width),dtype=np.uint8)
+                    hit[v,u] = 255
+                    registered = Image.fromarray(hit)
+                else:
+                    dx, dy = REGISTRATION.get(manifest['id'], {}).get(animation, [[0, 0]])[column]
+                    registered = Image.new('L', (width, height))
+                    registered.paste(alpha, (dx, dy))
                 tracks.setdefault(animation, []).append(registered)
     else:
         config = manifest['frames2d']

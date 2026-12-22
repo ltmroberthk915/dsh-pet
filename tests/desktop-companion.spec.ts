@@ -19,7 +19,7 @@ beforeEach(() => {
   children = []; visible = true; openMain = vi.fn(); prepare = vi.fn().mockResolvedValue('C:/fixture/DshPetDesktop.exe')
   const module = { exports: {} as any }
   runInNewContext(readFileSync(new URL('../desktop/companion-host.cjs', import.meta.url), 'utf8'), {
-    module, Buffer, Date, URL, setTimeout, clearTimeout, setInterval, clearInterval,
+    process: { env: {} }, module, Buffer, Date, URL, setTimeout, clearTimeout, setInterval, clearInterval,
     require: (name: string) => {
       if (name === './archive-support.cjs') return { loadPayload: () => {} }
       if (name === './companion-runtime.cjs') return { nativeDesktopExecutable: () => 'C:/fixture/DeepSeek Harness.exe', childEnvironment: () => ({}) }
@@ -116,7 +116,7 @@ describe('independent pet automatic recovery', () => {
     const res = { headersSent: false, writeHead: vi.fn(), end: vi.fn() }
     handler(req, res); await tick()
     expect(res.writeHead).toHaveBeenCalledWith(200, expect.anything())
-    await tick(4999)
+    await tick(1499)
     expect(children[0].kill).not.toHaveBeenCalled()
     await tick(1)
     expect(controller.status().state).toBe('idle')

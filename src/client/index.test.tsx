@@ -418,7 +418,7 @@ describe('pet care panel conversation keep', () => {
       sessionId: 'conv-a', currentSessionId: 'conv-a', keptSessions: [],
     }
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-      if (url === '/api/pet/pets') return Response.json([PET_DEFINITION])
+      if (url === '/api/pet/pets?summary=1') return Response.json([PET_DEFINITION])
       if (url.startsWith('/api/pet/state')) return Response.json(snapshot)
       if (url === '/api/pet/session-keep') return Response.json({ ok: true, keep: true, sessions: ['conv-a'] })
       return Response.json([])

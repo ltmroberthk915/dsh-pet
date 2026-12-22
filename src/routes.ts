@@ -19,6 +19,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Context } from '@deepseek-ai/cordis'
 import type { WebRoute } from '@deepseek-ai/dsh-host-webserver'
 import type { PetService } from './service.ts'
+import { clipRoutes } from './clip-library.ts'
 import type { PetInteraction } from './affinity.ts'
 import { DECORATION_ASSET_PREFIX, petEntryView, petPackageRoot, type PetEntry, type PetRegistry } from './registry.ts'
 import { isPetAllowed } from './access.ts'
@@ -595,7 +596,14 @@ export function makePetRoutes(deps: { service: PetService; ctx: Context; assetCa
       const state = await service.state(current === null ? undefined : current)
       return desktop ? { ...state, desktop: desktop.status() } : state
     }),
-    getRoute(ctx, PET_API_PREFIX + '/pets', () => service.pets()),
+    getRoute(ctx, PET_API_PREFIX + '/pets', (req) => {
+      const query = new URL(req.url ?? '/', 'http://pet.local').searchParams
+      return service.pets(query.get('id') ?? undefined, query.get('summary') === '1')
+    }),
+    postRoute(ctx, PET_API_PREFIX + '/session-pet', (body) => {
+      if (typeof body.sessionId !== 'string' || typeof body.petId !== 'string') return Promise.reject(new Error('invalid-session-pet'))
+      return service.setSessionPet(body.sessionId, body.petId)
+    }),
     getRoute(ctx, PET_API_PREFIX + '/diagnostics', () => service.diagnostics()),
     postRoute(ctx, PET_API_PREFIX + '/session-viewed', (body) => {
       if (typeof body.sessionId !== 'string' || typeof body.revision !== 'number') return Promise.reject(new Error('invalid-viewed-session'))
@@ -620,7 +628,7 @@ export function makePetRoutes(deps: { service: PetService; ctx: Context; assetCa
       return service.setVisible(visible)
     }),
     postRoute(ctx, PET_API_PREFIX + '/set-config', (body) => service.setConfig({
-      ...Object.fromEntries(['size', 'right', 'bottom', 'bubbleScale', 'animationFps', 'animationRunFpsLimit', 'animationActionFps', 'animationMode', 'animationTickSlope', 'animationTickIntercept', 'desktopEnabled', 'multiPetEnabled', 'bubbleOnly', 'hoverPanelEnabled', 'visible'].filter(key => Object.hasOwn(body, key)).map(key => [key, body[key]])),
+      ...Object.fromEntries(['size', 'right', 'bottom', 'bubbleScale', 'animationFps', 'animationRunFpsLimit', 'animationActionFps', 'animationRunFpsFloor', 'animationRunFpsCeiling', 'sharedPlayback', 'companionMode', 'perSessionModels', 'animationMode', 'animationTickSlope', 'animationTickIntercept', 'desktopEnabled', 'multiPetEnabled', 'bubbleOnly', 'hoverPanelEnabled', 'visible'].filter(key => Object.hasOwn(body, key)).map(key => [key, body[key]])),
       ...(typeof body.right === 'number' ? { right: body.right } : {}),
       ...(typeof body.bottom === 'number' ? { bottom: body.bottom } : {}),
       ...(typeof body.visible === 'boolean' ? { visible: body.visible } : {}),
@@ -638,7 +646,7 @@ export function makePetRoutes(deps: { service: PetService; ctx: Context; assetCa
     postRoute(ctx, PET_API_PREFIX + '/set-pet', (body) => {
       const petId = body.petId
       if (typeof petId !== 'string') return Promise.reject(new Error('invalid-pet'))
-      return service.setPetId(petId)
+      return service.setPetId(petId, body.fallback === true)
     }),
     // Gameplay verbs (miku-pet generalization): touch rolls a named zone's
     // branch; the omitted-zone form is the plain-click boost during a touch
@@ -646,20 +654,20 @@ export function makePetRoutes(deps: { service: PetService; ctx: Context; assetCa
     postRoute(ctx, PET_API_PREFIX + '/gameplay/touch', (body) => {
       const zone = body.zone
       if (zone !== undefined && typeof zone !== 'string') return Promise.reject(new Error('invalid-zone'))
-      return service.gameplayTouch(zone)
+      return service.gameplayTouch(zone, typeof body.petId === 'string' ? body.petId : undefined)
     }),
     postRoute(ctx, PET_API_PREFIX + '/gameplay/mode', (body) => {
       const mode = body.mode
       // The id is checked against the pet's own mode set in the service (work,
       // sleep, or any declared 'modes' entry).
       if (mode !== null && typeof mode !== 'string') return Promise.reject(new Error('invalid-mode'))
-      return service.gameplaySetMode(mode)
+      return service.gameplaySetMode(mode, typeof body.petId === 'string' ? body.petId : undefined)
     }),
-    postRoute(ctx, PET_API_PREFIX + '/gameplay/work-tick', () => service.gameplayWorkTick()),
+    postRoute(ctx, PET_API_PREFIX + '/gameplay/work-tick', (body) => service.gameplayWorkTick(typeof body.petId === 'string' ? body.petId : undefined)),
     postRoute(ctx, PET_API_PREFIX + '/gameplay/buy', (body) => {
       const item = body.item
       if (typeof item !== 'string') return Promise.reject(new Error('invalid-item'))
-      return service.gameplayBuy(item)
+      return service.gameplayBuy(item, typeof body.petId === 'string' ? body.petId : undefined)
     }),
   ]
 
@@ -698,7 +706,7 @@ export function makePetRoutes(deps: { service: PetService; ctx: Context; assetCa
     handler: decorationHandler(ctx, service.registrySnapshot(), deps.assetCaps ?? PET_ASSET_CAPS),
   }
 
-  return [...apiRoutes, assetRoute, runtimeRoute, decorationRoute]
+  return [...apiRoutes, ...clipRoutes(ctx), assetRoute, runtimeRoute, decorationRoute]
 }
 
 // Re-exported for the package surface (the registry owns the definition now).

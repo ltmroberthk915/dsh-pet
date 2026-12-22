@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, screen, session } from 'electron'
 import { readFile, writeFile, rename } from 'node:fs/promises'
 import { join } from 'node:path'
+import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { SECONDARY_SCALE, artworkRect, clampArtworkToDisplay, findOpenPosition, petRenderSize } from './pet-layout.js'
 
@@ -11,9 +12,10 @@ const PREFIX = 'dsh-pet-v1:'
 // that can also clear WS_EX_TOPMOST. Keep independent pets above that band.
 const TOP_LEVEL = 'screen-saver'
 const WIDTH = 420, HEIGHT = 460
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'"
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'"
 const ACTIONS = {
-  state: ['GET', '/api/pet/state'], pets: ['GET', '/api/pet/pets'],
+  state: ['GET', '/api/pet/state'], pets: ['GET', '/api/pet/pets?summary=1'],
+  'session-pet': ['POST', '/api/pet/session-pet'],
   'session-keep': ['POST', '/api/pet/session-keep'],
   pet: ['POST', '/api/pet/interact', { kind: 'pet' }], feed: ['POST', '/api/pet/interact', { kind: 'feed' }],
   hide: ['POST', '/api/pet/set-visible', { visible: false }], show: ['POST', '/api/pet/set-visible', { visible: true }],
@@ -26,12 +28,30 @@ export function installDesktopPet({ owner, request, openMain }) {
   const windows = new Map()
   let enabled = false, closing = false, currentSessionId, revision = 0
   let stateFlight, reconcileFlight, cache, cacheAt = 0, pollTimer, saveTimer, savedBounds
-  let petDefinitions = [], definitionsFlight
+  let petDefinitions = [], definitionsFlight, motionTimer, watching = false, motionRevision = -1
+  const byId = new Map()
+  async function definition(id) {
+    const summary = (await definitions()).find(p => p.id === id)
+    if (!summary) throw new Error('Pet definition unavailable')
+    if (summary.tracks && (summary.renderer !== 'frames2d' || summary.frames2d?.tracks)) return summary
+    if (!byId.has(id)) {
+      const load = request('/api/pet/pets?id=' + encodeURIComponent(id), 'GET').then(async response => {
+        const entry = response.ok && (await response.json()).find(p => p.id === id)
+        if (!entry) throw new Error('Pet definition unavailable')
+        return entry
+      }).catch(error => { byId.delete(id); throw error })
+      if (byId.size >= 6) byId.delete(byId.keys().next().value)
+      byId.set(id, load)
+    }
+    return byId.get(id)
+  }
   let pointerTimer, lastPointer
   const recovery = new Map()
   const watchedOwners = new WeakSet()
   const positionFile = join(app.getPath('userData'), 'dsh-pet-window.json')
   const petSession = session.fromPartition('dsh-pet-v1')
+  const sharedPreload = typeof petSession.registerPreloadScript === 'function'
+  if (sharedPreload) petSession.registerPreloadScript({ type: 'frame', filePath: join(DIR, 'pet-preload.cjs') })
   petSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false))
   petSession.setPermissionCheckHandler(() => false)
   petSession.on('will-download', event => event.preventDefault())
@@ -201,20 +221,36 @@ export function installDesktopPet({ owner, request, openMain }) {
     return definitionsFlight
   }
   function desiredViews(state) {
-    const { companions, ...common } = state
+    const { companions, desktop, selectedDisplay, ...common } = state
     if (!state.display?.multiPetEnabled || !companions?.length) return [{ ...common, key: 'single', primary: true, color: { palette: 'ds' } }]
-    return companions.map(c => ({ ...common, ...c, key: 'session:' + c.sessionId,
+    const kept = new Set(state.keptSessions)
+    return companions.map(c => {
+      const id = c.pet?.id ?? c.petId ?? common.pet.id
+      const pet = c.pet ?? (id === common.pet.id ? common.pet : petDefinitions.find(p => p.id === id))
+      if (!pet) throw new Error('Missing session pet')
+      return { ...common, ...c, pet: { id, displayName: pet.displayName, description: pet.description },
+      name: c.name ?? (id === common.pet.id ? common.name : pet.displayName),
+      key: 'session:' + c.sessionId,
+      keptSessions: kept.has(c.sessionId) ? [c.sessionId] : [],
       // Each window is one conversation: the keep gate rides its own record.
-      keepable: c.keepable,
+      keepable: c.keepable, generation: c.generation, waveKey: c.waveKey, workCue: c.workCue,
+      toolCategory: c.toolCategory, toolKind: c.toolKind, skin: c.skin, gameplay: c.gameplay,
+      awaitingView: c.awaitingView, animationStartedAt: c.animationStartedAt,
       bubble: c.bubble, performance: c.performance,
       sessions: c.bubble ? [{ sessionId: c.sessionId, animation: c.animation, phase: c.phase, bubble: c.bubble, whisper: c.whisper }] : [],
       announcement: c.primary ? state.announcement : undefined,
-      display: { ...state.display, size: Math.max(20, Math.round(state.display.size * (c.primary ? 1 : SECONDARY_SCALE))) } }))
+      display: { ...state.display, ...c.playback, size: Math.max(20, Math.round(state.display.size * (c.primary ? 1 : SECONDARY_SCALE))) } }
+    })
   }
   function destroyAll() {
+    clearTimeout(motionTimer)
     clearTimeout(pollTimer)
     clearInterval(pointerTimer); pointerTimer = undefined; lastPointer = undefined
     recovery.clear()
+    byId.clear()
+    cache = undefined
+    cacheAt = 0
+    petDefinitions = []
     for (const record of windows.values()) { clearInterval(record.returnTimer); if (live(record)) record.win.destroy() }
     windows.clear()
   }
@@ -261,6 +297,61 @@ export function installDesktopPet({ owner, request, openMain }) {
       if (t === 1) { clearInterval(record.returnTimer); record.win.destroy() }
     }, 25)
   }
+  // A same-origin child can share its opener's renderer while retaining its
+  // own transparent HWND, bounds, isolated preload and drag / hit regions.
+  // Keep the first window independent and avoid an unbounded crash domain.
+  function siblingHost() {
+    if (!sharedPreload) return
+    const groups = new Map()
+    for (const item of windows.values()) {
+      if (!live(item) || item.retiring || item.refreshDpi) continue
+      const wc = item.win.webContents
+      if (wc.getURL?.() !== PAGE || !wc.getOSProcessId) continue
+      const pid = wc.getOSProcessId()
+      if (!pid) continue
+      if (!groups.has(pid)) groups.set(pid, [])
+      groups.get(pid).push(item)
+    }
+    for (const group of groups.values()) {
+      if (group.length < 6 && !group.some(item => item.view.primary || item.unresponsiveTimer || item.noSiblings)) return group[0]
+    }
+  }
+  function openSibling(host, options) {
+    const wc = host.win.webContents
+    return new Promise(resolve => {
+      const ticket = randomUUID()
+      let pending, settled = false
+      const finish = child => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        wc.removeListener('did-create-window', created)
+        wc.removeListener('destroyed', cancelled)
+        pending?.removeListener('closed', cancelled)
+        host.opening = undefined
+        if (!child) {
+          host.noSiblings = true
+          if (pending && !pending.isDestroyed()) pending.destroy()
+        }
+        resolve(child)
+      }
+      const created = (child, details) => {
+        if (details.frameName !== ticket || details.url !== 'about:blank') { child.destroy(); return }
+        // Wait for Chromium's initial empty document to commit before
+        // navigating. Opening PAGE directly can skip the isolated preload.
+        pending = child
+        child.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+        child.webContents.once('did-finish-load', () => finish(child))
+        child.once('closed', cancelled)
+      }
+      const cancelled = () => finish(undefined)
+      const timer = setTimeout(cancelled, 750)
+      wc.on('did-create-window', created)
+      wc.once('destroyed', cancelled)
+      host.opening = { ticket, options }
+      try { wc.send(PREFIX + 'sibling', ticket) } catch { cancelled() }
+    })
+  }
   async function create(view, anchor, index, restored) {
     const geometry = measure(view)
     const saved = view.primary ? await readPosition() : undefined
@@ -285,11 +376,15 @@ export function installDesktopPet({ owner, request, openMain }) {
       y = Math.min(area.y + area.height - top - geometry.artwork.height - 4, Math.max(area.y - top + 4, y))
     }
     const bounds = fit({ x, y }, geometry)
-    const win = new BrowserWindow({ ...bounds, title: 'DSH Pet', type: 'toolbar', frame: false, transparent: true, backgroundColor: '#00000000',
+    const options = { ...bounds, title: 'DSH Pet', type: 'toolbar', frame: false, transparent: true, backgroundColor: '#00000000',
       alwaysOnTop: true, skipTaskbar: true, resizable: false, minimizable: false, maximizable: false, fullscreenable: false,
       hasShadow: false, show: false, autoHideMenuBar: true,
-      webPreferences: { preload: join(DIR, 'pet-preload.cjs'), session: petSession, nodeIntegration: false, contextIsolation: true,
-        sandbox: true, webSecurity: true, backgroundThrottling: false, spellcheck: false, devTools: false } })
+      webPreferences: { ...(sharedPreload ? {} : {preload: join(DIR, 'pet-preload.cjs')}), session: petSession, nodeIntegration: false, contextIsolation: true,
+        sandbox: true, webSecurity: true, backgroundThrottling: false, spellcheck: false, devTools: false } }
+    const host = !view.primary && siblingHost()
+    const sibling = host ? await openSibling(host, options) : undefined
+    if (!enabled || closing) { sibling?.destroy(); return }
+    const win = sibling ?? new BrowserWindow(options)
     const record = { win, view, geometry, wantsInteractive: false, ignoreMouse: true, lastMove: 0, createdAt: Date.now() }
     windows.set(view.key, record)
     // Forwarded mouse moves may stop arriving over a maximized Chromium
@@ -304,7 +399,13 @@ export function installDesktopPet({ owner, request, openMain }) {
     }, 50)
     win.setAlwaysOnTop(true, TOP_LEVEL)
     win.setIgnoreMouseEvents(true, { forward: true })
-    win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+    win.webContents.setWindowOpenHandler(details => {
+      const pending = record.opening
+      if (!pending || pending.used || pending.ticket !== details.frameName || details.url !== 'about:blank' ||
+          details.postBody || details.features || win.webContents.getURL() !== PAGE || !enabled || closing || record.retiring) return { action: 'deny' }
+      pending.used = true
+      return { action: 'allow', overrideBrowserWindowOptions: pending.options, outlivesOpener: true }
+    })
     win.webContents.on('will-navigate', (event, url) => { if (url !== PAGE) event.preventDefault() })
     win.webContents.on('will-redirect', event => event.preventDefault())
     win.webContents.on('will-attach-webview', event => event.preventDefault())
@@ -385,7 +486,7 @@ export function installDesktopPet({ owner, request, openMain }) {
   }
   async function fetchState(force = false) {
     if (!force && cache && Date.now() - cacheAt < 850) return cache
-    if (stateFlight) { await stateFlight; return fetchState() }
+    if (stateFlight) { await stateFlight; return fetchState(force) }
     const token = revision
     stateFlight = api('state').then(async state => {
       if (token !== revision) return undefined
@@ -402,6 +503,26 @@ export function installDesktopPet({ owner, request, openMain }) {
     }).finally(() => { stateFlight = undefined })
     const result = await stateFlight
     return result ?? fetchState(true)
+  }
+  async function watchMotion() {
+    clearTimeout(motionTimer)
+    if (watching || !enabled || closing) return
+    watching = true
+    let delay = 70
+    try {
+      const response = await request('/api/pet/motion-events?after=' + motionRevision, 'GET')
+      if (!response.ok) throw new Error('No activity notifications')
+      const next = (await response.json()).revision
+      if (!Number.isSafeInteger(next)) throw new Error('Invalid motion revision')
+      if (next !== motionRevision && enabled && !closing) {
+        motionRevision = next
+        await fetchState(true)
+      }
+    } catch { delay = 5000 }
+    finally {
+      watching = false
+      if (enabled && !closing) motionTimer = setTimeout(watchMotion, delay)
+    }
   }
   function poll() {
     clearTimeout(pollTimer)
@@ -423,7 +544,7 @@ export function installDesktopPet({ owner, request, openMain }) {
       return new Response(await readFile(join(DIR, file)), { headers: { 'content-type': mime + '; charset=utf-8', 'content-security-policy': CSP, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' } })
     }
     const runtime = ['/api/pet/runtime/live2d-vendor.js', '/api/pet/runtime/live2dcubismcore.min.js']
-    if (url.pathname.startsWith('/pet/') || url.pathname.startsWith('/api/pet/decoration/') || runtime.includes(url.pathname)) return request(url.pathname, 'GET')
+    if (url.pathname.startsWith('/api/pet/original/') || url.pathname.startsWith('/pet/') || url.pathname.startsWith('/api/pet/decoration/') || runtime.includes(url.pathname)) return request(url.pathname, 'GET')
     return new Response(null, { status: 404 })
   })
   async function configure(options) {
@@ -432,7 +553,7 @@ export function installDesktopPet({ owner, request, openMain }) {
     if (enabled !== options.enabled || currentSessionId !== options.currentSessionId) { revision++; cacheAt = 0 }
     enabled = options.enabled; currentSessionId = options.currentSessionId
     if (!enabled) destroyAll()
-    else { await fetchState(true); poll() }
+    else { await fetchState(true); poll(); void watchMotion() }
     return { active: enabled && [...windows.values()].some(live) }
   }
   ipcMain.handle(PREFIX + 'configure', (event, options) => { assertOwner(event); return configure(options) })
@@ -440,7 +561,9 @@ export function installDesktopPet({ owner, request, openMain }) {
     const record = assertPet(event)
     if (action === 'state') return record.view
     if (action === 'pets') return definitions()
-    const result = await api(action, body)
+    if (action === 'definition') return definition(record.view.pet.id)
+    if (action === 'session-pet' && body?.sessionId !== (record.view.sessionId || record.view.currentSessionId)) throw new Error('Mismatched conversation')
+    const result = await api(action, ['touch','mode','work-tick','buy'].includes(action) ? { ...body, petId: record.view.pet.id } : body)
     cacheAt = 0
     if (action === 'hide') { enabled = false; revision++; setTimeout(destroyAll, 50); openMain() }
     else poll()

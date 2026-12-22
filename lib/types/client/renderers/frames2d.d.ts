@@ -34,6 +34,9 @@ export interface Frames2dTrackConfig {
 }
 /** The frames2d block as served inside the pet definition. */
 export interface PetFrames2dConfig {
+    initialTrack?: string;
+    isSecondary?: boolean;
+    tickMode?: boolean;
     frameDensity?: number;
     tracks: Record<string, Frames2dTrackConfig>;
     phases: Partial<Record<ActivityPhase, string>> & {
@@ -71,7 +74,8 @@ export interface Frames2dRendererHandle extends PetRendererHandle {
     /** Session motion is the base track; explicit gameplay overrides keep priority. */
     setActivityTrack(track: string | undefined): void;
     /** Retime both run directions without remounting, redecoding, or resetting the stride. */
-    setPlaybackFps(fps: number | undefined, runLimit?: number, actionFps?: number): void;
+    setPlaybackFps(fps: number | undefined, runLimit?: number, actionFps?: number, tickMode?: boolean): void;
+    setSecondary?(secondary: boolean): void;
     /** The track currently playing (diagnostics and tests). */
     currentTrack(): string;
 }

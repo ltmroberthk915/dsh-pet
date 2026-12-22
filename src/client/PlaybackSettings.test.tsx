@@ -14,9 +14,11 @@ function mockHost(desktop?: DesktopStatus, tokensPerSecond = 264) {
     performance: { tokensPerSecond } }
   const writes: unknown[] = []
   vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+    if (_url === '/api/pet/pets?summary=1') return { ok: true, json: async () => [snapshot.pet, { id: 'gemini', displayName: 'Gemini' }] }
     if (!init?.body) return { ok: true, json: async () => snapshot }
     const patch = JSON.parse(String(init.body))
     writes.push(patch)
+    if (_url === '/api/pet/set-pet') return { ok: true, json: async () => ({ ok: true, petId: patch.petId }) }
     snapshot = { ...snapshot, display: { ...snapshot.display, ...patch } }
     return { ok: true, json: async () => ({ ok: true, display: snapshot.display }) }
   }))
@@ -193,7 +195,7 @@ describe('Tick settings', () => {
     expect(screen.getByText('预览：264 tok/s → 57.8 FPS')).toBeTruthy()
     await screen.findByText('已保存')
     expect(host.writes).toEqual([{ petId: 'whale-girl-refined', animationMode: 'tick', animationFps: 20, animationRunFpsLimit: 0, animationActionFps: 0,
-      animationRunFpsCeiling: 60, animationRunFpsFloor: 8, perSessionModels: true,
+      animationRunFpsCeiling: 60, animationRunFpsFloor: 8, perSessionModels: false, companionMode: false,
       desktopEnabled: true, multiPetEnabled: false, bubbleOnly: false, hoverPanelEnabled: false, animationTickSlope: 0.2, animationTickIntercept: 5 }])
   })
 
@@ -256,25 +258,26 @@ describe('Tick settings', () => {
     expect(host.writes.at(-1)).toMatchObject({ animationRunFpsCeiling: 0, animationRunFpsFloor: 0 })
   })
 
-  it('saves the per-model switch and starts it on', async () => {
+  it('keeps a manual selection unless model matching is explicitly enabled', async () => {
     const host = mockHost()
     render(<PlaybackSettings />)
     await screen.findByLabelText('斜率 k')
     const toggle = screen.getByLabelText('按模型自动换形象') as HTMLInputElement
-    // The host omits the field when it is at its default, which is ON.
-    expect(toggle.checked).toBe(true)
+    expect(toggle.checked).toBe(false)
     fireEvent.click(toggle)
     await screen.findByText('已保存')
-    expect(host.writes.at(-1)).toMatchObject({ perSessionModels: false })
+    expect(host.writes.at(-1)).toMatchObject({ perSessionModels: true })
   })
 
   it('only offers the fallback picker once per-model pets are off', async () => {
     const host = mockHost()
     render(<PlaybackSettings />)
     await screen.findByLabelText('斜率 k')
+    fireEvent.click(screen.getByLabelText('按模型自动换形象'))
     expect(screen.queryByLabelText('统一使用的形象')).toBeNull()
     fireEvent.click(screen.getByLabelText('按模型自动换形象'))
     const picker = await screen.findByLabelText('统一使用的形象') as HTMLSelectElement
+    await screen.findByRole('option', { name: 'Gemini' })
     // Falls back to the current selection until the registry list arrives.
     expect(picker.value).toBe('whale-girl-refined')
     fireEvent.change(picker, { target: { value: 'gemini' } })

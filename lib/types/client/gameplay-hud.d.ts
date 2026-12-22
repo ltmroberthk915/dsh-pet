@@ -20,7 +20,7 @@ import type { NS } from './locales.ts';
 export interface GameplayApi {
     touch: (zone?: string) => Promise<PetGameplayVerbResult>;
     setMode: (mode: string | null) => Promise<PetGameplayVerbResult>;
-    workTick: () => Promise<PetGameplayVerbResult>;
+    workTick: (tickMs?: number) => Promise<PetGameplayVerbResult>;
     buy: (item: string) => Promise<PetGameplayVerbResult>;
     /**
      * Persist the selected skin for the current pet (host-authoritative;

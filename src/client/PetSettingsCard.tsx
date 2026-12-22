@@ -45,6 +45,8 @@ export interface PetSettings {
 /** What the pet settings card renders. */
 export interface PetSettingsCardState extends CardShell {
   serviceStatus: PetServiceStatus
+  currentSessionId?: string
+  automatic?: boolean
   /** The aggregate shell has no Host settings form; pet selection uses its own persisted API. */
   petSelectionFallback: boolean
   /** Plugin master switch. */
@@ -83,7 +85,7 @@ interface PetChoice {
 
 /** Fetch the registry list (the same data the sprite renders from). */
 async function fetchPetChoices(): Promise<PetChoice[]> {
-  const list = await petJson<PetChoice[]>('/api/pet/pets')
+  const list = await petJson<PetChoice[]>('/api/pet/pets?summary=1')
   if (!Array.isArray(list) || !list.length || list.some(pet => typeof pet.id !== 'string' || typeof pet.displayName !== 'string')) {
     throw new Error('pet registry unavailable')
   }
@@ -94,16 +96,17 @@ async function fetchPetChoices(): Promise<PetChoice[]> {
 interface PetState {
   /** Selected registry id. */
   petId: string
+  automatic: boolean
   /** Whether the pet is currently rendered. */
   visible: boolean
 }
 
 /** Read the selection and visibility from the same persisted state the pet renders. */
 async function fetchPetState(): Promise<PetState> {
-  const body = await petJson<{ pet?: { id?: unknown }; display?: { visible?: unknown } }>('/api/pet/state')
+  const body = await petJson<{ selectedPetId?: string; pet?: { id?: unknown }; display?: { visible?: unknown; perSessionModels?: boolean } }>('/api/pet/state')
   if (typeof body.pet?.id !== 'string') throw new Error('pet state has no selected pet')
   // A Host without the display block predates the visibility switch; the pet shows.
-  return { petId: body.pet.id, visible: body.display?.visible !== false }
+  return { petId: body.selectedPetId ?? body.pet.id, automatic: body.display?.perSessionModels === true, visible: body.display?.visible !== false }
 }
 
 /** Bridges the 'pet' scope onto the card's staged form. */
@@ -116,6 +119,7 @@ export class PetSettingsCardController {
   private readonly petChoices: string[] = []
   private readonly petLabels = new Map<string, string>()
   private selectedPetId: string | undefined
+  private automatic = false
   private selectedVisible: boolean | undefined
   private stagedPetId: string | undefined
   private stagedVisible: boolean | undefined
@@ -150,7 +154,7 @@ export class PetSettingsCardController {
   }
 
   /** @param scope - the bound configuration form for the 'pet' entry. */
-  constructor(scope: ConfigForm<PetSettings>) {
+  constructor(scope: ConfigForm<PetSettings>, private readonly currentSessionId?: () => string | undefined) {
     this.form = new CardForm(scope, [
       booleanField('enabled'),
       booleanField('decorationEnabled'),
@@ -187,6 +191,7 @@ export class PetSettingsCardController {
     }
     if (state.status === 'fulfilled') {
       this.selectedPetId = state.value.petId
+      this.automatic = state.value.automatic
       this.selectedVisible = state.value.visible
       this.serviceStatus = choices.status === 'rejected' ? petServiceFailure(choices.reason) : 'ready'
     } else {
@@ -235,7 +240,7 @@ export class PetSettingsCardController {
         const result = await petJson<{ ok?: boolean; petId?: string }>('/api/pet/set-pet', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ petId }),
+          body: JSON.stringify({ petId, ...(this.automatic ? { fallback: true } : {}) }),
         })
         if (result.ok !== true || result.petId !== petId) {
           throw new Error('pet selection was not persisted')
@@ -267,6 +272,9 @@ export class PetSettingsCardController {
     const fallback = this.fallback()
     const shell = this.form.shell()
     const configuredPet = this.form.field('petId')
+    let currentSessionId: string | undefined
+    // The settings surface can mount while the session store is still loading.
+    try { currentSessionId = this.currentSessionId?.() } catch { /* refreshed on the next read */ }
     return {
       ...shell,
       ...(fallback ? {
@@ -281,6 +289,8 @@ export class PetSettingsCardController {
       } : {}),
       petSelectionFallback: fallback,
       serviceStatus: this.serviceStatus,
+      currentSessionId,
+      automatic: this.automatic,
       enabled: this.form.field('enabled'),
       decorationEnabled: this.form.field('decorationEnabled'),
       visible: fallback ? this.fallbackVisible() : this.form.field('visible'),
@@ -411,8 +421,8 @@ export function PetSettingsCard(props: PetSettingsCardProps) {
       />}
       <ChoiceField
         id="settings-pet-pet"
-        label={t('settings.pet')}
-        hint={t('settings.petHint')}
+        label={state.automatic ? '自动匹配时的备用宠物' : t('settings.pet')}
+        hint={state.automatic ? '模型无法匹配时使用这个形象。若希望所有对话始终显示它，请关闭下方的按模型自动换形象。' : t('settings.petHint')}
         inheritLabel={t('settings.inherit')}
         {...fieldProps}
         {...state.petId}
@@ -491,10 +501,11 @@ export type PetSettingsSectionProps =
 /** Render the pet settings card as a first-level settings page. */
 export function PetSettingsSection(props: PetSettingsSectionProps): ReactNode {
   const { t, usePetSettingsCard, save, discard, edit, resetField } = props
+  const selection = usePetSettingsCard(snapshot => snapshot)
   return (
     <ul className={sectionCss.sectionList}>
       <PetSettingsCard t={t} usePetSettingsCard={usePetSettingsCard} save={save} discard={discard} edit={edit} resetField={resetField} />
-      <li style={{ listStyle: "none" }}><PlaybackSettings /></li>
+      <li style={{ listStyle: "none" }}><PlaybackSettings hasPetPicker sessionId={selection.currentSessionId} choices={selection.petChoices} /></li>
     </ul>
   )
 }

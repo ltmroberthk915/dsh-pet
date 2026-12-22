@@ -1,5 +1,8 @@
 import { effectiveFps, playbackFrameDuration, retimeTracks } from '../animation.ts'
+import { OriginalMenu } from './OriginalMenu.tsx'
+import { agentWorking } from './work-motion.ts'
 import { sessionMotionPet } from '../animation-bindings.ts'
+import { compactAtlas } from './compact-atlas.generated.ts'
 import { createBlinkFilter } from './blink-frequency.ts'
 import { paletteAtlas, paletteFilter } from './palette.ts'
 import { companionFramePose, whaleFramePose } from './whale-stability.ts'
@@ -38,6 +41,8 @@ import { petHitEnvelope, envelopeClipPath, applyEnvelopeTrack } from './pet-hit-
 
 /** Props injected by the plugin apply body (store actions + locale). */
 export interface PetSpriteProps {
+  preparedUrl?: string
+  petChoices?: PetDefinition[]
   /** Latest host snapshot; null while loading. */
   snapshot: PetStateView | null
   /** The selected pet's registry definition (atlas URL + geometry + tracks). */
@@ -276,7 +281,46 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
   // Whichever bubble surface is currently rendered (feedback, the session
   // stack, or the legacy status bubble) — only one exists at a time.
   const bubbleRef = useRef<HTMLDivElement | null>(null)
-  const [imageReady, setImageReady] = useState(false)
+  const [loadedAtlas, setLoadedAtlas] = useState<string>()
+  const [original, setOriginal] = useState<number>()
+  const [clipUrl, setClipUrl] = useState<string>()
+  const [showClip, setShowClip] = useState(false)
+  const clipRef = useRef<HTMLVideoElement>(null)
+  const [clipFailure, setClipFailure] = useState(false)
+  const busy = agentWorking(snapshot)
+  useEffect(() => {
+    setOriginal(undefined)
+    setClipFailure(false)
+  }, [definition.id, snapshot?.sessionId, snapshot?.currentSessionId, busy, bubbleOnly])
+  useEffect(() => {
+    if (original === undefined || busy || bubbleOnly) return
+    const abort = new AbortController()
+    let url: string | undefined
+    void fetch('/api/pet/original/' + encodeURIComponent(definition.id) + '/' + original, { signal: abort.signal })
+      .then(res => { if (!res.ok) throw Error('No clip'); return res.blob() })
+      .then(blob => {
+        if (!abort.signal.aborted) { url = URL.createObjectURL(blob); setClipUrl(url) }
+      }).catch(() => {
+        if (!abort.signal.aborted) { setOriginal(undefined); setClipFailure(true) }
+      })
+    return () => {
+      abort.abort()
+      if (url) URL.revokeObjectURL(url)
+      setClipUrl(undefined)
+      setShowClip(false)
+    }
+  }, [original, busy, bubbleOnly, definition.id])
+  useLayoutEffect(() => {
+    const player = clipRef.current
+    if (!player) return
+    // A detached video can keep decoding until GC. Release the decoder and
+    // the last decoded surface synchronously on work, switch or cancellation.
+    return () => {
+      player.pause()
+      player.removeAttribute('src')
+      player.load()
+    }
+  }, [clipUrl, original, busy, bubbleOnly])
   const [hovered, setHovered] = useState(false)
   const [manualPanel, setManualPanel] = useState(false)
   const panelOpen = manualPanel || (display.hoverPanelEnabled === true && hovered)
@@ -298,6 +342,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
     setHovered(false)
     setManualPanel(false)
   }, [display.hoverPanelEnabled, bubbleOnly])
+  const previousMs = useRef(0)
   const frameRef = useRef<{ track: PetAnimation | null; index: number; elapsed: number }>({
     track: null,
     index: 0,
@@ -305,7 +350,11 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
   })
 
   const cell = definition.cell
-  const atlasUrl = paletteAtlas(definition.atlasUrl, definition.id, snapshot?.color)
+  const atlasUrl = paletteAtlas(definition.atlasUrl, definition.id, snapshot?.color, definition.compactPalettes)
+  const compact = definition.compactPalettes && atlasUrl !== definition.atlasUrl
+  const imageColumns = compact ? compactAtlas.columns : definition.columns
+  const imageRows = compact ? compactAtlas.rows : definition.atlasRows ?? definition.rows.length
+  const imageReady = props.preparedUrl === atlasUrl || loadedAtlas === atlasUrl
   const columns = definition.columns
   const rows = definition.rows
   const stabilizeWhale = props.visual === undefined && cell.width === 192 && (
@@ -314,10 +363,10 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
   const phase = snapshot?.phase ?? 'idle'
   const baseAnimation = snapshot?.animation ?? 'idle'
   const waveKey = !sessionMotionPet(definition.id, definition.frames2d?.tracks as Record<string, unknown> | undefined) ? undefined
-    : feedback?.kind === 'pet' ? 'pet:' + feedback.at : snapshot?.waveKey
+    : snapshot?.waveKey ?? (feedback?.kind === 'pet' ? 'pet:' + feedback.at : undefined)
   const [wave, setWave] = useState<string | undefined>()
   const seenWaves = useRef(new Set<string>())
-  const waveBlocked = snapshot?.generation !== undefined || phase === 'failed' || phase === 'done'
+  const waveBlocked = busy && (snapshot?.generation !== undefined || !snapshot?.waveKey)
   useEffect(() => {
     const seen = waveKey !== undefined && seenWaves.current.has(waveKey)
     if (waveKey !== undefined) {
@@ -372,7 +421,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
   // custom visual (pet-center M3) replaces the atlas entirely.
   useEffect(() => {
     if (bubbleOnly || props.visual !== undefined) return
-    setImageReady(false)
+    if (props.preparedUrl === atlasUrl) return
     let cancelled = false
     let retryTimer: ReturnType<typeof setTimeout> | undefined
     let attempt = 0
@@ -383,7 +432,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
       const img = new Image()
       activeImg = img
       img.onload = () => {
-        if (!cancelled) setImageReady(true)
+        if (!cancelled) setLoadedAtlas(atlasUrl)
       }
       img.onerror = () => {
         if (cancelled) return
@@ -406,7 +455,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
         activeImg.onerror = null
       }
     }
-  }, [atlasUrl, props.visual, bubbleOnly])
+  }, [atlasUrl, props.visual, props.preparedUrl, bubbleOnly])
 
   // Frame loop: advance the current track and write background-position.
   // Offsets must be in SCALED coordinates (background-position applies to the
@@ -418,7 +467,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
   const scaleRef = useRef(spriteScale)
   scaleRef.current = spriteScale
   const blinkFrame = useMemo(() => createBlinkFilter(definition.id, columns), [definition.id, columns])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (bubbleOnly || props.visual !== undefined) return
     const reduceMotion = typeof window !== 'undefined'
       && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true
@@ -443,8 +492,15 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
     // Paint one static sprite frame up front either way, so the pet is never
     // blank while the loop heat-up runs.
     // A footer-rate update changes frame duration, not the current frame index.
-    if (frameRef.current.track !== leadAnimation) frameRef.current = { track: leadAnimation, index: 0, elapsed: 0 }
-    frameRef.current.index = Math.min(frameRef.current.index, track.frames.length - 1)
+    const turning = definition.id === 'blue-whale-business' && leadAnimation.startsWith('running-')
+      && frameRef.current.track?.startsWith('running-')
+    if (frameRef.current.track !== leadAnimation && !turning) frameRef.current = { track: leadAnimation, index: 0, elapsed: 0 }
+    const current = frameRef.current
+    current.track = leadAnimation
+    current.index = Math.min(current.index, track.frames.length - 1)
+    const firstDuration = track.durations[current.index] ?? 100
+    if (previousMs.current > 0) current.elapsed *= firstDuration / previousMs.current
+    previousMs.current = firstDuration
     const leadCol = blinkFrame(leadAnimation, track.frames[frameRef.current.index]!)
     const lead = framePosition(cell, row, leadCol, scaleRef.current)
     let lastPosStr = lead.x + 'px ' + lead.y + 'px'
@@ -457,9 +513,24 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
       if (!stabilizeWhale || !upper || !frame || !legs) return
       const pose = definition.id === 'whale-girl-refined' ? whaleFramePose(action, column, columns)
         : companionFramePose(definition.id, action, column)
-      frame.style.backgroundPosition = pos
-      frame.style.transformOrigin = `${84 / 192 * 100}% ${pose.pivotY / 208 * 100}%`
-      frame.style.transform = `translate(${Math.round(pose.offsetX * scaleRef.current)}px, ${Math.round(pose.offsetY * scaleRef.current)}px) scale(${pose.scale})`
+      // Keep logical poses, timings and hit regions even when two drawings
+      // occupy the same packed slot.
+      const slot = compact ? compactAtlas.frames[rowOfTrack(action)]?.[column] : undefined
+      if (slot !== undefined && slot >= 0) {
+        const point = framePosition(cell, Math.floor(slot / compactAtlas.columns), slot % compactAtlas.columns, scaleRef.current)
+        frame.style.backgroundPosition = point.x + 'px ' + point.y + 'px'
+      } else frame.style.backgroundPosition = pos
+      if (definition.id === 'blue-whale-business') {
+        // Subpixel offsets matter at 118 px. Rounding each source pose to
+        // whole CSS pixels would re-introduce visible one-pixel vibration.
+        frame.style.transformOrigin = '50% 50%'
+        frame.style.transform = `translate(${pose.offsetX * scaleRef.current}px,${pose.offsetY * scaleRef.current}px) rotate(${pose.angle}deg) scale(${pose.scale})`
+        frame.style.filter = Math.abs(pose.brightness - 1) > .01 ? `brightness(${pose.brightness})` : ''
+      } else {
+        frame.style.filter = ''
+        frame.style.transformOrigin = `${84 / 192 * 100}% ${pose.pivotY / 208 * 100}%`
+        frame.style.transform = `translate(${Math.round(pose.offsetX * scaleRef.current)}px, ${Math.round(pose.offsetY * scaleRef.current)}px) scale(${pose.scale})`
+      }
       // Cut out only the legs; the tail keeps moving outside this rectangle.
       upper.style.clipPath = pose.planted
         ? `polygon(0 0,100% 0,100% 100%,${109 / 192 * 100}% 100%,${109 / 192 * 100}% ${170 / 208 * 100}%,${59 / 192 * 100}% ${170 / 208 * 100}%,${59 / 192 * 100}% 100%,0 100%)`
@@ -474,10 +545,17 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
     let frameTimer: ReturnType<typeof setTimeout> | undefined
     let last = performance.now()
     let sequenceElapsed = 0
-    // Sleep until the next actual sprite frame. One rAF aligns the paint with
-    // the display; idle no longer wakes the renderer on every monitor refresh.
+    // Chromium can reduce rAF to one callback per second in occluded
+    // transparent windows even when timer throttling is disabled. Use the
+    // same elapsed-time scheduling as frames2d in the independent window.
+    const independent = !!window.dshPetOverlay
+    const paintInterval = 1000 / (snapshot?.primary === false ? 24 : 60)
     const schedule = (remaining: number): void => {
       if (frameTimer !== undefined) clearTimeout(frameTimer)
+      if (independent) {
+        frameTimer = setTimeout(() => tick(performance.now()), Math.max(paintInterval, Math.ceil(remaining)))
+        return
+      }
       if (remaining <= 32) { raf = requestAnimationFrame(tick); return }
       frameTimer = setTimeout(() => { raf = requestAnimationFrame(tick) }, remaining)
     }
@@ -518,6 +596,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
         else if (track.loop) st.index = 0
         else { st.elapsed = 0; break }
       }
+      previousMs.current = track.durations[st.index] ?? 100
       const col = blinkFrame(animation, track.frames[st.index]!)
       const pos = framePosition(cell, row, col, scaleRef.current)
       const posStr = pos.x + 'px ' + pos.y + 'px'
@@ -527,9 +606,16 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
       }
       if (track.loop || st.index < maxIndex) schedule(Math.max(1, track.durations[st.index]! - st.elapsed))
     }
-    raf = requestAnimationFrame(tick)
-    return () => { cancelAnimationFrame(raf); if (frameTimer !== undefined) clearTimeout(frameTimer) }
-  }, [animation, phase, cell, columns, rows, tracks, sequences, props.visual, blinkFrame, stabilizeWhale, spriteScale, definition.id, bubbleOnly])
+    if (independent) schedule(timeline?.nextFrameIn(0) ?? firstDuration - current.elapsed)
+    else raf = requestAnimationFrame(tick)
+    return () => {
+      // Account for time spent asleep when a rate update cancels the next
+      // paint. A rapid succession of footer updates cannot freeze a slow run.
+      current.elapsed += Math.max(0, performance.now() - last)
+      cancelAnimationFrame(raf)
+      if (frameTimer !== undefined) clearTimeout(frameTimer)
+    }
+  }, [animation, phase, cell, columns, rows, tracks, sequences, props.visual, blinkFrame, stabilizeWhale, spriteScale, definition.id, bubbleOnly, snapshot?.primary, compact])
 
   // Auto-clear the feedback bubble after its CSS animation. The callback
   // rides a ref so re-renders never reset the timer: the 2s poll rebuilds
@@ -564,6 +650,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
       const control = e.target.closest('button,input,select,textarea,[data-pet-care-panel]')
       if (control && !control.hasAttribute('data-pet-status-entry')) return
     }
+    setOriginal(undefined)
     window.dshPetOverlay?.drag('start')
     endWalk(false)
     e.preventDefault()
@@ -789,7 +876,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
     updatePanelPlacement()
     window.addEventListener('resize', updatePanelPlacement)
     return () => window.removeEventListener('resize', updatePanelPlacement)
-  }, [panelOpen, pos.right, pos.bottom, display.size, bubblePresent, sessionBubbles.length, stackOpen, feedback, bubbleOnly])
+  }, [panelOpen, pos.right, pos.bottom, display.size, bubblePresent, sessionBubbles.length, stackOpen, feedback, bubbleOnly, original, clipFailure])
 
   const float = (
     <div
@@ -835,17 +922,19 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
           ref={spriteRef}
           className={styles.sprite}
           data-dsh-pet-animation={animation}
+          data-dsh-character={definition.id}
           data-dsh-pet-hit={hitEnvelope?.id}
           data-dsh-pet-hit-flip={facingRight ? 'true' : undefined}
           style={{
             width: spriteWidth,
             height: spriteHeight,
             position: 'relative',
+            opacity: showClip && !busy && original !== undefined ? 0 : undefined,
             clipPath: hitEnvelope === undefined ? undefined : envelopeClipPath(hitEnvelope),
             ...(props.visual === undefined
               ? {
                   backgroundImage: imageReady && !stabilizeWhale ? 'url(' + atlasUrl + ')' : undefined,
-                  backgroundSize: (cell.width * columns * spriteScale) + 'px ' + (cell.height * (definition.atlasRows ?? rows.length) * spriteScale) + 'px',
+                  backgroundSize: (cell.width * imageColumns * spriteScale) + 'px ' + (cell.height * imageRows * spriteScale) + 'px',
                   backgroundRepeat: 'no-repeat',
                   backgroundPosition: '0 0',
                 }
@@ -875,7 +964,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
               <div ref={whaleFrameRef} data-dsh-pet-registered-frame="true" style={{
                 position: 'absolute', inset: 0,
                 backgroundImage: imageReady ? 'url(' + atlasUrl + ')' : undefined,
-                backgroundSize: `${cell.width * columns * spriteScale}px ${cell.height * (definition.atlasRows ?? rows.length) * spriteScale}px`,
+                backgroundSize: `${cell.width * imageColumns * spriteScale}px ${cell.height * imageRows * spriteScale}px`,
                 backgroundRepeat: 'no-repeat',
               }} />
             </div>
@@ -883,12 +972,17 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
               position: 'absolute', inset: 0, pointerEvents: 'none',
               clipPath: `inset(${170 / 208 * 100}% ${83 / 192 * 100}% 0 ${59 / 192 * 100}%)`,
               backgroundImage: imageReady ? 'url(' + atlasUrl + ')' : undefined,
-              backgroundSize: `${cell.width * columns * spriteScale}px ${cell.height * (definition.atlasRows ?? rows.length) * spriteScale}px`,
+              backgroundSize: `${cell.width * imageColumns * spriteScale}px ${cell.height * imageRows * spriteScale}px`,
               backgroundRepeat: 'no-repeat', backgroundPosition: '0 0',
             }} />
           </>}
           {props.visual}
         </div>
+        {clipUrl && original !== undefined && !busy && <video ref={clipRef} key={clipUrl} muted autoPlay playsInline src={clipUrl}
+          data-dsh-original={original} onPlaying={() => setShowClip(true)}
+          onEnded={() => setOriginal(undefined)} onError={() => { setOriginal(undefined); setClipFailure(true) }}
+          style={{ position: 'absolute', left: '50%', bottom: 0, height: '104.65%', width: 'auto',
+            maxWidth: 'none', transform: 'translateX(-50%)', pointerEvents: 'none', opacity: showClip ? 1 : 0 }} />}
       </div>}
       {!bubbleOnly && props.hud}
       {allowBubbles && feedback !== null && (
@@ -1006,6 +1100,12 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
               <span className={styles.statTreats}>{panelStat('treats', 'pet.treats', { n: snapshot?.treats.stocked ?? 0 })}</span>
               <span className={styles.statPoints}>{panelStat('points', 'pet.points', { points: snapshot?.affinity.points ?? 0 })}</span>
             </div>
+            {snapshot && <OriginalMenu snapshot={snapshot} pets={props.petChoices ?? []} busy={busy}
+              onSelect={index => { setClipFailure(false); setOriginal(index) }} />}
+            {original !== undefined && !busy && <button type="button" className={styles.action}
+              onClick={() => setOriginal(undefined)}>停止播放</button>}
+            {clipFailure && <span role="status">原片无法播放，请检查动作扩展包</span>}
+            {original !== undefined && <button type="button" className={styles.action} onClick={() => setOriginal(undefined)}>停止点播</button>}
             <div className={styles.actions}>
               {panelShows('feed') && (
                 <button type="button" className={styles.action} onClick={props.onFeed}>

@@ -1,4 +1,5 @@
 import { animationFps, animationMode, optionalFps, tickSlope, tickIntercept, MIN_TICK_SLOPE, MAX_TICK_SLOPE, MIN_TICK_INTERCEPT, MAX_TICK_INTERCEPT, footerTokensPerSecond, type AnimationMode } from './animation.ts'
+import { signalMotion } from './motion-events.ts'
 import { boundAnimation } from './animation-bindings.ts'
 /**
  * Pet host service — the `pet.*` RPC domain. A composition facade: it wires
@@ -42,8 +43,10 @@ import {
   PET_NAME_MAX_LENGTH,
   loadPetPersist,
   petHomeDir,
+  playbackConfig,
   savePetPersist,
   type PetDisplayConfig,
+  type PlaybackConfig,
 } from './persist.ts'
 import {
   DEFAULT_DECORATION_ID,
@@ -52,6 +55,7 @@ import {
   petEntryView,
   petPackageRoot,
   type PetDefinition,
+  type PetEntry,
   type PetManifest,
   type PetRegistry,
   type PetRegistryDiagnostic,
@@ -173,8 +177,20 @@ export interface PetSessionView {
 /** Hard cap on simultaneously displayed session bubbles (most recent first). */
 export const MAX_SESSION_BUBBLES = 12
 
+interface WorkTiming {
+  animationStartedAt?: number
+  toolKind?: PetStateSnapshot['toolKind']
+}
+type PetSource = 'fixed' | 'session' | 'model' | 'fallback'
+
 /** One live conversation (or the sole main-window idle companion). */
-export interface PetCompanionView extends PetMotion {
+export interface PetCompanionView extends PetMotion, WorkTiming {
+  pet?: PetStateView['pet']
+  petSource?: PetSource
+  name?: string
+  skin?: string
+  gameplay?: PetGameplayStateView
+  playback?: PlaybackConfig
   sessionId: string
   primary: boolean
   /**
@@ -202,7 +218,10 @@ export interface PetCompanionView extends PetMotion {
 }
 
 /** Snapshot returned by `pet.state`. */
-export interface PetStateView extends PetMotion {
+export interface PetStateView extends PetMotion, WorkTiming {
+  selectedPetId?: string
+  selectedDisplay?: PetDisplayConfig
+  petSource?: PetSource
   desktop?: DesktopStatus
   primary?: boolean
   awaitingView?: number
@@ -367,6 +386,7 @@ export class PetService extends Service {
    * records are pruned above 128; live conversations are never evicted by
    * the legacy bubble-stack cap. Disposed sessions are removed immediately.
    */
+  private readonly sessionById = new Map<string, Session>()
   private readonly sessionActivity = new Map<Session, SessionActivity>()
   private activityRevision = 0
   /**
@@ -483,6 +503,16 @@ export class PetService extends Service {
     return { ok: true, keep, sessions: this.keptSessions() }
   }
 
+  /** An empty id restores automatic matching while preserving the conversation's keep state. */
+  async setSessionPet(sessionId: string, petId: string) {
+    if (!sessionId || sessionId.length > 200 || (petId && !this.registry.byId(petId))) throw new Error('invalid-session-pet')
+    if (this.ledger.setSessionPet(sessionId, petId)) {
+      this.flush()
+      signalMotion()
+    }
+    return { ok: true, sessionId, petId }
+  }
+
   /** The persisted kept conversation ids (read-only view). */
   keptSessions(): string[] {
     return [...(this.ledger.snapshot.keptSessions ?? [])]
@@ -513,8 +543,14 @@ export class PetService extends Service {
   }
 
   /** RPC: the registry entries the browser half renders and selects from. */
-  async pets(): Promise<PetDefinition[]> {
-    return this.registry.entries.map(entry => petEntryView(entry, this.registry.globalVoice))
+  async pets(id?: string, summary = false): Promise<PetDefinition[]> {
+    const entries = id === undefined ? this.registry.entries : this.registry.entries.filter(entry => entry.id === id)
+    return entries.map(entry => {
+      const pet = petEntryView(entry, this.registry.globalVoice)
+      if (!summary || pet.renderer !== 'frames2d') return pet
+      const { frames2d, gameplay, ...small } = pet
+      return small
+    })
   }
 
   /** The loaded registry (the asset routes serve its entries). */
@@ -555,14 +591,19 @@ export class PetService extends Service {
   }
 
   /** RPC: switch the selected pet (persisted, settings document mirrored). */
-  async setPetId(petId: string): Promise<{ ok: true; petId: string } | { ok: false; error: string }> {
+  async setPetId(petId: string, fallback = false): Promise<{ ok: true; petId: string } | { ok: false; error: string }> {
     const entry = this.registry.byId(petId)
     if (entry === undefined) return { ok: false, error: 'unknown-pet' }
     this.ledger.setPetId(entry.id)
+    if (!fallback) this.ledger.setDisplay({ ...this.display(), perSessionModels: false }, true)
     const voiceRemarks = mergeVoicePacks(this.registry.globalVoice, entry.voice)?.remarks
     this.ledger.setRemarks(entry.remarks, voiceRemarks)
     this.flush()
-    this.syncSettingsFromPet()
+    this.syncSettingsFromPet({
+      petId: entry.id, perSessionModels: this.display().perSessionModels,
+      ...(this.display().sharedPlayback === false ? playbackConfig(this.display()) : {}),
+    })
+    signalMotion()
     return { ok: true, petId: entry.id }
   }
 
@@ -604,7 +645,10 @@ export class PetService extends Service {
             return
           }
 
-          if (event.type === 'request/context') this.assignSessionColor(session)
+          if (event.type === 'request/context') {
+            this.assignSessionPet(session)
+            this.assignSessionColor(session)
+          }
           const transition = projectOfficialEvent(event, runtime)
           if (transition === undefined) return
           runtime.officialEventsSeen = true
@@ -624,7 +668,11 @@ export class PetService extends Service {
           this.applyActivity(session, transition.input, transition.whisper)
         }),
         this.ctx.on('session/disposed', (session: Session) => {
-          this.ledger.forgetSession(String(session.id))
+          const id = String(session.id)
+          if (this.sessionById.get(id) === session) this.sessionById.delete(id)
+          this.ledger.forgetSession(id)
+          const pinned = this.ledger.setSessionPet(id, '')
+          if (this.ledger.setSessionPet(id, '', 'matchedPets') || pinned) this.flush()
           // A removed conversation has no pet to keep; dropping the flag keeps a
           // deleted session from leaving a synthesized ghost pet behind.
           if (this.ledger.snapshot.keptSessions?.includes(String(session.id))) {
@@ -656,6 +704,7 @@ export class PetService extends Service {
   private resetActivity(): void {
     this.displaySession = undefined
     this.sessionActivity.clear()
+    this.sessionById.clear()
     this.machine.onSessionDisposed()
   }
 
@@ -671,6 +720,7 @@ export class PetService extends Service {
         revision: 0,
       }
       this.sessionActivity.set(session, activity)
+      this.sessionById.set(String(session.id), session)
     }
     return activity
   }
@@ -685,6 +735,11 @@ export class PetService extends Service {
     this.assignSessionColor(session)
     activity.revision = ++this.activityRevision
     if (!['idle', 'done', 'failed'].includes(input.phase)) activity.retainUntilViewed = true
+    const previous = activity.lastInput
+    const changed = previous?.phase !== input.phase || previous.generation !== input.generation
+      || previous.toolKind !== input.toolKind || previous.toolCategory !== input.toolCategory
+      || previous.waveKey !== input.waveKey || previous.workCue !== input.workCue
+    if (!previous) this.assignSessionPet(session)
     activity.lastInput = input
     if (whisper !== undefined) activity.whisper = { text: whisper, at: Date.now() }
     activity.machine.onActivityStatus(input)
@@ -697,13 +752,14 @@ export class PetService extends Service {
     // Never evict a live conversation just because another one starts.
     if (this.sessionActivity.size > 128) {
       for (const [candidate, record] of this.sessionActivity) {
-        if (candidate !== session && !record.retainUntilViewed && record.machine.render().animation === 'idle') this.sessionActivity.delete(candidate)
+        if (candidate !== session && !record.retainUntilViewed && record.machine.render().animation === 'idle') { this.sessionActivity.delete(candidate); this.sessionById.delete(String(candidate.id)) }
         if (this.sessionActivity.size <= 128) break
       }
     }
     this.displaySession = session
     this.machine.onActivityStatus(input)
     this.machine.onSessionActive()
+    if (changed) signalMotion()
   }
 
   /** RPC: pet or feed the pet. */
@@ -721,13 +777,12 @@ export class PetService extends Service {
    * ---------------------------------------------------------------- */
 
   /** The active pet's gameplay block, if it declares one. */
-  private gameplayDef(): PetGameplayManifest | undefined {
-    return this.activeEntry().gameplay
+  private gameplayDef(targetId = this.selectedPetId()): PetGameplayManifest | undefined {
+    return this.registry.byId(targetId)?.gameplay
   }
 
   /** The persisted (or fresh) gameplay state of the selected pet. */
-  private gameplayState(def: PetGameplayManifest, now: number): { petId: string; state: PetGameplayState } {
-    const petId = this.selectedPetId()
+  private gameplayState(def: PetGameplayManifest, now: number, petId = this.selectedPetId()): { petId: string; state: PetGameplayState } {
     const stored = this.ledger.snapshot.gameplay[petId]
     return {
       petId,
@@ -743,7 +798,7 @@ export class PetService extends Service {
   }
 
   /** Display view of one gameplay state (rounded stats; treats ride the shared treat ledger). */
-  private gameplayViewOf(state: PetGameplayState): PetGameplayStateView {
+  private gameplayViewOf(state: PetGameplayState, def: PetGameplayManifest): PetGameplayStateView {
     const stats: Record<string, number> = {}
     for (const [name, value] of Object.entries(state.stats)) stats[name] = Math.round(value)
     // A persisted mode the manifest no longer declares (a pet.json edit after
@@ -751,7 +806,6 @@ export class PetService extends Service {
     // latch a mode it cannot resolve: the mode chip prints a raw i18n key, and
     // the client's roam roll — suppressed while any mode is active — would
     // never fire again.
-    const def = this.gameplayDef()
     const mode = state.mode !== null && def !== undefined && !isDeclaredMode(def, state.mode) ? null : state.mode
     return { stats, mode }
   }
@@ -778,11 +832,11 @@ export class PetService extends Service {
    * RPC: a touch on the pet. 'zone' names a touch zone (roll a branch);
    * omitted means a plain click while a touch animation holds (clickBoost).
    */
-  async gameplayTouch(zone?: string): Promise<PetGameplayVerbResult> {
-    const def = this.gameplayDef()
+  async gameplayTouch(zone?: string, targetId = this.selectedPetId()): Promise<PetGameplayVerbResult> {
+    const def = this.gameplayDef(targetId)
     if (def === undefined) return { ok: false, error: 'no-gameplay' }
     const now = Date.now()
-    const { petId, state } = this.gameplayState(def, now)
+    const { petId, state } = this.gameplayState(def, now, targetId)
     settleGameplay(state, def, now, { sessionActive: this.machine.render().sessionActive })
     if (zone === undefined) {
       const boost = def.touch?.clickBoost
@@ -791,7 +845,7 @@ export class PetService extends Service {
       if (amount > 0) applyGameplayEffects(state, def, [{ stat: boost.stat, amount }])
       this.drainGameplayTreats(state)
       this.commitGameplay(petId, state)
-      return { ok: true, hit: false, view: this.gameplayViewOf(state) }
+      return { ok: true, hit: false, view: this.gameplayViewOf(state, def) }
     }
     const target = def.touch?.zones.find(entry => entry.name === zone)
     if (target === undefined) return { ok: false, error: 'unknown-zone' }
@@ -799,7 +853,7 @@ export class PetService extends Service {
     if (branch === undefined) {
       this.drainGameplayTreats(state)
       this.commitGameplay(petId, state)
-      return { ok: true, hit: false, view: this.gameplayViewOf(state) }
+      return { ok: true, hit: false, view: this.gameplayViewOf(state, def) }
     }
     if (branch.effects !== undefined) applyGameplayEffects(state, def, branch.effects)
     const phrase = branch.phrases !== undefined && branch.phrases.length > 0
@@ -813,7 +867,7 @@ export class PetService extends Service {
       ...(branch.state === undefined ? {} : { state: branch.state }),
       ...(branch.stateMs === undefined ? {} : { stateMs: branch.stateMs }),
       ...(phrase === undefined ? {} : { phrase }),
-      view: this.gameplayViewOf(state),
+      view: this.gameplayViewOf(state, def),
     }
   }
 
@@ -822,14 +876,14 @@ export class PetService extends Service {
    * manifest declares is accepted: 'work', 'sleep', or one of the extra
    * 'modes' entries (a bath, a play session…).
    */
-  async gameplaySetMode(mode: string | null): Promise<PetGameplayVerbResult> {
-    const def = this.gameplayDef()
+  async gameplaySetMode(mode: string | null, targetId = this.selectedPetId()): Promise<PetGameplayVerbResult> {
+    const def = this.gameplayDef(targetId)
     if (def === undefined) return { ok: false, error: 'no-gameplay' }
     if (mode === 'work' && def.work === undefined) return { ok: false, error: 'no-work' }
     if (mode === 'sleep' && def.sleep === undefined) return { ok: false, error: 'no-sleep' }
     if (mode !== null && !isDeclaredMode(def, mode)) return { ok: false, error: 'unknown-mode' }
     const now = Date.now()
-    const { petId, state } = this.gameplayState(def, now)
+    const { petId, state } = this.gameplayState(def, now, targetId)
     settleGameplay(state, def, now, { sessionActive: this.machine.render().sessionActive })
     // Switching modes restarts the restore cadence: a leftover carry from the
     // previous mode must not advance the new mode's first tick.
@@ -837,15 +891,15 @@ export class PetService extends Service {
     state.mode = mode
     this.drainGameplayTreats(state)
     this.commitGameplay(petId, state)
-    return { ok: true, view: this.gameplayViewOf(state) }
+    return { ok: true, view: this.gameplayViewOf(state, def) }
   }
 
   /** RPC: one work-round adjudication (only while the work mode holds). */
-  async gameplayWorkTick(): Promise<PetGameplayVerbResult> {
-    const def = this.gameplayDef()
+  async gameplayWorkTick(targetId = this.selectedPetId()): Promise<PetGameplayVerbResult> {
+    const def = this.gameplayDef(targetId)
     if (def?.work === undefined) return { ok: false, error: 'no-work' }
     const now = Date.now()
-    const { petId, state } = this.gameplayState(def, now)
+    const { petId, state } = this.gameplayState(def, now, targetId)
     if (state.mode !== 'work') return { ok: false, error: 'not-working' }
     settleGameplay(state, def, now, { sessionActive: this.machine.render().sessionActive })
     const outcome = rollWorkOutcome(def.work, Math.random)
@@ -853,17 +907,17 @@ export class PetService extends Service {
     if (effects !== undefined) applyGameplayEffects(state, def, effects)
     this.drainGameplayTreats(state)
     this.commitGameplay(petId, state)
-    return { ok: true, outcome, view: this.gameplayViewOf(state) }
+    return { ok: true, outcome, view: this.gameplayViewOf(state, def) }
   }
 
   /** RPC: buy one shop item (effects, currency swap, or a lottery draw). */
-  async gameplayBuy(itemId: string): Promise<PetGameplayVerbResult> {
-    const def = this.gameplayDef()
+  async gameplayBuy(itemId: string, targetId = this.selectedPetId()): Promise<PetGameplayVerbResult> {
+    const def = this.gameplayDef(targetId)
     if (def === undefined) return { ok: false, error: 'no-gameplay' }
     const item = def.shop?.items.find(entry => entry.id === itemId)
     if (item === undefined) return { ok: false, error: 'unknown-item' }
     const now = Date.now()
-    const { petId, state } = this.gameplayState(def, now)
+    const { petId, state } = this.gameplayState(def, now, targetId)
     settleGameplay(state, def, now, { sessionActive: this.machine.render().sessionActive })
     // The unified currency is the shared treat ledger (wallet removed): shop
     // prices and prizes ride the same balance the panel shows and feeding
@@ -871,7 +925,7 @@ export class PetService extends Service {
     const treats = item.currency === GAMEPLAY_TREATS_CURRENCY
     const balance = treats ? this.ledger.snapshot.treats.treats : (state.currencies[item.currency] ?? 0)
     if (balance < item.price) {
-      return { ok: false, error: 'insufficient-funds', view: this.gameplayViewOf(state) }
+      return { ok: false, error: 'insufficient-funds', view: this.gameplayViewOf(state, def) }
     }
     if (treats) this.ledger.spendTreats(item.price)
     else state.currencies[item.currency] = balance - item.price
@@ -887,14 +941,14 @@ export class PetService extends Service {
     }
     this.drainGameplayTreats(state)
     this.commitGameplay(petId, state)
-    return { ok: true, ...(prize === undefined ? {} : { prize }), view: this.gameplayViewOf(state) }
+    return { ok: true, ...(prize === undefined ? {} : { prize }), view: this.gameplayViewOf(state, def) }
   }
 
   /** RPC: show or hide the pet. */
   async setVisible(visible: boolean): Promise<{ ok: true; display: PetDisplayConfig }> {
     this.ledger.setDisplay({ ...this.ledger.snapshot.display, visible })
     this.flush()
-    this.syncSettingsFromPet()
+    this.syncSettingsFromPet({ visible })
     return { ok: true, display: this.ledger.snapshot.display }
   }
 
@@ -936,10 +990,11 @@ export class PetService extends Service {
       if (['animationRunFpsLimit', 'animationActionFps', 'animationRunFpsCeiling', 'animationRunFpsFloor'].includes(key) && value !== 0 && (value as number) < 1) throw new Error('invalid-' + key)
       if (key === 'animationTickSlope' && ((value as number) < MIN_TICK_SLOPE || (value as number) > MAX_TICK_SLOPE)) throw new Error('invalid-animationTickSlope')
       if (key === 'animationTickIntercept' && ((value as number) < MIN_TICK_INTERCEPT || (value as number) > MAX_TICK_INTERCEPT)) throw new Error('invalid-animationTickIntercept')
-      if (['visible', 'desktopEnabled', 'multiPetEnabled', 'perSessionModels', 'bubbleOnly', 'hoverPanelEnabled'].includes(key) && typeof value !== 'boolean') throw new Error('invalid-' + key)
+      if (['visible', 'desktopEnabled', 'multiPetEnabled', 'perSessionModels', 'sharedPlayback', 'companionMode', 'bubbleOnly', 'hoverPanelEnabled'].includes(key) && typeof value !== 'boolean') throw new Error('invalid-' + key)
       if (key === 'animationMode' && !['fixed', 'native', 'tick'].includes(value as string)) throw new Error('invalid-animationMode')
     }
-    const next = { ...this.ledger.snapshot.display, ...patch }
+    const previous = this.ledger.snapshot.display
+    const next = { ...previous, ...patch }
     next.animationRunFpsLimit = optionalFps(next.animationRunFpsLimit)
     next.animationActionFps = optionalFps(next.animationActionFps)
     next.animationRunFpsCeiling = optionalFps(next.animationRunFpsCeiling)
@@ -957,9 +1012,15 @@ export class PetService extends Service {
     next.right = Math.round(Math.min(DISPLAY_INSET_MAX, Math.max(0, next.right)))
     next.bottom = Math.round(Math.min(DISPLAY_INSET_MAX, Math.max(0, next.bottom)))
     next.bubbleScale = Math.min(BUBBLE_SCALE_MAX, Math.max(BUBBLE_SCALE_MIN, next.bubbleScale))
-    this.ledger.setDisplay(next)
+    this.ledger.setDisplay(next, patch.perSessionModels !== undefined)
     this.flush()
-    this.syncSettingsFromPet()
+    // Only mirror changed Host fields. A late position or FPS write must not
+    // re-select the character that happened to be active during that edit.
+    const fields = Object.entries(this.ledger.snapshot.display).filter(([key, value]) =>
+      key !== 'sharedPlayback' && key !== 'companionMode'
+      && (Object.hasOwn(patch, key) || previous[key as keyof PetDisplayConfig] !== value))
+    if (fields.length) this.syncSettingsFromPet(Object.fromEntries(fields))
+    signalMotion()
     return { ok: true, display: this.ledger.snapshot.display }
   }
 
@@ -989,7 +1050,7 @@ export class PetService extends Service {
     } else if (section.petId !== undefined) {
       // The stored selection names a pet the registry no longer has: keep the
       // current selection and repair the settings document.
-      this.syncSettingsFromPet()
+      this.syncSettingsFromPet({ petId: this.selectedPetId() })
     }
     const next = { ...this.ledger.snapshot.display }
     // A pet picker commit still carries the previous pet's form values.
@@ -1008,7 +1069,9 @@ export class PetService extends Service {
     }
     next.desktopEnabled = section.desktopEnabled ?? next.desktopEnabled ?? true
     next.multiPetEnabled = section.multiPetEnabled ?? next.multiPetEnabled ?? false
-    next.perSessionModels = section.perSessionModels ?? next.perSessionModels ?? true
+    // 1.7 mirrored its default true into both stores. Only a deliberate choice
+    // in the new picker enables automatic assignment, even on the very first poll.
+    next.perSessionModels = this.ledger.snapshot.modelSelectionConfirmed === true && next.perSessionModels === true
     next.bubbleOnly = section.bubbleOnly ?? next.bubbleOnly ?? false
     next.hoverPanelEnabled = section.hoverPanelEnabled ?? next.hoverPanelEnabled ?? false
     // Preserve the pet's own hide/show choice when the plugin master switch
@@ -1020,36 +1083,16 @@ export class PetService extends Service {
     next.bubbleScale = Math.min(BUBBLE_SCALE_MAX, Math.max(BUBBLE_SCALE_MIN, section.bubbleScale ?? next.bubbleScale))
     this.ledger.setDisplay(next)
     this.flush()
-    if (selectionChanged) this.syncSettingsFromPet()
+    if (selectionChanged && next.sharedPlayback === false) this.syncSettingsFromPet(playbackConfig(next))
+    signalMotion()
   }
 
   /** Mirror the persisted display config into the settings document (best-effort). */
-  private syncSettingsFromPet(): void {
+  private syncSettingsFromPet(patch: Partial<PetDisplayConfig> & { petId?: string }): void {
     const settings = this.ctx.get('settings', false) as { update(ns: string, patch: object): Promise<void> } | undefined
     if (settings === undefined) return
     const ns = this.settingsNamespaceProvider?.() ?? PET_SETTINGS_NAMESPACE
-    const snapshot = this.ledger.snapshot
-    void settings.update(ns, {
-      visible: snapshot.display.visible,
-      size: snapshot.display.size,
-      right: snapshot.display.right,
-      bottom: snapshot.display.bottom,
-      bubbleScale: snapshot.display.bubbleScale,
-      animationFps: snapshot.display.animationFps,
-      animationRunFpsLimit: snapshot.display.animationRunFpsLimit,
-      animationActionFps: snapshot.display.animationActionFps,
-      animationRunFpsCeiling: snapshot.display.animationRunFpsCeiling,
-      animationRunFpsFloor: snapshot.display.animationRunFpsFloor,
-      animationMode: snapshot.display.animationMode,
-      animationTickSlope: snapshot.display.animationTickSlope,
-      animationTickIntercept: snapshot.display.animationTickIntercept,
-      desktopEnabled: snapshot.display.desktopEnabled,
-      multiPetEnabled: snapshot.display.multiPetEnabled,
-      perSessionModels: snapshot.display.perSessionModels,
-      bubbleOnly: snapshot.display.bubbleOnly,
-      hoverPanelEnabled: snapshot.display.hoverPanelEnabled,
-      petId: snapshot.petId,
-    }).catch(() => {
+    void settings.update(ns, patch).catch(() => {
       // A settings write failure must not break the pet's own persistence.
     })
   }
@@ -1064,88 +1107,77 @@ export class PetService extends Service {
     if (this.ledger.rewardLegacyTurn(Date.now())) this.flush()
   }
 
+  /** Resolve the role once, before constructing either surface's view. */
+  private role(sessionId: string): { entry: PetEntry; source: PetSource } {
+    const { sessionPets, matchedPets, display } = this.ledger.snapshot
+    if (!display.perSessionModels) return { entry: this.activeEntry(), source: 'fixed' }
+    const lookup = (map?: Record<string, string>) => map && Object.hasOwn(map, sessionId)
+      ? this.registry.byId(map[sessionId]!) : undefined
+    const pin = lookup(sessionPets)
+    if (pin) return { entry: pin, source: 'session' }
+    const model = lookup(matchedPets)
+    return model ? { entry: model, source: 'model' } : { entry: this.activeEntry(), source: 'fallback' }
+  }
+
+  /** Always send the resolved identity, timing, animation and optional gameplay together. */
+  private companion(id: string, primary: boolean, state: PetStateSnapshot, activity?: SessionActivity) {
+    const { entry, source } = this.role(id)
+    const { playback, display, sharedMotion } = this.ledger.snapshot
+    const personal = display.sharedPlayback === false
+      ? (playback && Object.hasOwn(playback, entry.id) ? playback[entry.id] : sharedMotion) : undefined
+    const whisper = (entry.id !== 'whale-girl-refined' || (state.phase !== 'failed' && state.phase !== 'waiting' && state.toolCategory !== 'ask'))
+      && activity?.whisper && Date.now() - activity.whisper.at < WHISPER_TTL_MS ? activity.whisper.text : undefined
+    const def = entry.gameplay
+    let gameplay: PetGameplayStateView | undefined
+    if (def) {
+      const now = Date.now()
+      const copy = this.gameplayState(def, now, entry.id).state
+      settleGameplay(copy, def, now, { sessionActive: state.sessionActive })
+      gameplay = this.gameplayViewOf(copy, def)
+    }
+    return {
+      sessionId: id, primary,
+      pet: { id: entry.id, displayName: entry.displayName, description: entry.description },
+      name: this.petName(entry.id), skin: this.persistedSkin(entry), gameplay,
+      petSource: source, playback: personal,
+      ...(source === 'model' || source === 'session' ? { petId: entry.id } : {}),
+      ...(this.sessionById.get(id)?.header?.origin === 'subagent' ? { keepable: false } : {}),
+      phase: state.phase, generation: state.generation, waveKey: state.waveKey, toolCategory: state.toolCategory,
+      workCue: state.workCue, animationStartedAt: state.animationStartedAt, toolKind: state.toolKind,
+      animation: boundAnimation(entry.id, state, entry.frames2d?.tracks),
+      sessionActive: state.sessionActive, awaitingView: this.awaitingView(activity),
+      bubble: state.bubble, whisper, performance: this.footerPerformance(id),
+      color: this.sessionColor(id),
+    }
+  }
+
   private view(currentSessionId?: string): PetStateView {
-    const selected = currentSessionId === undefined ? this.displaySession
-      : [...this.sessionActivity.keys()].find(s => String(s.id) === currentSessionId)
+    const selected = currentSessionId === undefined ? this.displaySession : this.sessionById.get(currentSessionId)
+    const selectedId = currentSessionId ?? (selected ? String(selected.id) : '')
+    const activity = selected && this.sessionActivity.get(selected)
     const snapshot = currentSessionId === undefined ? this.machine.render()
-      : (selected && this.sessionActivity.get(selected)?.machine.render()) ?? new PetStateMachine(this.stateConfig).render()
-    const entry = this.activeEntry()
+      : activity?.machine.render() ?? new PetStateMachine(this.stateConfig).render()
+    const current = this.companion(selectedId, true, snapshot, activity)
     const companions: PetCompanionView[] = []
     if (this.ledger.snapshot.display.multiPetEnabled) {
-      for (const [session, activity] of this.sessionActivity) {
+      for (const [session, record] of this.sessionActivity) {
         const id = String(session.id)
-        if (session.header?.origin === 'subagent' && id !== currentSessionId) continue
-        const state = activity.machine.render()
-        // A kept conversation's main pet stays after its result was viewed and
-        // the user moved on; everything else retires as before. Subagent
-        // sessions never take the keep path (see sessionKept).
-        if (state.animation === 'idle' && !activity.retainUntilViewed && !this.sessionKept(session)) continue
-        const whisper = (entry.id !== 'whale-girl-refined' || (state.phase !== 'failed' && state.phase !== 'waiting' && state.toolCategory !== 'ask'))
-          && activity.whisper && Date.now() - activity.whisper.at < WHISPER_TTL_MS ? activity.whisper.text : undefined
-        // This conversation may render a different character than the global
-        // pick, so the motion binding has to consult ITS tracks, not the
-        // globally selected entry's.
-        const petId = this.sessionPetId(id)
-        const sessionTracks = petId === undefined ? entry.frames2d?.tracks : this.registry.byId(petId)?.frames2d?.tracks
-        companions.push({ sessionId: id, primary: id === currentSessionId,
-          ...(session.header?.origin === 'subagent' ? { keepable: false } : {}),
-          generation: state.generation, waveKey: state.waveKey, toolCategory: state.toolCategory,
-          awaitingView: this.awaitingView(activity),
-          animation: boundAnimation(petId ?? entry.id, state, sessionTracks as Record<string, unknown> | undefined),
-          phase: state.phase, sessionActive: true,
-          bubble: state.bubble, whisper, performance: this.footerPerformance(id),
-          color: this.sessionColor(id),
-          ...(petId === undefined ? {} : { petId }) })
+        if (session.header?.origin === 'subagent' && id !== selectedId) continue
+        const state = id === selectedId ? snapshot : record.machine.render()
+        if (state.animation === 'idle' && !record.retainUntilViewed && !this.sessionKept(session)) continue
+        companions.push(id === selectedId ? current : this.companion(id, false, state, record))
       }
-      // Finished background companions remain until explicitly viewed. A viewed
-      // idle session stays only while it owns the main window; leaving retires it.
-      //
-      // A kept conversation may have NO live activity record: it was idle across
-      // a Host restart, or simply cold when the keep was set. Its "专属宠物"
-      // must still exist, so synthesize the settled idle companion from the
-      // session's own color. It stays at the secondary size and takes the main
-      // size while that conversation is focused — exactly the existing
-      // primary/secondary rule, without inventing activity.
+      // A kept conversation can be cold after a restart. Its last confirmed
+      // assignment survives independently of the current conversation's pet.
       const present = new Set(companions.map(c => c.sessionId))
       for (const id of this.keptSessions()) {
-        if (present.has(id)) continue
-        const live = [...this.sessionActivity.keys()].find(session => String(session.id) === id)
-        // A live child agent keeps the ordinary show/hide path.
-        if (live?.header?.origin === 'subagent') continue
+        if (present.has(id) || this.sessionById.get(id)?.header?.origin === 'subagent') continue
         present.add(id)
-        const performance = this.footerPerformance(id)
-        const keptPetId = this.sessionPetId(id)
-        companions.push({
-          sessionId: id,
-          primary: id === currentSessionId,
-          animation: boundAnimation(keptPetId ?? entry.id, { animation: 'idle', phase: 'idle', sessionActive: false, animationStartedAt: 0 },
-            (keptPetId === undefined ? entry.frames2d?.tracks : this.registry.byId(keptPetId)?.frames2d?.tracks) as Record<string, unknown> | undefined),
-          phase: 'idle',
-          sessionActive: false,
-          ...(performance === undefined ? {} : { performance }),
-          color: this.sessionColor(id),
-          ...(keptPetId === undefined ? {} : { petId: keptPetId }),
-        })
+        companions.push(id === selectedId ? current : this.companion(id, false, {
+          animation: 'idle', phase: 'idle', sessionActive: false, animationStartedAt: 0,
+        }))
       }
-      if (!companions.some(c => c.primary)) {
-        // When the browser has not named a current session, the companion still
-        // stands for the session being displayed. Resolving against '' finds
-        // nothing, so the primary pet would fall back to the global pick while a
-        // secondary companion for the very same session drew the mapped
-        // character — the same conversation showing two different pets.
-        const primarySessionId = currentSessionId ?? (this.displaySession === undefined ? '' : String(this.displaySession.id))
-        const primaryPetId = this.sessionPetId(primarySessionId)
-        companions.unshift({
-          sessionId: currentSessionId ?? '', primary: true,
-          animation: boundAnimation(primaryPetId ?? entry.id, snapshot,
-            (primaryPetId === undefined ? entry.frames2d?.tracks : this.registry.byId(primaryPetId)?.frames2d?.tracks) as Record<string, unknown> | undefined),
-          phase: snapshot.phase,
-          generation: snapshot.generation, waveKey: snapshot.waveKey, toolCategory: snapshot.toolCategory,
-          bubble: snapshot.bubble, performance: this.footerPerformance(currentSessionId),
-          sessionActive: snapshot.sessionActive, color: this.sessionColor(currentSessionId ?? ''),
-          ...(primaryPetId === undefined ? {} : { petId: primaryPetId }),
-        })
-      }
+      if (!companions.some(c => c.primary)) companions.unshift(current)
     }
     // One bubble per concurrently active TOP-LEVEL session. The GUI's current
     // session leads the stack when reported (the browser half passes its
@@ -1155,14 +1187,18 @@ export class PetService extends Service {
     // Sessions whose own machine has settled (no bubble
     // copy) drop out, so a finished turn does not leave a stale bubble behind.
     const sessions: PetSessionView[] = []
-    for (const [session, activity] of [...this.sessionActivity.entries()].reverse()) {
-      if (currentSessionId !== undefined && String(session.id) !== currentSessionId) continue
+    // Focused requests need one bubble. Avoid copying and reversing the
+    // entire session history at the cadence of token and tool events.
+    const candidates = currentSessionId === undefined ? [...this.sessionActivity.entries()].reverse()
+      : selected && activity ? [[selected, activity] as const] : []
+    for (const [session, activity] of candidates) {
       if (sessions.length >= MAX_SESSION_BUBBLES) break
       if (session.header?.origin === 'subagent' && String(session.id) !== currentSessionId) continue
       const perSession = activity.machine.render()
       if (perSession.bubble === undefined) continue
       // Each session's whisper rides its own bubble while fresh; an expired
       // whisper simply stops appearing (the client's 2 s poll drops it).
+      const { entry } = this.role(String(session.id))
       const whisper = activity.whisper
       const freshWhisper = (entry.id !== 'whale-girl-refined' || (perSession.phase !== 'failed' && perSession.phase !== 'waiting' && perSession.toolCategory !== 'ask'))
         && whisper !== undefined && Date.now() - whisper.at < WHISPER_TTL_MS
@@ -1170,30 +1206,13 @@ export class PetService extends Service {
         : undefined
       sessions.push({
         sessionId: String(session.id),
-        animation: boundAnimation(entry.id, perSession),
+        animation: boundAnimation(entry.id, perSession, entry.frames2d?.tracks),
         bubble: perSession.bubble,
         phase: perSession.phase,
         ...(freshWhisper === undefined ? {} : { whisper: freshWhisper }),
       })
     }
-    // The browser half reports the session the user is currently on; that
-    // session's bubble leads the stack (its whisper then speaks on the
-    // collapsed single bubble). An unreported or absent session keeps the
-    // legacy most-recent-first order.
-    if (currentSessionId !== undefined) {
-      const index = sessions.findIndex(session => session.sessionId === currentSessionId)
-      if (index > 0) sessions.unshift(sessions.splice(index, 1)[0]!)
-    }
     const decoration = this.activeDecoration()
-    // Gameplay view: a read-only projection. The settle runs on a copy, so
-    // polling never writes pet.json (verbs settle and persist).
-    const gameplayDef = this.gameplayDef()
-    let gameplay: PetGameplayStateView | undefined
-    if (gameplayDef !== undefined) {
-      const { state } = this.gameplayState(gameplayDef, Date.now())
-      settleGameplay(state, gameplayDef, Date.now(), { sessionActive: snapshot.sessionActive })
-      gameplay = this.gameplayViewOf(state)
-    }
     // Read-only: the ledger settles on economic events only, never on a read,
     // so polling the state cannot trigger pet.json writes.
     // An expired announcement simply stops appearing (the client's 2 s poll
@@ -1201,10 +1220,11 @@ export class PetService extends Service {
     const announcement = this.announcement !== undefined && announcementFresh(this.announcement, Date.now())
       ? this.announcement
       : undefined
-    const skin = this.persistedSkin(entry)
     return {
-      animation: boundAnimation(entry.id, snapshot),
+      primary: true, selectedPetId: this.selectedPetId(), petSource: current.petSource,
+      animation: current.animation, animationStartedAt: current.animationStartedAt,
       generation: snapshot.generation, waveKey: snapshot.waveKey, toolCategory: snapshot.toolCategory,
+      workCue: snapshot.workCue, toolKind: snapshot.toolKind,
       ...(snapshot.bubble === undefined ? {} : { bubble: snapshot.bubble }),
       phase: snapshot.phase,
       sessionActive: snapshot.sessionActive,
@@ -1221,20 +1241,16 @@ export class PetService extends Service {
       ...(decoration === undefined ? {} : { decoration }),
       ...(announcement === undefined ? {} : { announcement }),
       affinity: this.ledger.affinityView(Date.now()),
-      performance: this.footerPerformance(currentSessionId),
-      display: { ...this.ledger.snapshot.display, visible: this.isEnabled() && this.ledger.snapshot.display.visible },
-      pet: {
-        id: entry.id,
-        displayName: entry.displayName,
-        description: entry.description,
-      },
-      name: this.petName(),
-      ...(skin === undefined ? {} : { skin }),
+      performance: current.performance,
+      display: { ...this.ledger.snapshot.display, ...current.playback, visible: this.isEnabled() && this.ledger.snapshot.display.visible },
+      ...(current.playback ? { selectedDisplay: this.display() } : {}),
+      pet: current.pet, name: current.name,
+      ...(current.skin ? { skin: current.skin } : {}),
       treats: {
         stocked: this.ledger.snapshot.treats.treats,
         max: this.ledger.treatMax,
       },
-      ...(gameplay === undefined ? {} : { gameplay }),
+      ...(current.gameplay === undefined ? {} : { gameplay: current.gameplay }),
     }
   }
 
@@ -1243,7 +1259,7 @@ export class PetService extends Service {
     try {
       const sessions = this.ctx.get('sessions', false) as { get(id: string): Session | undefined } | undefined
       const session = currentSessionId === undefined ? this.displaySession
-        : [...this.sessionActivity.keys()].find(s => String(s.id) === currentSessionId) ?? sessions?.get(currentSessionId)
+        : this.sessionById.get(currentSessionId) ?? sessions?.get(currentSessionId)
       if (session === undefined) return undefined
       const projections = this.ctx.get('sessionProjections', false) as { stateOf(session: Session, key: string): unknown } | undefined
       const rate = footerTokensPerSecond(projections?.stateOf(session, 'sessionStats'))
@@ -1256,31 +1272,18 @@ export class PetService extends Service {
     return colors && Object.hasOwn(colors, id) ? colors[id]! : { palette: 'ds' }
   }
 
-  /**
-   * The pet this session's model maps to, or undefined to use the global pick.
-   *
-   * Only consulted when `perSessionModels` is on. Kept a pure lookup — no
-   * persistence — because the mapping is a deterministic function of the
-   * request header; the model cannot change mid-session without a new header,
-   * and a later header simply re-resolves.
-   */
-  private sessionPetId(sessionId: string): string | undefined {
-    if (this.ledger.snapshot.display.perSessionModels !== true) return undefined
-    const entry = this.registry
-    const session = [...this.sessionActivity.keys()].find(s => String(s.id) === sessionId)
-    if (session === undefined) return undefined
+  /** Empty headers during reconnect keep the session's previous confirmed identity. */
+  private assignSessionPet(session: Session): void {
+    const id = String(session.id)
+    if (!id || id.length > 200) return
     let config: { model?: unknown; provider?: unknown } | undefined
-    try { config = session.requestContext?.() ?? session.requestHeader?.()?.config } catch {}
-    if (config === undefined) return undefined
+    try { config = session.requestContext?.() ?? session.requestHeader?.()?.config } catch { return }
+    if (typeof config?.model !== 'string' || !config.model.trim()) return
     const mapped = modelPetId(config.model, config.provider)
-    if (mapped === undefined) return undefined
-    // Never hand the renderer an id the registry cannot resolve.
-    return entry.byId(mapped) === undefined ? undefined : mapped
-  }
-
-  /** The pet id to render for one session (falls back to the global pick). */
-  private petIdForSession(sessionId: string): string {
-    return this.sessionPetId(sessionId) ?? this.selectedPetId()
+    if (this.ledger.setSessionPet(id, mapped && this.registry.byId(mapped) ? mapped : '', 'matchedPets')) {
+      this.flush()
+      if (this.ledger.snapshot.display.perSessionModels) signalMotion()
+    }
   }
 
   private assignSessionColor(session: Session): void {

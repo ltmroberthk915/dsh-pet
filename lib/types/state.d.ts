@@ -11,10 +11,13 @@
  */
 /** Activity phases understood by the pet host. */
 export type ActivityPhase = 'idle' | 'waiting' | 'thinking' | 'tool' | 'review' | 'done' | 'failed';
+/** A presentation hint from a structured event. It never contains model output. */
+export type WorkCue = 'prepare' | 'first-token' | 'retry' | 'read-files' | 'read-output' | 'recall' | 'review-result' | 'compact' | 'command' | 'test' | 'delegate' | 'wait-agent' | 'ask' | 'approval' | 'blocked' | 'tool-error';
 /** The Codex-compatible 9-state animation contract (spritesheet rows). */
 export type PetAnimation = 'idle' | 'running-right' | 'running-left' | 'waving' | 'jumping' | 'failed' | 'waiting' | 'running' | 'review';
 /** One input snapshot consumed by the machine. */
 export interface PetMotion {
+    workCue?: WorkCue;
     /** Present only while model content is arriving, never for tool output. */
     generation?: 'reasoning' | 'text' | 'tool-arguments';
     toolCategory?: import('./chatter.ts').ToolCategory;
@@ -76,8 +79,7 @@ export declare class PetStateMachine {
     private toolKind;
     private motion;
     private sessionActive;
-    private doneAt;
-    private failedAt;
+    private startedAt;
     private readonly config;
     constructor(config?: Partial<PetStateConfig>, now?: () => number);
     /** Consume one projected activity update. */

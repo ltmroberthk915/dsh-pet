@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { loadPetRegistry, petPackageRoot, SINGLE_PET_IDS } from './registry.ts'
 import { parsePetManifest } from './manifest-v2.ts'
 import type { ActivityPhase } from './state.ts'
+import { originalActions, sisters } from './original-actions.ts'
+import { measuredPetEnvelopes } from './client/pet-hit-envelopes.generated.ts'
 
 /** Every sister id the port ships, in roster order. */
 const ROSTER = JSON.parse(readFileSync(new URL('../docs/ai-sisters-roster.json', import.meta.url), 'utf8')) as {
@@ -22,6 +24,17 @@ const REQUIRED_PHASES: readonly ActivityPhase[] = [
 ]
 
 describe('imported AI sisters', () => {
+  it('offers the complete, unambiguous optional catalogue without probing the user installation', () => {
+    expect([...sisters].sort()).toEqual([...SISTER_IDS].sort())
+    expect(originalActions('blue-whale-business')).toEqual([])
+    for (const id of [...SISTER_IDS, 'whale-fish']) {
+      const names = originalActions(id).flatMap(group => group.names)
+      expect(names, id).toHaveLength(id === 'whale-fish' ? 115 : 17)
+      expect(new Set(names).size, id).toBe(names.length)
+      for (const name of names) expect(name).not.toMatch(/[\\/\0]/)
+    }
+  })
+
   it('ships all sixteen manifests as valid frames2d pets', () => {
     expect(SISTER_IDS).toHaveLength(16)
     for (const id of SISTER_IDS) {
@@ -128,8 +141,8 @@ describe('the original fat fish as the DeepSeek companion', () => {
     expect(parsed.diagnostics.filter((d) => d.level === 'error').map((d) => d.message)).toEqual([])
     expect(parsed.ok).toBe(true)
     expect(manifest.renderer).toBe('frames2d')
-    expect(manifest.license).toBe('MIT')
-    // Upstream attribution must survive the port (MIT requires it).
+    // The character and artwork carry separate terms from the upstream code.
+    expect(manifest.license).toBe('CC-BY-NC-SA-4.0')
     expect(manifest.homepage).toBe('https://github.com/PC2005-cloud/dsh-pet')
   })
 
@@ -149,6 +162,23 @@ describe('the original fat fish as the DeepSeek companion', () => {
           `${name}/${frame}`).toBe(true)
       }
     }
+  })
+
+  it('ships recognisable work and feeding cues with matching hit geometry', () => {
+    const loops = ['thinking', 'busy', 'review', 'pacing', 'record']
+    const once = ['celebrate', 'eat', 'failed']
+    for (const name of [...loops, ...once]) {
+      const track = manifest.frames2d.tracks[name]
+      expect(track.loop ?? true, name).toBe(loops.includes(name))
+      expect(Object.hasOwn(measuredPetEnvelopes, FISH + ':' + name), name).toBe(true)
+      if (once.includes(name)) expect(track.fallback, name).toBe('idle')
+    }
+    const success = manifest.frames2d.tracks.celebrate.frames as string[]
+    const duration = success.reduce((total, file) => total + Number(/_(\d+)\.webp$/.exec(file)?.[1]), 0)
+    expect(duration).toBeLessThanOrEqual(2400)
+    expect(duration).toBeGreaterThanOrEqual(1800)
+    expect(manifest.frames2d.phases).toMatchObject({ review: 'review', done: 'celebrate', tool: 'busy' })
+    expect(manifest.gameplay.dragEndState).toBeUndefined()
   })
 
   it('keeps the fat-fish body scale identical to the imported sisters', () => {

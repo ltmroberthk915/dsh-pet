@@ -27,7 +27,8 @@
 import { PET_RENDERER_API_VERSION, type PetRenderer, type PetRendererContext, type PetRendererHandle } from '../../contracts/renderer.ts'
 import type { ActivityPhase } from '../../state.ts'
 import { animationFps, optionalFps, playbackFrameDuration } from '../../animation.ts'
-import { applyEnvelopeTrack } from '../pet-hit-envelope.ts'
+import { calibrated, isRun, physicalTrack, workFrames, takeImage } from '../run-cycles.ts'
+import { applyEnvelopeTrack, petEnvelopes } from '../pet-hit-envelope.ts'
 
 /** One track as served inside the pet definition (browser URLs). */
 export interface Frames2dTrackConfig {
@@ -39,6 +40,9 @@ export interface Frames2dTrackConfig {
 
 /** The frames2d block as served inside the pet definition. */
 export interface PetFrames2dConfig {
+  initialTrack?: string
+  isSecondary?: boolean
+  tickMode?: boolean
   frameDensity?: number
   tracks: Record<string, Frames2dTrackConfig>
   phases: Partial<Record<ActivityPhase, string>> & { idle: string }
@@ -77,7 +81,8 @@ export interface Frames2dRendererHandle extends PetRendererHandle {
   /** Session motion is the base track; explicit gameplay overrides keep priority. */
   setActivityTrack(track: string | undefined): void
   /** Retime both run directions without remounting, redecoding, or resetting the stride. */
-  setPlaybackFps(fps: number | undefined, runLimit?: number, actionFps?: number): void
+  setPlaybackFps(fps: number | undefined, runLimit?: number, actionFps?: number, tickMode?: boolean): void
+  setSecondary?(secondary: boolean): void
   /** The track currently playing (diagnostics and tests). */
   currentTrack(): string
 }
@@ -160,7 +165,10 @@ function validateFrames2dConfig(config: unknown): PetFrames2dConfig {
   }
   const frameDensity = Number.isInteger(config.frameDensity) && (config.frameDensity as number) >= 1 && (config.frameDensity as number) <= 4
     ? config.frameDensity as number : 1
-  return { tracks, frameDensity, phases: phases as PetFrames2dConfig['phases'], ...(skins === undefined ? {} : { skins }) }
+  return { tracks, frameDensity,
+    ...(typeof config.initialTrack === 'string' && tracks[config.initialTrack] !== undefined ? { initialTrack: config.initialTrack } : {}),
+    ...(config.isSecondary === true ? { isSecondary: true } : {}),
+    ...(config.tickMode === true ? { tickMode: true } : {}), phases: phases as PetFrames2dConfig['phases'], ...(skins === undefined ? {} : { skins }) }
 }
 
 interface DecodedFrame {
@@ -175,6 +183,10 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
   validateConfig: validateFrames2dConfig,
 
   mount(ctx: PetRendererContext, config: PetFrames2dConfig): Frames2dRendererHandle {
+    const measured = calibrated(ctx.petId)
+    let secondary = config.isSecondary === true
+    let tickMode = config.tickMode === true
+    if (measured) config = { ...config, tracks: workFrames(ctx.petId, config.tracks) }
     const reducedMotion = typeof window !== 'undefined'
       && typeof window.matchMedia === 'function'
       && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -187,7 +199,9 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
     try {
       if (typeof createImageBitmap === 'function' && typeof fetch === 'function') {
         const probe = document.createElement('canvas')
-        const c2d = probe.getContext('2d')
+        // A 200 px sprite is cheaper to blit than a separate GPU-backed
+        // drawing surface for every transparent secondary window.
+        const c2d = probe.getContext('2d', measured ? { willReadFrequently: true } : undefined)
         if (c2d !== null) {
           canvas = probe
           context2d = c2d
@@ -218,26 +232,45 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
       ctx.container.appendChild(img)
     }
 
-    // Keep recent decoded frames within a byte budget. A compressed webp can
-    // occupy megabytes once decoded; retaining every visited action/skin
-    // otherwise grows each companion's memory for the lifetime of its window.
+    // All calibrated strips have a common source height. Let the decoder
+    // preserve each strip's own aspect ratio (the props can change width).
+    // Quantize up to cover fractional DPI without decoding larger than native.
+    const nativeHeight = measured && canvas ? petEnvelopes[ctx.petId]?.height : undefined
+    function displayHeight(): number | undefined {
+      if (!nativeHeight) return undefined
+      const cssHeight = ctx.container.clientHeight
+      if (!cssHeight) return nativeHeight
+      return Math.min(nativeHeight, Math.ceil(cssHeight * (window.devicePixelRatio || 1) / 8) * 8)
+    }
+    let decodeHeight = displayHeight()
+    // The largest native loop occupies 8.66 MiB (61 x 186 x 200). Retire
+    // inactive tracks on transitions, independently of the hard byte cap.
+    const maxBytes = (measured ? 10 : 32) * 1024 * 1024
     const decoding = new Map<string, Promise<DecodedFrame | undefined>>()
     const decodedFrames = new Map<string, DecodedFrame>()
-    const pendingFrames = new Set<Promise<DecodedFrame | undefined>>()
-    const MAX_DECODED_BYTES = 32 * 1024 * 1024
+    const inFlight = new Map<string, AbortController>()
     let decodedBytes = 0, requestedUrl: string | undefined
     const closeFrame = (frame: DecodedFrame): void => {
       try { (frame.source as { close?: () => void }).close?.() } catch { /* already released */ }
     }
+    const releaseFrame = (url: string): void => {
+      decoding.delete(url)
+      inFlight.get(url)?.abort()
+      inFlight.delete(url)
+      const frame = decodedFrames.get(url)
+      if (frame) {
+        decodedFrames.delete(url)
+        decodedBytes -= frame.width * frame.height * 4
+        closeFrame(frame)
+      }
+    }
     const trimFrames = (newest: string): void => {
-      for (const [url, frame] of decodedFrames) {
-        if (decodedBytes <= MAX_DECODED_BYTES) break
+      for (const url of decodedFrames.keys()) {
+        if (decodedBytes <= maxBytes) break
         // Do not close a frame before a queued canvas paint can consume it.
         // A single oversized source is allowed, as is the newest decode.
         if (url === requestedUrl || url === newest) continue
-        decodedFrames.delete(url); decoding.delete(url)
-        decodedBytes -= frame.width * frame.height * 4
-        closeFrame(frame)
+        releaseFrame(url)
       }
     }
     // All frame fetches funnel through a small pool. Full-library warm passes
@@ -245,25 +278,42 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
     // in-flight request limit (net::ERR_INSUFFICIENT_RESOURCES) and fails
     // whole batches of frames while starving the rest of the page. Playback
     // demand jumps ahead of the warm backlog.
-    const FRAME_POOL_LIMIT = 8
-    const frameQueue: Array<{ url: string; release: () => void }> = []
+    const poolLimit = () => measured ? secondary ? 2 : 4 : 8
+    const frameQueue: Array<{ url: string; release: (start: boolean) => void }> = []
     let activeFrames = 0
 
-    const decodeFrame = async (url: string): Promise<DecodedFrame | undefined> => {
+    const releaseExcept = (keep?: Set<string>): void => {
+      for (const url of decoding.keys()) if (!keep?.has(url)) releaseFrame(url)
+      for (let i = frameQueue.length - 1; i >= 0; i--) {
+        if (!keep?.has(frameQueue[i]!.url)) frameQueue.splice(i, 1)[0]!.release(false)
+      }
+    }
+
+    const decodeFrame = async (url: string, signal: AbortSignal): Promise<DecodedFrame | undefined> => {
       try {
-        const response = await fetch(url)
+        const response = await fetch(url, { signal })
         if (!response.ok) throw new Error('http ' + response.status)
-        const bitmap = await createImageBitmap(await response.blob())
+        const blob = await response.blob()
+        if (signal.aborted) return undefined
+        const bitmap = decodeHeight && nativeHeight && decodeHeight < nativeHeight
+          ? await createImageBitmap(blob, { resizeHeight: decodeHeight, resizeQuality: 'high' })
+          : await createImageBitmap(blob)
         return { source: bitmap, width: bitmap.width, height: bitmap.height }
       } catch {
+        if (signal.aborted) return undefined
         // Fail-open: classic Image decode keeps non-modern runtimes alive.
         return await new Promise<DecodedFrame | undefined>((resolve) => {
           try {
             const pre = new Image()
-            pre.onload = (): void => {
-              resolve(pre.naturalWidth > 0 ? { source: pre, width: pre.naturalWidth, height: pre.naturalHeight } : undefined)
+            const finish = (frame?: DecodedFrame) => {
+              signal.removeEventListener('abort', cancel)
+              pre.onload = pre.onerror = null
+              resolve(frame)
             }
-            pre.onerror = (): void => resolve(undefined)
+            const cancel = () => { finish(); pre.removeAttribute?.('src') }
+            signal.addEventListener('abort', cancel, { once: true })
+            pre.onload = () => finish(pre.naturalWidth > 0 ? { source: pre, width: pre.naturalWidth, height: pre.naturalHeight } : undefined)
+            pre.onerror = () => finish()
             pre.src = url
           } catch {
             resolve(undefined)
@@ -273,10 +323,10 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
     }
 
     const pumpFrames = (): void => {
-      while (activeFrames < FRAME_POOL_LIMIT && frameQueue.length > 0) {
+      while (activeFrames < poolLimit() && frameQueue.length > 0) {
         const queued = frameQueue.shift()!
         activeFrames += 1
-        queued.release()
+        queued.release(true)
       }
     }
 
@@ -289,32 +339,47 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
         const index = frameQueue.findIndex((queued) => queued.url === url)
         if (index > 0) frameQueue.unshift(frameQueue.splice(index, 1)[0]!)
       }
+      const warm = jump && !decoding.has(url) ? takeImage(url) : undefined
+      if (warm) {
+        const decoded = { source: warm, width: warm.naturalWidth, height: warm.naturalHeight }
+        decodedFrames.set(url, decoded)
+        decodedBytes += decoded.width * decoded.height * 4
+        decoding.set(url, Promise.resolve(decoded))
+        trimFrames(url)
+      }
       const cached = decoding.get(url)
       if (cached !== undefined) {
         const frame = decodedFrames.get(url)
         if (frame !== undefined) { decodedFrames.delete(url); decodedFrames.set(url, frame) }
         return cached
       }
-      let release!: () => void
-      const gate = new Promise<void>((resolve) => { release = resolve })
-      const job: Promise<DecodedFrame | undefined> = gate.then(() => (disposed ? undefined : decodeFrame(url)))
-      job.then(
-        (frame) => {
-          if (frame === undefined) { decoding.delete(url); return }
-          if (disposed) { closeFrame(frame); return }
+      let release!: (start: boolean) => void
+      const gate = new Promise<boolean>((resolve) => { release = resolve })
+      const job: Promise<DecodedFrame | undefined> = gate.then(async start => {
+        if (!start) return undefined
+        try {
+          if (disposed || decoding.get(url) !== job) return undefined
+          const controller = new AbortController()
+          inFlight.set(url, controller)
+          const frame = await decodeFrame(url, controller.signal)
+          // createImageBitmap cannot be cancelled. A late result for the
+          // same URL must never evict a newer decode or paint over it.
+          if (decoding.get(url) !== job) {
+            if (frame) closeFrame(frame)
+            return undefined
+          }
+          inFlight.delete(url)
+          if (!frame) { decoding.delete(url); return undefined }
           decodedFrames.set(url, frame)
           decodedBytes += frame.width * frame.height * 4
           trimFrames(url)
-        },
-        () => decoding.delete(url),
-      )
-      void job.finally(() => {
-        pendingFrames.delete(job)
-        activeFrames -= 1
-        pumpFrames()
+          return frame
+        } finally {
+          activeFrames -= 1
+          pumpFrames()
+        }
       })
       decoding.set(url, job)
-      pendingFrames.add(job)
       const entry = { url, release }
       if (jump) frameQueue.unshift(entry)
       else frameQueue.push(entry)
@@ -331,12 +396,12 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
      * switches warm while unplayed tracks (and every unselected skin's
      * frames) stay on demand, where playback jumps the queue anyway.
      */
-    const PREFETCH_AHEAD = 12
+    const prefetchCount = () => reducedMotion ? 0 : measured ? secondary ? 2 : 4 : 12
 
     const prefetchAhead = (trackId: string, index: number): void => {
       const def = config.tracks[trackId]
       if (def === undefined) return
-      const end = Math.min(def.frames.length, index + 1 + PREFETCH_AHEAD)
+      const end = Math.min(def.frames.length, index + 1 + prefetchCount())
       for (let ahead = index + 1; ahead < end; ahead += 1) {
         const url = def.frames[ahead]
         if (url !== undefined) void loadFrame(url)
@@ -346,11 +411,12 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
     let disposed = false
     let timer: ReturnType<typeof setTimeout> | undefined
     let watchdog: ReturnType<typeof setInterval> | undefined
-    let track: string = config.phases.idle
+    let track: string = config.initialTrack ?? config.phases.idle
     let frameIndex = 0
+    let releaseThrough = 0
     let lastAdvance = Date.now()
     let override: string | undefined
-    let activityTrack: string | undefined
+    let activityTrack: string | undefined = config.initialTrack
     let playbackFps: number | undefined
     let runningLimit = 0
     let otherActionFps = 0
@@ -372,7 +438,15 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
       ? trackForPhase(ctx.phase.get())
       : activityTrack === config.phases.idle ? baseIdle : activityTrack
 
-    const frameDuration = (): number => playbackFrameDuration(track, config.tracks[track]?.durations[frameIndex] ?? 200, playbackFps, runningLimit, otherActionFps)
+    const durationOf = (ms: number) => {
+      // Apply the speed limits in the original eight-frame unit. A four-pose
+      // stride at one reference fps must take eight seconds, just like the whale.
+      const base = playbackFrameDuration(track, ms, playbackFps, runningLimit, otherActionFps)
+      return measured && tickMode && isRun(track) && playbackFps !== undefined
+        ? base * 8 / (config.tracks[track]?.frames.length || 8) : base
+    }
+    const frameDuration = (): number => durationOf(config.tracks[track]?.durations[frameIndex] ?? 200)
+    let loopDuration = 0
 
     /** Canvas path: paints the newest requested frame; stale draws drop out. */
     const paintCanvas = (url: string): void => {
@@ -382,14 +456,17 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
         if (disposed || frame === undefined || myToken !== drawToken) return
         if (lastDrawnUrl === url) return
         lastDrawnUrl = url
-        // Resizing clears the canvas, so size only when it actually differs.
-        if (canvas.width !== frame.width || canvas.height !== frame.height) {
-          canvas.width = frame.width
-          canvas.height = frame.height
+        // The predecoded entry image and legacy fallbacks may still be at
+        // source resolution. Present them on the same grid as the bitmaps.
+        const height = Math.min(frame.height, decodeHeight ?? frame.height)
+        const width = Math.ceil(frame.width * height / frame.height)
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width
+          canvas.height = height
         } else {
           context2d.clearRect(0, 0, canvas.width, canvas.height)
         }
-        context2d.drawImage(frame.source as CanvasImageSource, 0, 0)
+        context2d.drawImage(frame.source, 0, 0, width, height)
       }).catch(() => { /* keep last frame */ })
     }
 
@@ -400,18 +477,25 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
       const element = canvas ?? img
       if (element !== null && element.dataset.dshPetTrack !== trackId) element.dataset.dshPetTrack = trackId
       const sprite = ctx.container.closest<HTMLElement>('[data-dsh-pet-hit]')
-      if (sprite) applyEnvelopeTrack(sprite, trackId)
-      prefetchAhead(trackId, index)
+      if (sprite) applyEnvelopeTrack(sprite, physicalTrack(ctx.petId, trackId))
       if (img !== null) {
         if (img.getAttribute('src') !== url) img.src = url
         return
       }
+      // A one-shot never needs frames behind the playhead again. Also
+      // release frames skipped by the secondary window's paint limiter.
+      if (measured && !def.loop) {
+        while (releaseThrough < index) releaseFrame(def.frames[releaseThrough++]!)
+      }
       paintCanvas(url)
+      if (frameQueue.length < poolLimit()) prefetchAhead(trackId, index)
     }
 
     const schedule = (ms: number): void => {
       if (disposed) return
-      timer = setTimeout(tick, ms)
+      // Skip intermediate paints on fast streams. Elapsed time still advances
+      // the full stride so a secondary pet does not run in slow motion.
+      timer = setTimeout(tick, measured ? Math.max(ms, secondary ? 1000 / 24 : 1000 / 60) : ms)
     }
 
     function tick(): void {
@@ -421,8 +505,8 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
       const now = Date.now()
       let remaining = Math.max(0, now - lastAdvance)
       if (def.loop) {
-        const cycle = def.durations.reduce((sum, ms) => sum + playbackFrameDuration(track, ms, playbackFps, runningLimit, otherActionFps), 0)
-        remaining %= cycle
+        loopDuration ||= def.durations.reduce((sum, ms) => sum + durationOf(ms), 0)
+        remaining %= loopDuration
       }
       let completed = false
       while (remaining >= frameDuration()) {
@@ -442,6 +526,10 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
       // (that resolves through the skin base idle); anything else lands on
       // the skin base idle. When the settle target is what the phase map
       // plays anyway, release the gameplay override.
+      if (measured && track === 'peek' && ctx.petId !== 'whale-fish' && activityTrack === 'peek' && override === undefined && config.tracks.running) {
+        play('running')
+        return
+      }
       const target = def.fallback !== undefined && config.tracks[def.fallback] !== undefined
         ? (def.fallback === config.phases.idle ? baseIdle : def.fallback)
         : baseIdle
@@ -458,13 +546,31 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
       if (disposed) return
       if (config.tracks[trackId] === undefined) trackId = baseIdle
       if (timer !== undefined) clearTimeout(timer)
+      const turn = measured && isRun(track) && isRun(trackId) && track !== trackId
+      const progress = turn ? Math.min(1, Math.max(0, (Date.now() - lastAdvance) / frameDuration())) : 0
+      if (measured && canvas && trackId !== track) {
+        const next = config.tracks[trackId]!
+        const keep = new Set(next.frames)
+        // Reversing a stride is common. Keep the opposite short cut when
+        // already decoded, without fetching it just in case.
+        if (isRun(trackId)) {
+          const reverse = trackId === 'running-left' ? 'running-right' : 'running-left'
+          for (const url of config.tracks[reverse]?.frames ?? []) keep.add(url)
+        }
+        // A temporary tap or knock should not cause the current loop to
+        // load from scratch. Only the currently held loop is eligible.
+        const resume = config.tracks[activityTarget()]
+        if (!next.loop && resume?.loop) for (const url of resume.frames) keep.add(url)
+        releaseExcept(keep)
+      }
       track = trackId
-      frameIndex = 0
-      lastAdvance = Date.now()
+      releaseThrough = 0
+      if (!turn || frameIndex >= config.tracks[track]!.frames.length) frameIndex = 0
+      loopDuration = 0
+      lastAdvance = Date.now() - progress * frameDuration()
       show(track, frameIndex)
       if (reducedMotion) return
-      const def = config.tracks[track]!
-      schedule(frameDuration())
+      schedule((1 - progress) * frameDuration())
     }
 
     const unsubscribe = ctx.phase.subscribe((phase) => {
@@ -481,10 +587,39 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
         const def = config.tracks[track]
         if (def === undefined || !def.loop) return
         const expected = frameDuration() + WATCHDOG_MS
-        if (Date.now() - lastAdvance > expected) tick()
+        if (Date.now() - lastAdvance > expected) {
+          // Keep one scheduling chain even after a suspended desktop wakes.
+          if (timer !== undefined) clearTimeout(timer)
+          tick()
+        }
       }, WATCHDOG_MS)
     }
 
+    // A change of scale affects resolution, never animation time. Coalesce
+    // size slider and monitor changes. Keep the last painted pixels visible
+    // until the new decode arrives, including under reduced motion.
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined
+    let resizeObserver: ResizeObserver | undefined
+    const resize = (): void => {
+      if (disposed) return
+      clearTimeout(resizeTimer)
+      resizeTimer = setTimeout(() => {
+        const next = displayHeight()
+        if (disposed || decodeHeight === next || !ctx.container.clientHeight) return
+        decodeHeight = next
+        releaseExcept()
+        lastDrawnUrl = undefined
+        show(track, frameIndex)
+      }, 120)
+    }
+    if (nativeHeight) {
+      if (typeof ResizeObserver === 'function') {
+        resizeObserver = new ResizeObserver(resize)
+        try { resizeObserver.observe(ctx.container, { box: 'device-pixel-content-box' }) }
+        catch { resizeObserver.observe(ctx.container) }
+      }
+      window.addEventListener('resize', resize)
+    }
     play(track)
 
     let disposedOnce = false
@@ -492,17 +627,15 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
       if (disposedOnce) return
       disposedOnce = true
       disposed = true
+      resizeObserver?.disconnect()
+      if (nativeHeight) window.removeEventListener('resize', resize)
+      clearTimeout(resizeTimer)
       unsubscribe()
       if (timer !== undefined) clearTimeout(timer)
       if (watchdog !== undefined) clearInterval(watchdog)
-      // Release decoded bitmaps after pending decodes settle; close() is
-      // browser-only, so guard it for exotic hosts. Queued-but-unstarted
-      // frames release immediately as no-ops so the settle barrier drains.
-      for (const queued of frameQueue.splice(0)) queued.release()
-      void Promise.allSettled([...pendingFrames]).then(() => {
-        for (const frame of decodedFrames.values()) closeFrame(frame)
-        decodedFrames.clear(); decoding.clear(); decodedBytes = 0
-      })
+      // No outstanding fetch or decode should pin the rest of the cache.
+      releaseExcept()
+      if (canvas) { canvas.width = 0; canvas.height = 0 }
       canvas?.remove()
       img?.remove()
     }
@@ -543,13 +676,19 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
           if (target !== track) play(target)
         }
       },
-      setPlaybackFps(next: number | undefined, runLimit = 0, actionFps = 0): void {
+      setSecondary(value: boolean) {
+        if (secondary === value) return
+        secondary = value
+      },
+      setPlaybackFps(next: number | undefined, runLimit = 0, actionFps = 0, tick = false): void {
         if (disposed) return
         const value = next === undefined ? undefined : animationFps(next)
         const limit = optionalFps(runLimit), actions = optionalFps(actionFps)
-        if (playbackFps === value && runningLimit === limit && otherActionFps === actions) return
+        if (playbackFps === value && runningLimit === limit && otherActionFps === actions && tickMode === tick) return
         const previous = frameDuration()
         const progress = Math.min(1, Math.max(0, (Date.now() - lastAdvance) / previous))
+        loopDuration = 0
+        tickMode = tick
         playbackFps = value
         runningLimit = limit
         otherActionFps = actions

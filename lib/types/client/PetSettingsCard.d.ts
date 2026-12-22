@@ -36,6 +36,8 @@ export interface PetSettings {
 /** What the pet settings card renders. */
 export interface PetSettingsCardState extends CardShell {
     serviceStatus: PetServiceStatus;
+    currentSessionId?: string;
+    automatic?: boolean;
     /** The aggregate shell has no Host settings form; pet selection uses its own persisted API. */
     petSelectionFallback: boolean;
     /** Plugin master switch. */
@@ -69,11 +71,13 @@ export interface PetSettingsCardFace extends CardActions {
 }
 /** Bridges the 'pet' scope onto the card's staged form. */
 export declare class PetSettingsCardController {
+    private readonly currentSessionId?;
     private readonly form;
     private readonly store;
     private readonly petChoices;
     private readonly petLabels;
     private selectedPetId;
+    private automatic;
     private selectedVisible;
     private stagedPetId;
     private stagedVisible;
@@ -89,7 +93,7 @@ export declare class PetSettingsCardController {
     private queueSave;
     private save;
     /** @param scope - the bound configuration form for the 'pet' entry. */
-    constructor(scope: ConfigForm<PetSettings>);
+    constructor(scope: ConfigForm<PetSettings>, currentSessionId?: (() => string | undefined) | undefined);
     /** Retry throughout installation/reload; retain drafts until a verified save. */
     private refreshService;
     private fallback;

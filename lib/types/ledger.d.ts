@@ -61,9 +61,10 @@ export declare class PetLedger {
     forgetSession(sessionId: string): void;
     /** Assigned once on activity, never during a polling read. */
     setSessionColor(id: string, color: SessionColor): void;
-    /** Replace the display block (clamping stays a caller concern). */
-    setDisplay(display: PetDisplayConfig): void;
-    /** Replace the selected pet id (validation stays a caller concern). */
+    setSessionPet(id: string, petId: string, key?: 'matchedPets' | 'sessionPets'): boolean;
+    /** Shared timing never overwrites a character's saved personal timing. */
+    setDisplay(display: PetDisplayConfig, confirmSelection?: boolean): void;
+    /** A new character inherits current timing until there is an explicit personal preset. */
     setPetId(petId: string): void;
     /** Replace one pet's gameplay state (validation/clamping stays a caller concern). */
     setGameplay(petId: string, gameplay: PetGameplayState): void;

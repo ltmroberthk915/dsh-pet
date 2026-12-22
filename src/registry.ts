@@ -32,6 +32,7 @@ import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { ActivityPhase, PetAnimation } from './state.ts'
+import { compactAtlas } from './client/compact-atlas.generated.ts'
 import { normalizePetRemarks, type PetRemarks, type PetRemarksManifest } from './remarks.ts'
 import { mergeVoicePacks, normalizeVoicePack, type PetPanelView, type VoicePack } from './voice-pack.ts'
 import { parseDecorationManifest } from './decoration.ts'
@@ -275,6 +276,8 @@ export interface PetDefinition {
   sequences?: Partial<Record<ActivityPhase, PetAnimation[]>>
   /** Browser URL of the atlas (served by the host asset route). */
   atlasUrl: string
+  /** Packed, lossless palettes are present and cover every active source cell. */
+  compactPalettes?: boolean
   /** Browser URL of the manifest (served by the host asset route). */
   manifestUrl: string
   /** Hover-panel chrome overrides (voice.json 'panel'; pet-center M4). */
@@ -543,6 +546,10 @@ export function resolvePetManifest(
   const tracks = buildTracks(rows, columns, trackOverrides, message => warn('manifest ' + id + ': ' + message))
   if (tracks === undefined) return undefined
   const sheet = spritesheetPath.join('/')
+  const compactFiles = id === 'whale-girl-refined' && columns === 32 && cell.width === 192 && cell.height === 208 &&
+    PET_ROW_ORDER.every((name, row) => tracks[name].frames.every(col => (compactAtlas.frames[row]?.[col] ?? -1) >= 0))
+    ? ['ds','gpt','claude','kimi','glm'].map(name => 'compact/' + name + '.png') : []
+  const compactPalettes = compactFiles.length > 0 && compactFiles.every(file => existsSync(join(dir, file)))
   return {
     id,
     displayName,
@@ -558,7 +565,8 @@ export function resolvePetManifest(
     manifestUrl: assetUrl(assetPrefix, id, 'pet.json'),
     dir,
     spritesheetPath: sheet,
-    servable: [sheet, ...(['whale-girl-refined', 'blue-whale-business'].includes(id)
+    ...(compactPalettes ? { compactPalettes: true } : {}),
+    servable: [sheet, ...(compactPalettes ? compactFiles : []), ...(['whale-girl-refined', 'blue-whale-business'].includes(id)
       ? ['ds', 'gpt', 'claude', 'kimi', 'glm'].map(palette => 'palettes/' + palette + '.png').filter(file => existsSync(join(dir, file))) : [])],
     ...(remarks === undefined ? {} : { remarks }),
   }
@@ -726,9 +734,13 @@ function resolveFrames2dEntry(
     const trackDir = root === '.' ? name : root + '/' + name
     let relFrames: string[] = []
     if (track.frames !== undefined) {
+      // One directory read replaces a synchronous filesystem probe for every
+      // declared WebP. Never accept undeclared paths into the serving list.
+      let files: Set<string>
+      try { files = new Set(readdirSync(join(dir, trackDir))) } catch { files = new Set() }
       for (const frame of track.frames) {
         const rel = trackDir + '/' + frame
-        if (!existsSync(join(dir, rel))) {
+        if (!files.has(frame)) {
           record('warning', 'pet ' + manifest.id + ': frames2d frame missing: ' + rel)
           continue
         }
@@ -1268,6 +1280,7 @@ export function petEntryView(entry: PetEntry, globalVoice?: VoicePack): PetDefin
     tracks: entry.tracks,
     ...(entry.sequences === undefined ? {} : { sequences: entry.sequences }),
     atlasUrl: entry.atlasUrl,
+    ...(entry.compactPalettes ? { compactPalettes: true } : {}),
     manifestUrl: entry.manifestUrl,
     ...(panel === undefined ? {} : { panel }),
   }

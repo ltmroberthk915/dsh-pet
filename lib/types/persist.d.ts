@@ -38,13 +38,12 @@ export interface PetDisplayConfig {
     animationTickIntercept?: number;
     desktopEnabled?: boolean;
     multiPetEnabled?: boolean;
-    /**
-     * Give each conversation the pet matching its model vendor (see
-     * model-pets.ts) instead of the one globally selected pet. Defaults to on:
-     * a multi-pet pool where every session shows the same character defeats the
-     * point of shipping twenty of them.
-     */
+    /** Model matching is opt-in. A manually selected pet must own the first frame. */
     perSessionModels?: boolean;
+    /** Absent on legacy profiles; sharing the active playback settings is the default. */
+    sharedPlayback?: boolean;
+    /** More frequent ambient interactions outside real work. */
+    companionMode?: boolean;
     /** Show a persistent status bubble without loading or reserving a pet image. */
     bubbleOnly?: boolean;
     /** Open the care panel on pointer hover; off by default to avoid interruptions. */
@@ -81,11 +80,17 @@ export declare const BUBBLE_FONT_MAX_PX = 24;
 export declare function bubbleScaleFor(display: Pick<PetDisplayConfig, 'size'> & {
     bubbleScale?: number;
 }): number;
+export type PlaybackConfig = Pick<PetDisplayConfig, 'animationFps' | 'animationRunFpsLimit' | 'animationActionFps' | 'animationRunFpsCeiling' | 'animationRunFpsFloor' | 'animationMode' | 'animationTickSlope' | 'animationTickIntercept'>;
+export declare function playbackConfig(value: PlaybackConfig): PlaybackConfig;
 /** Everything persisted for the pet. */
 export interface PetPersist {
     sessionColors?: Record<string, SessionColor>;
-    /** Playback preferences belong to a character, not to the whole application. */
-    playback?: Record<string, Pick<PetDisplayConfig, 'animationFps' | 'animationRunFpsLimit' | 'animationActionFps' | 'animationRunFpsCeiling' | 'animationRunFpsFloor' | 'animationMode' | 'animationTickSlope' | 'animationTickIntercept'>>;
+    /** v1.7 wrote perSessionModels=true automatically even after a manual selection. */
+    modelSelectionConfirmed?: true;
+    sessionPets?: Record<string, string>;
+    matchedPets?: Record<string, string>;
+    playback?: Record<string, PlaybackConfig>;
+    sharedMotion?: PlaybackConfig;
     /** Selected pet id (a registry entry; clamped at service startup). */
     petId: string;
     /**

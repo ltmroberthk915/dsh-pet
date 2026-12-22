@@ -165,6 +165,47 @@ describe('GameplayHud', () => {
     vi.useRealTimers()
   })
 
+  function stagedPet(): PetDefinition {
+    const def = petDefinition()
+    const tracks = def.frames2d!.tracks
+    for (const name of ['running-left', 'running-right', 'swing', 'knock']) tracks[name] = tracks.idle!
+    def.gameplay!.idleDirector!.acts = [{ track: 'swing', weight: 1 }]
+    return def
+  }
+
+  it('suspends game ticks and touches during real work, then resumes the requested mode', () => {
+    const view = gameplayView({ mode: 'work' })
+    const h = harness(view, stagedPet())
+    act(() => { h.store.actions.setSnapshot(snapshot(view, undefined, 'thinking')) })
+    h.setTrack.mockClear()
+    act(() => { vi.advanceTimersByTime(25_000) })
+    expect(h.api.workTick).not.toHaveBeenCalled()
+    act(() => { h.store.actions.setSnapshot(snapshot(gameplayView(), undefined, 'tool')) })
+    act(() => { h.bus.tap?.(0.5, 0.3) })
+    expect(h.api.touch).not.toHaveBeenCalled()
+    expect(h.setTrack).not.toHaveBeenCalled()
+    act(() => { h.setView(view) })
+    expect(h.setTrack).toHaveBeenLastCalledWith('work')
+  })
+
+  it('stages idle acts, reserves long naps for companion mode and never writes an automatic sleep', () => {
+    const h = harness(gameplayView(), stagedPet())
+    act(() => { vi.advanceTimersByTime(29_999) })
+    expect(h.setTrack).not.toHaveBeenCalled()
+    act(() => { vi.advanceTimersByTime(1) })
+    expect(h.setTrack).toHaveBeenLastCalledWith('swing')
+    act(() => { vi.advanceTimersByTime(610_000) })
+    expect(h.setTrack).not.toHaveBeenCalledWith('sleep')
+    const next = snapshot(gameplayView())
+    next.display.companionMode = true
+    act(() => { h.store.actions.setSnapshot(next) })
+    act(() => { vi.advanceTimersByTime(600_000) })
+    expect(h.setTrack).toHaveBeenLastCalledWith('sleep')
+    expect(h.api.setMode).not.toHaveBeenCalled()
+    act(() => { h.store.actions.setSnapshot(snapshot(gameplayView(), undefined, 'tool')) })
+    expect(h.setTrack).toHaveBeenLastCalledWith(undefined)
+  })
+
   it('user sees the pet roam on its interval and hold the walk track', () => {
     // Given a pet whose roam always fires; when the roam interval elapses; then
     // the bus walk runs, the walk track is held, then released.

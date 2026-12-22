@@ -213,25 +213,34 @@ export const TOOL_CATEGORIES: readonly ToolCategory[] = [
   'webFetch', 'mcp', 'memory', 'subagent', 'wait', 'todo', 'browser', 'git', 'ask', 'generic',
 ]
 
+/** Reading command output is a lookup, including when the read blocks. */
+export function outputReader(name: string): boolean {
+  return /(?:^|[_.:/])(?:job_output|task_output|read_job|read_task_output|read_terminal_output|read_logs?|list_agents|team_task_get|team_task_list|agent_status)(?:$|[_.:/])/i.test(name.replaceAll('-', '_'))
+}
+
 /** Map a raw tool name onto its copy family (working-activity style regexes). */
 export function toolCategory(toolName: string): ToolCategory {
-  const name = toolName.toLowerCase()
+  const name = toolName.toLowerCase().replaceAll('-', '_')
   // Passive waits must precede the broad agent/task family. Namespaces are
   // accepted, but incidental words in arguments or tool descriptions are not.
-  if (/(?:^|[.:/]|__)(?:wait(?:_(?:agents?|subagents?|threads))?|wait_for_(?:agents?|subagents?)|sleep)$/.test(name)) return 'wait'
-  if (/(?:^|[.:/]|__)(?:list_agents|team_task_get|team_task_list)$/.test(name)) return 'read'
+  if (/(?:^|[.:/]|__)(?:wait(?:_(?:agents?|subagents?|threads|tasks?))?|wait_for_(?:agents?|subagents?|tasks?)|sleep)$/.test(name)) return 'wait'
+  if (/(?:^|[.:/]|__)(?:ask|ask_user(?:_question)?|request_user_input(?:_async)?|request_approval|ask_question|askuserquestion|exit_plan_mode)$/.test(name)) return 'ask'
   // DSH labels job_output as “读取任务输出”. Its job id (e.g. pwsh-8)
   // identifies existing work; waiting for logs is not new model generation.
   // Match before the broad task/subagent family, including namespaced calls.
-  if (/(?:^|[_.:/-])(?:job_output|task_output|read_job|read_task_output)(?:$|[_.:/-])/.test(name)) return 'read'
+  if (outputReader(name)) return 'read'
   if (/mem0|recall|memory/.test(name)) return 'memory'
+  // Namespaces such as "agent.fs.write_file" must never turn file I/O into a delegation.
+  if (/(?:^|[.:/]|__)(?:write_file|create_file|save_file|writefile)$/.test(name)) return 'write'
+  if (/(?:^|[.:/]|__)(?:apply_patch|edit_file|editfile|str_replace_editor|multi_edit)$/.test(name)) return 'edit'
+  if (/(?:^|[.:/]|__)(?:read_file|readfile|read_text_file|read_multiple_files|view_image)$/.test(name)) return 'read'
   if (/subagent|workflow|ralph|agent|task/.test(name)) return 'subagent'
-  if (/web_search|websearch|search_web|exa|brave|tavily/.test(name)) return 'webSearch'
+  if (/web_search|websearch|search_web|\bweb[.:/]run$|(?:^|[_.:/])exa(?:[_.:/]|$)|brave|tavily/.test(name)) return 'webSearch'
   if (/fetch/.test(name)) return 'webFetch'
   if (/browser|playwright|chrome/.test(name)) return 'browser'
-  if (/grep|search|rg/.test(name)) return 'grep'
+  if (/grep|search|(?:^|[_.:/])rg(?:[_.:/]|$)/.test(name)) return 'grep'
   if (/glob|find/.test(name)) return 'find'
-  if (/^ls$|list_dir|list/.test(name)) return 'ls'
+  if (/(?:^|[_.:/])ls$|list_dir|list/.test(name)) return 'ls'
   if (/ask_user|ask/.test(name)) return 'ask'
   if (/todo|plan/.test(name)) return 'todo'
   if (/git/.test(name)) return 'git'

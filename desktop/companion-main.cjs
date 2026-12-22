@@ -8,6 +8,10 @@ const { childEnvironment } = require('./companion-runtime.cjs');
 exports.start = async function start(config) {
   if (!Number.isInteger(config.port) || config.port < 1 || config.port > 65535 || !/^[a-f0-9]{64}$/.test(config.token)) throw Error('Invalid private desktop connection');
   mkdirSync(config.dataDir, { recursive: true });
+  // The small 2D sprites share a standalone process. On Windows a GPU
+  // video surface alone can retain hundreds of MiB after one preview.
+  // Keep this choice local to the pet process, never the DSH window.
+  if (process.platform === 'win32' && config.gpu !== true && !app.isReady()) app.disableHardwareAcceleration();
   app.setName('DSH Pet');
   app.setPath('userData', config.dataDir);
   // Distinct from DSH's userData and single-instance lock.

@@ -53,6 +53,12 @@ describe('pet configuration schema', () => {
     expect(section.petId).toBe('jyn')
   })
 
+  it('honours a committed selection before a stale live value can supply the first frame', () => {
+    expect(petSettingsSection(Config({ petId: 'whale-fish' }), 'whale-girl', {}, {
+      petId: 'blue-whale-business',
+    }).petId).toBe('blue-whale-business')
+  })
+
   it('operator edits every page field through a Host-served config path', () => {
     // Given the Host serves only the volatile fields of a plugin's Config
     // When the pet's schema is inspected field by field
@@ -118,7 +124,7 @@ describe('petSettingsSection', () => {
       animationTickIntercept: 6,
       desktopEnabled: true,
       multiPetEnabled: false,
-      perSessionModels: true,
+      perSessionModels: false,
       bubbleOnly: false,
       hoverPanelEnabled: false,
     })

@@ -293,7 +293,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 128;
         readonly columns: 8;
         readonly renderer: "sprite2d";
-        readonly regions: readonly [readonly [106, 11, 39, 5], readonly [64, 16, 88, 5], readonly [47, 21, 108, 6], readonly [24, 27, 145, 5], readonly [23, 32, 148, 5], readonly [23, 37, 148, 6], readonly [23, 43, 148, 5], readonly [23, 48, 147, 5], readonly [18, 53, 157, 6], readonly [17, 59, 159, 5], readonly [17, 64, 159, 5], readonly [18, 69, 157, 6], readonly [21, 75, 153, 5], readonly [21, 80, 152, 5], readonly [21, 85, 149, 6], readonly [32, 91, 134, 5], readonly [35, 96, 126, 5], readonly [47, 101, 105, 6], readonly [52, 107, 59, 5], readonly [53, 112, 46, 5]];
+        readonly regions: readonly [readonly [102, 0, 48, 5], readonly [102, 5, 52, 6], readonly [102, 11, 53, 5], readonly [89, 16, 66, 5], readonly [49, 21, 111, 6], readonly [42, 27, 123, 5], readonly [39, 32, 130, 5], readonly [11, 37, 170, 6], readonly [11, 43, 170, 5], readonly [11, 48, 170, 5], readonly [11, 53, 170, 6], readonly [11, 59, 170, 5], readonly [11, 64, 170, 5], readonly [13, 69, 164, 6], readonly [12, 75, 159, 5], readonly [12, 80, 158, 5], readonly [12, 85, 158, 6], readonly [45, 91, 125, 5], readonly [48, 96, 122, 5], readonly [50, 101, 120, 6], readonly [57, 107, 100, 5]];
     };
     readonly "blue-whale-business:idle": {
         readonly id: "blue-whale-business:idle";
@@ -301,7 +301,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 128;
         readonly columns: 8;
         readonly renderer: "sprite2d";
-        readonly regions: readonly [readonly [112, 21, 35, 6], readonly [101, 27, 55, 5], readonly [95, 32, 66, 5], readonly [55, 37, 110, 6], readonly [50, 43, 117, 5], readonly [41, 48, 126, 5], readonly [25, 53, 142, 6], readonly [24, 59, 142, 5], readonly [24, 64, 141, 5], readonly [29, 69, 134, 6], readonly [56, 75, 103, 5], readonly [60, 80, 97, 5], readonly [65, 85, 93, 6], readonly [67, 91, 91, 5], readonly [67, 96, 88, 5], readonly [69, 101, 82, 6]];
+        readonly regions: readonly [readonly [104, 21, 22, 6], readonly [90, 27, 48, 5], readonly [82, 32, 63, 5], readonly [41, 37, 109, 6], readonly [40, 43, 112, 5], readonly [34, 48, 119, 5], readonly [12, 53, 141, 6], readonly [11, 59, 141, 5], readonly [11, 64, 140, 5], readonly [13, 69, 136, 6], readonly [20, 75, 125, 5], readonly [46, 80, 95, 5], readonly [51, 85, 91, 6], readonly [54, 91, 88, 5], readonly [53, 96, 88, 5], readonly [53, 101, 85, 6]];
     };
     readonly "blue-whale-business:running-right": {
         readonly id: "blue-whale-business:running-right";
@@ -309,7 +309,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 128;
         readonly columns: 8;
         readonly renderer: "sprite2d";
-        readonly regions: readonly [readonly [64, 16, 8, 5], readonly [55, 21, 90, 6], readonly [24, 27, 131, 5], readonly [23, 32, 138, 5], readonly [23, 37, 142, 6], readonly [23, 43, 144, 5], readonly [23, 48, 145, 5], readonly [23, 53, 152, 6], readonly [24, 59, 152, 5], readonly [30, 64, 146, 5], readonly [59, 69, 116, 6], readonly [64, 75, 107, 5], readonly [67, 80, 100, 5], readonly [63, 85, 97, 6], readonly [63, 91, 97, 5], readonly [63, 96, 94, 5], readonly [68, 101, 77, 6]];
+        readonly regions: readonly [readonly [49, 21, 70, 6], readonly [42, 27, 96, 5], readonly [39, 32, 106, 5], readonly [11, 37, 139, 6], readonly [11, 43, 141, 5], readonly [11, 48, 142, 5], readonly [11, 53, 151, 6], readonly [11, 59, 151, 5], readonly [11, 64, 151, 5], readonly [15, 69, 145, 6], readonly [47, 75, 111, 5], readonly [53, 80, 101, 5], readonly [57, 85, 91, 6], readonly [53, 91, 94, 5], readonly [53, 96, 91, 5], readonly [53, 101, 81, 6]];
     };
     readonly "blue-whale-business:running-left": {
         readonly id: "blue-whale-business:running-left";
@@ -317,7 +317,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 128;
         readonly columns: 8;
         readonly renderer: "sprite2d";
-        readonly regions: readonly [readonly [121, 16, 8, 5], readonly [47, 21, 90, 6], readonly [37, 27, 132, 5], readonly [31, 32, 138, 5], readonly [27, 37, 142, 6], readonly [25, 43, 144, 5], readonly [24, 48, 145, 5], readonly [18, 53, 151, 6], readonly [17, 59, 151, 5], readonly [17, 64, 145, 5], readonly [18, 69, 115, 6], readonly [21, 75, 107, 5], readonly [25, 80, 100, 5], readonly [32, 85, 97, 6], readonly [32, 91, 97, 5], readonly [35, 96, 94, 5], readonly [47, 101, 77, 6]];
+        readonly regions: readonly [readonly [73, 21, 70, 6], readonly [54, 27, 96, 5], readonly [47, 32, 106, 5], readonly [42, 37, 139, 6], readonly [40, 43, 141, 5], readonly [39, 48, 142, 5], readonly [30, 53, 151, 6], readonly [30, 59, 151, 5], readonly [30, 64, 151, 5], readonly [32, 69, 145, 6], readonly [34, 75, 111, 5], readonly [38, 80, 101, 5], readonly [44, 85, 91, 6], readonly [45, 91, 94, 5], readonly [48, 96, 91, 5], readonly [58, 101, 81, 6]];
     };
     readonly "blue-whale-business:waving": {
         readonly id: "blue-whale-business:waving";
@@ -325,7 +325,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 128;
         readonly columns: 8;
         readonly renderer: "sprite2d";
-        readonly regions: readonly [readonly [109, 16, 14, 5], readonly [92, 21, 47, 6], readonly [85, 27, 60, 5], readonly [80, 32, 68, 5], readonly [76, 37, 73, 6], readonly [73, 43, 93, 5], readonly [55, 48, 115, 5], readonly [52, 53, 118, 6], readonly [48, 59, 121, 5], readonly [26, 64, 142, 5], readonly [25, 69, 141, 6], readonly [25, 75, 136, 5], readonly [26, 80, 130, 5], readonly [31, 85, 102, 6], readonly [58, 91, 68, 5], readonly [61, 96, 57, 5], readonly [61, 101, 46, 6]];
+        readonly regions: readonly [readonly [85, 21, 45, 6], readonly [78, 27, 58, 5], readonly [73, 32, 67, 5], readonly [68, 37, 88, 6], readonly [66, 43, 92, 5], readonly [44, 48, 117, 5], readonly [42, 53, 120, 6], readonly [39, 59, 123, 5], readonly [18, 64, 144, 5], readonly [18, 69, 143, 6], readonly [19, 75, 138, 5], readonly [19, 80, 133, 5], readonly [22, 85, 122, 6], readonly [49, 91, 70, 5], readonly [49, 96, 61, 5], readonly [50, 101, 46, 6]];
     };
     readonly "blue-whale-business:jumping": {
         readonly id: "blue-whale-business:jumping";
@@ -333,7 +333,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 128;
         readonly columns: 8;
         readonly renderer: "sprite2d";
-        readonly regions: readonly [readonly [106, 11, 39, 5], readonly [103, 16, 49, 5], readonly [98, 21, 57, 6], readonly [91, 27, 64, 5], readonly [85, 32, 75, 5], readonly [57, 37, 107, 6], readonly [53, 43, 113, 5], readonly [49, 48, 118, 5], readonly [35, 53, 132, 6], readonly [25, 59, 141, 5], readonly [25, 64, 145, 5], readonly [26, 69, 145, 6], readonly [21, 75, 150, 5], readonly [21, 80, 140, 5], readonly [21, 85, 135, 6], readonly [50, 91, 106, 5], readonly [52, 96, 102, 5], readonly [52, 101, 95, 6], readonly [52, 107, 59, 5], readonly [53, 112, 46, 5]];
+        readonly regions: readonly [readonly [102, 0, 48, 5], readonly [102, 5, 52, 6], readonly [102, 11, 53, 5], readonly [89, 16, 66, 5], readonly [80, 21, 80, 6], readonly [75, 27, 85, 5], readonly [46, 32, 114, 5], readonly [42, 37, 115, 6], readonly [39, 43, 121, 5], readonly [28, 48, 132, 5], readonly [14, 53, 147, 6], readonly [11, 59, 150, 5], readonly [11, 64, 151, 5], readonly [13, 69, 150, 6], readonly [12, 75, 151, 5], readonly [12, 80, 141, 5], readonly [12, 85, 130, 6], readonly [50, 91, 92, 5], readonly [50, 96, 90, 5], readonly [55, 101, 78, 6], readonly [68, 107, 13, 5]];
     };
     readonly "blue-whale-business:failed": {
         readonly id: "blue-whale-business:failed";
@@ -341,7 +341,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 128;
         readonly columns: 8;
         readonly renderer: "sprite2d";
-        readonly regions: readonly [readonly [94, 21, 42, 6], readonly [85, 27, 59, 5], readonly [57, 32, 92, 5], readonly [50, 37, 103, 6], readonly [26, 43, 129, 5], readonly [26, 48, 130, 5], readonly [27, 53, 129, 6], readonly [25, 59, 131, 5], readonly [25, 64, 137, 5], readonly [28, 69, 139, 6], readonly [34, 75, 134, 5], readonly [58, 80, 110, 5], readonly [61, 85, 107, 6], readonly [61, 91, 105, 5], readonly [61, 96, 100, 5], readonly [63, 101, 89, 6]];
+        readonly regions: readonly [readonly [89, 21, 39, 6], readonly [79, 27, 57, 5], readonly [49, 32, 93, 5], readonly [45, 37, 102, 6], readonly [31, 43, 118, 5], readonly [18, 48, 132, 5], readonly [18, 53, 132, 6], readonly [18, 59, 140, 5], readonly [18, 64, 152, 5], readonly [18, 69, 152, 6], readonly [19, 75, 151, 5], readonly [30, 80, 140, 5], readonly [55, 85, 115, 6], readonly [53, 91, 117, 5], readonly [53, 96, 117, 5], readonly [53, 101, 117, 6], readonly [132, 107, 25, 5]];
     };
     readonly "blue-whale-business:waiting": {
         readonly id: "blue-whale-business:waiting";
@@ -349,7 +349,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 128;
         readonly columns: 8;
         readonly renderer: "sprite2d";
-        readonly regions: readonly [readonly [94, 16, 28, 5], readonly [82, 21, 52, 6], readonly [76, 27, 93, 5], readonly [71, 32, 100, 5], readonly [51, 37, 120, 6], readonly [49, 43, 122, 5], readonly [44, 48, 126, 5], readonly [21, 53, 147, 6], readonly [20, 59, 141, 5], readonly [20, 64, 139, 5], readonly [21, 69, 137, 6], readonly [25, 75, 129, 5], readonly [34, 80, 114, 5], readonly [52, 85, 72, 6], readonly [53, 91, 63, 5], readonly [52, 96, 54, 5], readonly [52, 101, 26, 6], readonly [58, 107, 9, 5]];
+        readonly regions: readonly [readonly [97, 16, 23, 5], readonly [83, 21, 50, 6], readonly [77, 27, 88, 5], readonly [73, 32, 96, 5], readonly [52, 37, 118, 6], readonly [50, 43, 120, 5], readonly [46, 48, 124, 5], readonly [33, 53, 135, 6], readonly [21, 59, 144, 5], readonly [21, 64, 138, 5], readonly [21, 69, 137, 6], readonly [25, 75, 130, 5], readonly [48, 80, 101, 5], readonly [52, 85, 86, 6], readonly [55, 91, 62, 5], readonly [53, 96, 53, 5], readonly [53, 101, 23, 6]];
     };
     readonly "blue-whale-business:running": {
         readonly id: "blue-whale-business:running";
@@ -357,7 +357,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 128;
         readonly columns: 8;
         readonly renderer: "sprite2d";
-        readonly regions: readonly [readonly [107, 21, 31, 6], readonly [97, 27, 50, 5], readonly [53, 32, 100, 5], readonly [47, 37, 110, 6], readonly [25, 43, 133, 5], readonly [24, 48, 135, 5], readonly [24, 53, 149, 6], readonly [24, 59, 150, 5], readonly [25, 64, 149, 5], readonly [32, 69, 142, 6], readonly [56, 75, 118, 5], readonly [60, 80, 113, 5], readonly [64, 85, 106, 6], readonly [66, 91, 100, 5], readonly [66, 96, 89, 5], readonly [70, 101, 74, 6]];
+        readonly regions: readonly [readonly [99, 21, 35, 6], readonly [45, 27, 100, 5], readonly [44, 32, 105, 5], readonly [38, 37, 115, 6], readonly [14, 43, 140, 5], readonly [13, 48, 142, 5], readonly [13, 53, 155, 6], readonly [12, 59, 157, 5], readonly [12, 64, 157, 5], readonly [15, 69, 154, 6], readonly [44, 75, 125, 5], readonly [47, 80, 121, 5], readonly [51, 85, 116, 6], readonly [56, 91, 108, 5], readonly [55, 96, 105, 5], readonly [55, 101, 99, 6], readonly [127, 107, 14, 5]];
     };
     readonly "blue-whale-business:review": {
         readonly id: "blue-whale-business:review";
@@ -365,7 +365,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 128;
         readonly columns: 8;
         readonly renderer: "sprite2d";
-        readonly regions: readonly [readonly [91, 16, 29, 5], readonly [81, 21, 49, 6], readonly [75, 27, 60, 5], readonly [71, 32, 67, 5], readonly [53, 37, 87, 6], readonly [51, 43, 115, 5], readonly [46, 48, 121, 5], readonly [28, 53, 139, 6], readonly [25, 59, 141, 5], readonly [25, 64, 141, 5], readonly [27, 69, 138, 6], readonly [42, 75, 122, 5], readonly [52, 80, 112, 5], readonly [55, 85, 105, 6], readonly [60, 91, 89, 5], readonly [59, 96, 43, 5], readonly [59, 101, 19, 6]];
+        readonly regions: readonly [readonly [89, 16, 35, 5], readonly [80, 21, 56, 6], readonly [74, 27, 68, 5], readonly [71, 32, 73, 5], readonly [51, 37, 95, 6], readonly [50, 43, 122, 5], readonly [46, 48, 127, 5], readonly [25, 53, 148, 6], readonly [23, 59, 150, 5], readonly [23, 64, 149, 5], readonly [24, 69, 148, 6], readonly [25, 75, 146, 5], readonly [31, 80, 139, 5], readonly [53, 85, 114, 6], readonly [58, 91, 98, 5], readonly [57, 96, 80, 5], readonly [57, 101, 24, 6], readonly [57, 107, 16, 5]];
     };
     readonly "whale-fish": {
         readonly id: "whale-fish";
@@ -373,7 +373,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [32, 0, 122, 8], readonly [0, 8, 173, 9], readonly [0, 17, 175, 8], readonly [0, 25, 175, 8], readonly [0, 33, 170, 9], readonly [0, 42, 179, 8], readonly [0, 50, 179, 8], readonly [0, 58, 178, 9], readonly [0, 67, 164, 8], readonly [0, 75, 164, 8], readonly [0, 83, 174, 9], readonly [1, 92, 173, 8], readonly [6, 100, 169, 8], readonly [11, 108, 172, 9], readonly [19, 117, 166, 8], readonly [19, 125, 167, 8], readonly [17, 133, 169, 9], readonly [18, 142, 168, 8], readonly [22, 150, 158, 8], readonly [17, 158, 159, 9], readonly [16, 167, 154, 8], readonly [17, 175, 148, 8], readonly [17, 183, 146, 9], readonly [61, 192, 5, 8]];
+        readonly regions: readonly [readonly [32, 0, 122, 8], readonly [14, 8, 159, 9], readonly [1, 17, 174, 8], readonly [2, 25, 173, 8], readonly [3, 33, 175, 9], readonly [1, 42, 182, 8], readonly [1, 50, 182, 8], readonly [2, 58, 176, 9], readonly [7, 67, 170, 8], readonly [14, 75, 161, 8], readonly [16, 83, 161, 9], readonly [16, 92, 162, 8], readonly [16, 100, 161, 8], readonly [17, 108, 161, 9], readonly [17, 117, 163, 8], readonly [18, 125, 166, 8], readonly [17, 133, 167, 9], readonly [18, 142, 163, 8], readonly [21, 150, 159, 8], readonly [17, 158, 159, 9], readonly [16, 167, 154, 8], readonly [17, 175, 148, 8], readonly [17, 183, 146, 9], readonly [61, 192, 5, 8]];
     };
     readonly "whale-fish:idle": {
         readonly id: "whale-fish:idle";
@@ -477,7 +477,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [0, 8, 57, 9], readonly [0, 17, 57, 8], readonly [0, 25, 113, 8], readonly [0, 33, 126, 9], readonly [0, 42, 138, 8], readonly [0, 50, 144, 8], readonly [0, 58, 151, 9], readonly [0, 67, 154, 8], readonly [0, 75, 156, 8], readonly [0, 83, 156, 9], readonly [1, 92, 160, 8], readonly [6, 100, 155, 8], readonly [11, 108, 149, 9], readonly [19, 117, 142, 8], readonly [28, 125, 135, 8], readonly [32, 133, 131, 9], readonly [31, 142, 132, 8], readonly [32, 150, 130, 8], readonly [37, 158, 125, 9], readonly [55, 167, 100, 8], readonly [65, 175, 83, 8], readonly [72, 183, 52, 9]];
+        readonly regions: readonly [readonly [1, 17, 74, 8], readonly [2, 25, 73, 8], readonly [3, 33, 122, 9], readonly [6, 42, 133, 8], readonly [7, 50, 141, 8], readonly [9, 58, 147, 9], readonly [11, 67, 149, 8], readonly [14, 75, 149, 8], readonly [18, 83, 145, 9], readonly [23, 92, 144, 8], readonly [28, 100, 139, 8], readonly [34, 108, 133, 9], readonly [43, 117, 125, 8], readonly [52, 125, 117, 8], readonly [51, 133, 118, 9], readonly [51, 142, 117, 8], readonly [56, 150, 112, 8], readonly [72, 158, 90, 9], readonly [82, 167, 74, 8], readonly [91, 175, 38, 8]];
     };
     readonly "whale-fish:knock": {
         readonly id: "whale-fish:knock";
@@ -501,7 +501,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [47, 0, 94, 8], readonly [47, 8, 92, 9], readonly [46, 17, 94, 8], readonly [45, 25, 95, 8], readonly [44, 33, 97, 9], readonly [44, 42, 108, 8], readonly [42, 50, 116, 8], readonly [41, 58, 121, 9], readonly [38, 67, 126, 8], readonly [34, 75, 130, 8], readonly [28, 83, 146, 9], readonly [26, 92, 148, 8], readonly [28, 100, 147, 8], readonly [31, 108, 152, 9], readonly [25, 117, 160, 8], readonly [19, 125, 167, 8], readonly [19, 133, 167, 9], readonly [20, 142, 166, 8], readonly [22, 150, 156, 8], readonly [22, 158, 151, 9], readonly [27, 167, 140, 8], readonly [31, 175, 131, 8], readonly [76, 183, 73, 9]];
+        readonly regions: readonly [readonly [46, 0, 91, 8], readonly [45, 8, 92, 9], readonly [44, 17, 91, 8], readonly [44, 25, 92, 8], readonly [43, 33, 94, 9], readonly [42, 42, 104, 8], readonly [41, 50, 112, 8], readonly [40, 58, 117, 9], readonly [37, 67, 122, 8], readonly [33, 75, 126, 8], readonly [27, 83, 141, 9], readonly [25, 92, 143, 8], readonly [27, 100, 143, 8], readonly [30, 108, 148, 9], readonly [24, 117, 156, 8], readonly [18, 125, 166, 8], readonly [18, 133, 166, 9], readonly [19, 142, 162, 8], readonly [21, 150, 151, 8], readonly [21, 158, 146, 9], readonly [27, 167, 133, 8], readonly [61, 175, 90, 8]];
     };
     readonly "whale-fish:lounge": {
         readonly id: "whale-fish:lounge";
@@ -518,6 +518,62 @@ export declare const measuredPetEnvelopes: {
         readonly columns: 8;
         readonly renderer: "frames2d";
         readonly regions: readonly [readonly [91, 0, 10, 8], readonly [88, 8, 13, 9], readonly [74, 17, 36, 8], readonly [63, 25, 59, 8], readonly [52, 33, 77, 9], readonly [45, 42, 93, 8], readonly [40, 50, 107, 8], readonly [35, 58, 116, 9], readonly [32, 67, 121, 8], readonly [32, 75, 130, 8], readonly [32, 83, 130, 9], readonly [29, 92, 133, 8], readonly [28, 100, 137, 8], readonly [24, 108, 146, 9], readonly [24, 117, 148, 8], readonly [26, 125, 146, 8], readonly [26, 133, 146, 9], readonly [28, 142, 144, 8], readonly [28, 150, 140, 8], readonly [32, 158, 128, 9], readonly [38, 167, 123, 8], readonly [57, 175, 104, 8], readonly [76, 183, 75, 9]];
+    };
+    readonly "whale-fish:thinking": {
+        readonly id: "whale-fish:thinking";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [120, 17, 27, 8], readonly [64, 25, 86, 8], readonly [51, 33, 99, 9], readonly [32, 42, 116, 8], readonly [31, 50, 107, 8], readonly [30, 58, 127, 9], readonly [20, 67, 137, 8], readonly [20, 75, 140, 8], readonly [16, 83, 145, 9], readonly [16, 92, 148, 8], readonly [16, 100, 150, 8], readonly [22, 108, 143, 9], readonly [22, 117, 137, 8], readonly [26, 125, 129, 8], readonly [30, 133, 124, 9], readonly [31, 142, 123, 8], readonly [31, 150, 123, 8], readonly [37, 158, 115, 9], readonly [53, 167, 77, 8], readonly [64, 175, 48, 8], readonly [73, 183, 37, 9]];
+    };
+    readonly "whale-fish:busy": {
+        readonly id: "whale-fish:busy";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [77, 0, 30, 8], readonly [26, 8, 131, 9], readonly [20, 17, 143, 8], readonly [19, 25, 145, 8], readonly [19, 33, 145, 9], readonly [20, 42, 143, 8], readonly [28, 50, 127, 8], readonly [51, 58, 81, 9], readonly [47, 67, 90, 8], readonly [44, 75, 96, 8], readonly [42, 83, 99, 9], readonly [39, 92, 112, 8], readonly [33, 100, 119, 8], readonly [33, 108, 118, 9], readonly [43, 117, 107, 8], readonly [43, 125, 111, 8], readonly [40, 133, 114, 9], readonly [37, 142, 117, 8], readonly [37, 150, 117, 8], readonly [38, 158, 114, 9], readonly [59, 167, 72, 8], readonly [65, 175, 55, 8], readonly [77, 183, 34, 9]];
+    };
+    readonly "whale-fish:review": {
+        readonly id: "whale-fish:review";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [65, 25, 36, 8], readonly [59, 33, 61, 9], readonly [56, 42, 79, 8], readonly [50, 50, 93, 8], readonly [48, 58, 100, 9], readonly [46, 67, 104, 8], readonly [43, 75, 108, 8], readonly [38, 83, 118, 9], readonly [33, 92, 123, 8], readonly [33, 100, 123, 8], readonly [44, 108, 114, 9], readonly [41, 117, 118, 8], readonly [38, 125, 124, 8], readonly [35, 133, 127, 9], readonly [35, 142, 127, 8], readonly [38, 150, 124, 8], readonly [43, 158, 111, 9], readonly [54, 167, 75, 8], readonly [73, 175, 37, 8], readonly [77, 183, 30, 9]];
+    };
+    readonly "whale-fish:pacing": {
+        readonly id: "whale-fish:pacing";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [17, 8, 36, 9], readonly [16, 17, 80, 8], readonly [16, 25, 94, 8], readonly [18, 33, 109, 9], readonly [18, 42, 117, 8], readonly [16, 50, 123, 8], readonly [16, 58, 127, 9], readonly [47, 67, 98, 8], readonly [44, 75, 103, 8], readonly [33, 83, 127, 9], readonly [32, 92, 128, 8], readonly [33, 100, 124, 8], readonly [42, 108, 113, 9], readonly [39, 117, 119, 8], readonly [37, 125, 122, 8], readonly [33, 133, 126, 9], readonly [33, 142, 125, 8], readonly [39, 150, 119, 8], readonly [46, 158, 104, 9], readonly [56, 167, 78, 8], readonly [76, 175, 38, 8], readonly [79, 183, 32, 9]];
+    };
+    readonly "whale-fish:celebrate": {
+        readonly id: "whale-fish:celebrate";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [72, 0, 71, 8], readonly [32, 8, 121, 9], readonly [32, 17, 129, 8], readonly [11, 25, 153, 8], readonly [12, 33, 166, 9], readonly [14, 42, 169, 8], readonly [25, 50, 158, 8], readonly [14, 58, 162, 9], readonly [14, 67, 163, 8], readonly [21, 75, 154, 8], readonly [19, 83, 158, 9], readonly [16, 92, 162, 8], readonly [17, 100, 160, 8], readonly [17, 108, 154, 9], readonly [17, 117, 154, 8], readonly [26, 125, 148, 8], readonly [25, 133, 149, 9], readonly [26, 142, 146, 8], readonly [27, 150, 140, 8], readonly [34, 158, 126, 9], readonly [48, 167, 105, 8], readonly [58, 175, 92, 8], readonly [77, 183, 34, 9]];
+    };
+    readonly "whale-fish:record": {
+        readonly id: "whale-fish:record";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [77, 17, 31, 8], readonly [58, 25, 59, 8], readonly [50, 33, 79, 9], readonly [49, 42, 91, 8], readonly [47, 50, 98, 8], readonly [41, 58, 112, 9], readonly [40, 67, 116, 8], readonly [39, 75, 119, 8], readonly [36, 83, 122, 9], readonly [31, 92, 130, 8], readonly [29, 100, 133, 8], readonly [29, 108, 133, 9], readonly [40, 117, 122, 8], readonly [37, 125, 127, 8], readonly [33, 133, 133, 9], readonly [33, 142, 133, 8], readonly [34, 150, 131, 8], readonly [39, 158, 126, 9], readonly [54, 167, 104, 8], readonly [70, 175, 85, 8], readonly [76, 183, 33, 9]];
+    };
+    readonly "whale-fish:eat": {
+        readonly id: "whale-fish:eat";
+        readonly width: 186;
+        readonly height: 200;
+        readonly columns: 8;
+        readonly renderer: "frames2d";
+        readonly regions: readonly [readonly [84, 25, 35, 8], readonly [66, 33, 57, 9], readonly [58, 42, 75, 8], readonly [50, 50, 89, 8], readonly [47, 58, 96, 9], readonly [46, 67, 98, 8], readonly [43, 75, 102, 8], readonly [30, 83, 130, 9], readonly [30, 92, 130, 8], readonly [33, 100, 122, 8], readonly [36, 108, 119, 9], readonly [34, 117, 124, 8], readonly [32, 125, 132, 8], readonly [32, 133, 132, 9], readonly [33, 142, 129, 8], readonly [33, 150, 125, 8], readonly [44, 158, 114, 9], readonly [56, 167, 102, 8], readonly [74, 175, 78, 8]];
     };
     readonly gemini: {
         readonly id: "gemini";
@@ -1437,7 +1493,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [62, 8, 49, 9], readonly [55, 17, 113, 8], readonly [48, 25, 124, 8], readonly [47, 33, 126, 9], readonly [42, 42, 130, 8], readonly [36, 50, 146, 8], readonly [29, 58, 162, 9], readonly [0, 67, 191, 8], readonly [0, 75, 191, 8], readonly [1, 83, 190, 9], readonly [5, 92, 182, 8], readonly [0, 100, 188, 8], readonly [0, 108, 191, 9], readonly [0, 117, 191, 8], readonly [0, 125, 191, 8], readonly [0, 133, 191, 9], readonly [0, 142, 191, 8], readonly [0, 150, 191, 8], readonly [0, 158, 191, 9], readonly [0, 167, 188, 8], readonly [0, 175, 187, 8], readonly [0, 183, 177, 9], readonly [15, 192, 143, 8]];
+        readonly regions: readonly [readonly [62, 8, 49, 9], readonly [55, 17, 113, 8], readonly [53, 25, 119, 8], readonly [52, 33, 121, 9], readonly [42, 42, 130, 8], readonly [36, 50, 146, 8], readonly [29, 58, 162, 9], readonly [0, 67, 191, 8], readonly [0, 75, 191, 8], readonly [1, 83, 190, 9], readonly [5, 92, 182, 8], readonly [0, 100, 188, 8], readonly [0, 108, 191, 9], readonly [0, 117, 191, 8], readonly [0, 125, 191, 8], readonly [0, 133, 190, 9], readonly [0, 142, 191, 8], readonly [6, 150, 185, 8], readonly [8, 158, 176, 9], readonly [10, 167, 172, 8], readonly [11, 175, 163, 8], readonly [27, 183, 136, 9], readonly [48, 192, 110, 8]];
     };
     readonly "grok:idle": {
         readonly id: "grok:idle";
@@ -1461,7 +1517,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [56, 17, 42, 8], readonly [48, 25, 58, 8], readonly [47, 33, 99, 9], readonly [46, 42, 107, 8], readonly [42, 50, 119, 8], readonly [37, 58, 128, 9], readonly [37, 67, 129, 8], readonly [36, 75, 131, 8], readonly [32, 83, 136, 9], readonly [27, 92, 145, 8], readonly [26, 100, 154, 8], readonly [2, 108, 183, 9], readonly [0, 117, 191, 8], readonly [0, 125, 191, 8], readonly [0, 133, 191, 9], readonly [0, 142, 191, 8], readonly [0, 150, 191, 8], readonly [0, 158, 191, 9], readonly [0, 167, 188, 8], readonly [0, 175, 187, 8], readonly [0, 183, 177, 9], readonly [15, 192, 105, 8]];
+        readonly regions: readonly [readonly [62, 25, 40, 8], readonly [55, 33, 74, 9], readonly [55, 42, 96, 8], readonly [54, 50, 101, 8], readonly [47, 58, 114, 9], readonly [46, 67, 117, 8], readonly [45, 75, 119, 8], readonly [42, 83, 123, 9], readonly [37, 92, 131, 8], readonly [37, 100, 139, 8], readonly [2, 108, 179, 9], readonly [0, 117, 188, 8], readonly [0, 125, 189, 8], readonly [2, 133, 187, 9], readonly [4, 142, 187, 8], readonly [6, 150, 185, 8], readonly [8, 158, 176, 9], readonly [10, 167, 172, 8], readonly [11, 175, 162, 8], readonly [27, 183, 94, 9]];
     };
     readonly "grok:running-right": {
         readonly id: "grok:running-right";
@@ -1493,7 +1549,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [82, 8, 28, 9], readonly [73, 17, 42, 8], readonly [71, 25, 56, 8], readonly [58, 33, 91, 9], readonly [53, 42, 101, 8], readonly [48, 50, 111, 8], readonly [40, 58, 122, 9], readonly [36, 67, 133, 8], readonly [33, 75, 139, 8], readonly [27, 83, 149, 9], readonly [20, 92, 161, 8], readonly [15, 100, 172, 8], readonly [14, 108, 176, 9], readonly [12, 117, 179, 8], readonly [10, 125, 181, 8], readonly [10, 133, 181, 9], readonly [12, 142, 179, 8], readonly [13, 150, 178, 8], readonly [14, 158, 176, 9], readonly [22, 167, 162, 8], readonly [27, 175, 155, 8], readonly [84, 183, 35, 9]];
+        readonly regions: readonly [readonly [94, 8, 8, 9], readonly [72, 17, 39, 8], readonly [68, 25, 51, 8], readonly [58, 33, 80, 9], readonly [53, 42, 95, 8], readonly [47, 50, 108, 8], readonly [40, 58, 117, 9], readonly [36, 67, 127, 8], readonly [32, 75, 135, 8], readonly [26, 83, 145, 9], readonly [19, 92, 157, 8], readonly [14, 100, 168, 8], readonly [14, 108, 171, 9], readonly [11, 117, 175, 8], readonly [10, 125, 179, 8], readonly [10, 133, 179, 9], readonly [11, 142, 178, 8], readonly [13, 150, 174, 8], readonly [14, 158, 170, 9], readonly [21, 167, 158, 8], readonly [71, 175, 103, 8]];
     };
     readonly "grok:failed": {
         readonly id: "grok:failed";
@@ -2653,7 +2709,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [66, 0, 92, 8], readonly [64, 8, 94, 9], readonly [28, 17, 130, 8], readonly [24, 25, 134, 8], readonly [23, 33, 135, 9], readonly [23, 42, 134, 8], readonly [24, 50, 148, 8], readonly [20, 58, 157, 9], readonly [15, 67, 171, 8], readonly [15, 75, 171, 8], readonly [15, 83, 169, 9], readonly [14, 92, 167, 8], readonly [14, 100, 162, 8], readonly [15, 108, 160, 9], readonly [13, 117, 157, 8], readonly [3, 125, 172, 8], readonly [3, 133, 172, 9], readonly [5, 142, 167, 8], readonly [8, 150, 164, 8], readonly [14, 158, 158, 9], readonly [19, 167, 145, 8], readonly [30, 175, 122, 8], readonly [31, 183, 120, 9], readonly [36, 192, 111, 8]];
+        readonly regions: readonly [readonly [93, 0, 61, 8], readonly [64, 8, 91, 9], readonly [53, 17, 104, 8], readonly [31, 25, 127, 8], readonly [26, 33, 132, 9], readonly [26, 42, 131, 8], readonly [24, 50, 148, 8], readonly [20, 58, 157, 9], readonly [15, 67, 171, 8], readonly [15, 75, 171, 8], readonly [15, 83, 169, 9], readonly [14, 92, 167, 8], readonly [14, 100, 162, 8], readonly [15, 108, 160, 9], readonly [13, 117, 157, 8], readonly [3, 125, 172, 8], readonly [3, 133, 172, 9], readonly [5, 142, 167, 8], readonly [8, 150, 164, 8], readonly [14, 158, 158, 9], readonly [19, 167, 145, 8], readonly [30, 175, 122, 8], readonly [31, 183, 120, 9], readonly [36, 192, 111, 8]];
     };
     readonly "minimax:idle": {
         readonly id: "minimax:idle";
@@ -2757,7 +2813,7 @@ export declare const measuredPetEnvelopes: {
         readonly height: 200;
         readonly columns: 8;
         readonly renderer: "frames2d";
-        readonly regions: readonly [readonly [66, 0, 92, 8], readonly [66, 8, 92, 9], readonly [28, 17, 130, 8], readonly [24, 25, 132, 8], readonly [23, 33, 118, 9], readonly [23, 42, 127, 8], readonly [24, 50, 128, 8], readonly [29, 58, 123, 9], readonly [33, 67, 119, 8], readonly [41, 75, 96, 8], readonly [40, 83, 103, 9], readonly [38, 92, 105, 8], readonly [38, 100, 104, 8], readonly [34, 108, 113, 9], readonly [33, 117, 117, 8], readonly [26, 125, 132, 8], readonly [26, 133, 132, 9], readonly [27, 142, 130, 8], readonly [33, 150, 119, 8], readonly [35, 158, 114, 9], readonly [46, 167, 91, 8], readonly [46, 175, 90, 8], readonly [46, 183, 90, 9], readonly [46, 192, 90, 8]];
+        readonly regions: readonly [readonly [93, 0, 61, 8], readonly [67, 8, 88, 9], readonly [67, 17, 88, 8], readonly [31, 25, 124, 8], readonly [26, 33, 127, 9], readonly [26, 42, 115, 8], readonly [26, 50, 122, 8], readonly [27, 58, 123, 9], readonly [34, 67, 116, 8], readonly [37, 75, 112, 8], readonly [45, 83, 89, 9], readonly [41, 92, 100, 8], readonly [40, 100, 101, 8], readonly [40, 108, 102, 9], readonly [36, 117, 109, 8], readonly [30, 125, 124, 8], readonly [29, 133, 126, 9], readonly [29, 142, 126, 8], readonly [35, 150, 115, 8], readonly [36, 158, 113, 9], readonly [47, 167, 89, 8], readonly [48, 175, 86, 8], readonly [48, 183, 87, 9], readonly [48, 192, 86, 8]];
     };
     readonly "minimax:knock": {
         readonly id: "minimax:knock";

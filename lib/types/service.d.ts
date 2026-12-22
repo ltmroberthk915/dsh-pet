@@ -19,7 +19,7 @@ import { type PetAnnouncement } from './announce.ts';
 import type { TreatConfig } from './treats.ts';
 import { type SessionColor } from './session-colors.ts';
 import { type LedgerInteractionResult } from './ledger.ts';
-import { type PetDisplayConfig } from './persist.ts';
+import { type PetDisplayConfig, type PlaybackConfig } from './persist.ts';
 import { type PetDefinition, type PetManifest, type PetRegistry, type PetRegistryDiagnostic } from './registry.ts';
 import type { DecorationView } from './contracts/status-decoration.ts';
 import { type PetStateConfig, type PetStateSnapshot, type PetMotion } from './state.ts';
@@ -109,8 +109,19 @@ export interface PetSessionView {
 }
 /** Hard cap on simultaneously displayed session bubbles (most recent first). */
 export declare const MAX_SESSION_BUBBLES = 12;
+interface WorkTiming {
+    animationStartedAt?: number;
+    toolKind?: PetStateSnapshot['toolKind'];
+}
+type PetSource = 'fixed' | 'session' | 'model' | 'fallback';
 /** One live conversation (or the sole main-window idle companion). */
-export interface PetCompanionView extends PetMotion {
+export interface PetCompanionView extends PetMotion, WorkTiming {
+    pet?: PetStateView['pet'];
+    petSource?: PetSource;
+    name?: string;
+    skin?: string;
+    gameplay?: PetGameplayStateView;
+    playback?: PlaybackConfig;
     sessionId: string;
     primary: boolean;
     /**
@@ -137,7 +148,10 @@ export interface PetCompanionView extends PetMotion {
     petId?: string;
 }
 /** Snapshot returned by `pet.state`. */
-export interface PetStateView extends PetMotion {
+export interface PetStateView extends PetMotion, WorkTiming {
+    selectedPetId?: string;
+    selectedDisplay?: PetDisplayConfig;
+    petSource?: PetSource;
     desktop?: DesktopStatus;
     primary?: boolean;
     awaitingView?: number;
@@ -286,6 +300,7 @@ export declare class PetService extends Service {
      * records are pruned above 128; live conversations are never evicted by
      * the legacy bubble-stack cap. Disposed sessions are removed immediately.
      */
+    private readonly sessionById;
     private readonly sessionActivity;
     private activityRevision;
     /**
@@ -335,6 +350,12 @@ export declare class PetService extends Service {
         keep: boolean;
         sessions: string[];
     }>;
+    /** An empty id restores automatic matching while preserving the conversation's keep state. */
+    setSessionPet(sessionId: string, petId: string): Promise<{
+        ok: boolean;
+        sessionId: string;
+        petId: string;
+    }>;
     /** The persisted kept conversation ids (read-only view). */
     keptSessions(): string[];
     /** Whether one session's own main-agent pet is kept (subagent sessions never are). */
@@ -351,7 +372,7 @@ export declare class PetService extends Service {
     /** Current persisted display config (read-only view). */
     display(): PetDisplayConfig;
     /** RPC: the registry entries the browser half renders and selects from. */
-    pets(): Promise<PetDefinition[]>;
+    pets(id?: string, summary?: boolean): Promise<PetDefinition[]>;
     /** The loaded registry (the asset routes serve its entries). */
     registrySnapshot(): PetRegistry;
     /** RPC: structured registry diagnostics (pet-center M2, issue #623). */
@@ -370,7 +391,7 @@ export declare class PetService extends Service {
     /** The display name of one pet (user rename or manifest displayName). */
     petName(petId?: string): string;
     /** RPC: switch the selected pet (persisted, settings document mirrored). */
-    setPetId(petId: string): Promise<{
+    setPetId(petId: string, fallback?: boolean): Promise<{
         ok: true;
         petId: string;
     } | {
@@ -411,17 +432,17 @@ export declare class PetService extends Service {
      * RPC: a touch on the pet. 'zone' names a touch zone (roll a branch);
      * omitted means a plain click while a touch animation holds (clickBoost).
      */
-    gameplayTouch(zone?: string): Promise<PetGameplayVerbResult>;
+    gameplayTouch(zone?: string, targetId?: string): Promise<PetGameplayVerbResult>;
     /**
      * RPC: enter or leave a gameplay mode (null clears it). Every mode the
      * manifest declares is accepted: 'work', 'sleep', or one of the extra
      * 'modes' entries (a bath, a play session…).
      */
-    gameplaySetMode(mode: string | null): Promise<PetGameplayVerbResult>;
+    gameplaySetMode(mode: string | null, targetId?: string): Promise<PetGameplayVerbResult>;
     /** RPC: one work-round adjudication (only while the work mode holds). */
-    gameplayWorkTick(): Promise<PetGameplayVerbResult>;
+    gameplayWorkTick(targetId?: string): Promise<PetGameplayVerbResult>;
     /** RPC: buy one shop item (effects, currency swap, or a lottery draw). */
-    gameplayBuy(itemId: string): Promise<PetGameplayVerbResult>;
+    gameplayBuy(itemId: string, targetId?: string): Promise<PetGameplayVerbResult>;
     /** RPC: show or hide the pet. */
     setVisible(visible: boolean): Promise<{
         ok: true;
@@ -471,22 +492,18 @@ export declare class PetService extends Service {
     private rewardTurn;
     /** Preserve turn rewards for installations that only emit legacy activity. */
     private rewardLegacyTurn;
+    /** Resolve the role once, before constructing either surface's view. */
+    private role;
+    /** Always send the resolved identity, timing, animation and optional gameplay together. */
+    private companion;
     private view;
     /** Reads the SAME durable projection as the footer. Never estimates tokens. */
     private footerPerformance;
     private sessionColor;
-    /**
-     * The pet this session's model maps to, or undefined to use the global pick.
-     *
-     * Only consulted when `perSessionModels` is on. Kept a pure lookup — no
-     * persistence — because the mapping is a deterministic function of the
-     * request header; the model cannot change mid-session without a new header,
-     * and a later header simply re-resolves.
-     */
-    private sessionPetId;
-    /** The pet id to render for one session (falls back to the global pick). */
-    private petIdForSession;
+    /** Empty headers during reconnect keep the session's previous confirmed identity. */
+    private assignSessionPet;
     private assignSessionColor;
     private flush;
 }
+export {};
 //# sourceMappingURL=service.d.ts.map

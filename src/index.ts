@@ -143,7 +143,7 @@ export const PET_FORM_DEFAULTS = {
   animationTickIntercept: DEFAULT_TICK_INTERCEPT,
   desktopEnabled: true,
   multiPetEnabled: false,
-  perSessionModels: true,
+  perSessionModels: false,
   bubbleOnly: false,
   hoverPanelEnabled: false,
   petId: DEFAULT_PET_ID,
@@ -226,7 +226,7 @@ export const Config = z.object({
   animationTickIntercept: z.number().min(MIN_TICK_INTERCEPT).max(MAX_TICK_INTERCEPT).default(DEFAULT_TICK_INTERCEPT).volatile(),
   desktopEnabled: z.boolean().default(true).volatile(),
   multiPetEnabled: z.boolean().default(false).volatile(),
-  perSessionModels: z.boolean().default(true).volatile(),
+  perSessionModels: z.boolean().default(false).volatile(),
   bubbleOnly: z.boolean().default(false).volatile(),
   hoverPanelEnabled: z.boolean().default(false).volatile(),
   // An absent profile choice must leave the selection persisted in pet.json
@@ -270,7 +270,7 @@ function readLive<T>(field: LiveField<T> | undefined, fallback: T): T {
  * @param committed - the profile layer's explicit display values, when known.
  * @returns the value the pet runs with.
  */
-function displayField<K extends keyof PetDisplayConfig>(
+function displayField<K extends keyof PetDisplayConfig & keyof typeof PET_FORM_DEFAULTS>(
   key: K,
   live: LiveField<PetDisplayConfig[K]> | undefined,
   persisted: Partial<PetDisplayConfig>,
@@ -301,7 +301,7 @@ export function petSettingsSection(
   config: PetFormConfig,
   fallbackPetId: string,
   persisted: Partial<PetDisplayConfig> = {},
-  committed: Partial<PetDisplayConfig> = {},
+  committed: Partial<PetDisplayConfig> & { petId?: string } = {},
 ): PetSettingsSection {
   return {
     visible: displayField('visible', config.visible, persisted, committed),
@@ -322,7 +322,7 @@ export function petSettingsSection(
     perSessionModels: displayField('perSessionModels', config.perSessionModels, persisted, committed),
     bubbleOnly: displayField('bubbleOnly', config.bubbleOnly, persisted, committed),
     hoverPanelEnabled: displayField('hoverPanelEnabled', config.hoverPanelEnabled, persisted, committed),
-    petId: readLive(config.petId, fallbackPetId),
+    petId: committed.petId ?? readLive(config.petId, fallbackPetId),
     enabled: readLive(config.enabled, PET_FORM_DEFAULTS.enabled),
     decorationEnabled: readLive(config.decorationEnabled, PET_FORM_DEFAULTS.decorationEnabled),
   }
@@ -341,7 +341,7 @@ interface ServedSettingsRow {
   /** The profile entry's id, which is also this plugin's settings namespace. */
   ns: string
   /** The profile layer's explicit values; absent fields were never committed. */
-  user?: Partial<PetDisplayConfig>
+  user?: Partial<PetDisplayConfig> & { petId?: string }
 }
 
 /**
@@ -413,7 +413,10 @@ function applyImpl(ctx: Context, config: PetPluginConfig = {}): void {
   // the pet API disappear until it is re-enabled.
   const desktop = createDesktopCompanion({
     routes: () => routes,
-    enabled: () => current().enabled !== false && service.display().visible && service.display().desktopEnabled !== false,
+    enabled: () => {
+      const display = service.display()
+      return service.isEnabled() && display.visible && display.desktopEnabled !== false
+    },
   })
   const routes = makePetRoutes({ service, ctx, desktop })
   ctx.effect(() => () => desktop.dispose(), 'pet: desktop companion')

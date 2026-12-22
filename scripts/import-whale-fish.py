@@ -6,8 +6,9 @@ DeepSeek sister (its own pack ships 16 vendors and `has deepseek? false`), while
 this repo's `modelPalette()` already maps `deepseek` onto the `ds` palette. The
 original fat fish is the canonical DeepSeek look, so it becomes the 17th entry.
 
-Source clips: `artwork/whale-src/webm/*.webm` — PC2005-cloud/dsh-pet (MIT,
-Copyright (c) 2026 PC2005-cloud). Fetch them with `node scripts/fetch-whale-clips.mjs`.
+Source clips: `artwork/whale-src/webm/*.webm` — PC2005-cloud/dsh-pet. See
+THIRD_PARTY_NOTICES.md for character attribution and CC BY-NC-SA terms.
+Fetch them with `node scripts/fetch-whale-clips.mjs`.
 
 Why the constants match the sisters' import exactly:
   * The fish's body is 267 px tall on a foot baseline of y=330 — identical to
@@ -27,7 +28,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import subprocess
 import sys
 import time
@@ -64,21 +64,31 @@ CLIP_TRACKS: dict[str, dict] = {
     "睡觉-开始": {"tracks": ["sleep-intro"], "loop": False, "fallback": "sleep"},
     "睡觉-循环": {"tracks": ["sleep"], "loop": True},
     "睡觉-起来": {"tracks": ["standup"], "loop": False, "fallback": "idle"},
-    "鲸鱼吐泡泡特效": {"tracks": ["perk"], "loop": False, "fallback": "idle"},
+    "鲸鱼吐泡泡特效": {"tracks": ["perk"], "loop": False, "fallback": "idle", "crop": {"x": 108, "w": 360}},
     "原地敲击桌面互动": {"tracks": ["knock"], "loop": False, "fallback": "idle"},
     "照镜子": {"tracks": ["peek"], "loop": False, "fallback": "idle"},
-    "荡秋千": {"tracks": ["swing"], "loop": False, "fallback": "idle"},
+    "荡秋千": {"tracks": ["swing"], "loop": False, "fallback": "idle", "crop": {"x": 154, "w": 330}},
     "原地小憩沉眠": {"tracks": ["lounge"], "loop": False, "fallback": "idle"},
     "打瞌睡被惊醒": {"tracks": ["doze"], "loop": False, "fallback": "idle"},
+    # Source-frame intervals [first, stop). Each work track starts directly
+    # on its distinctive pose. Loops close between similar poses. The longer
+    # native clips remain intact in the optional on-demand WebM catalogue.
+    "工作状态-思考冒泡": {"tracks": ["thinking"], "loop": True, "segment": (137, 185)},
+    "工作状态-忙碌点按": {"tracks": ["busy"], "loop": True, "segment": (96, 178)},
+    "工作状态-清点归档": {"tracks": ["review"], "loop": True, "segment": (70, 120)},
+    "工作状态-原地踱步张望": {"tracks": ["pacing"], "loop": True, "segment": (155, 201)},
+    "工作状态-雀跃庆祝": {"tracks": ["celebrate"], "loop": False, "fallback": "idle", "segment": (54, 110)},
+    "轻快记录": {"tracks": ["record"], "loop": True, "segment": (72, 162)},
+    "吃白饭": {"tracks": ["eat"], "loop": False, "fallback": "idle", "segment": (66, 112)},
 }
 
 PHASES = {
     "idle": "idle",
     "waiting": "waiting",
-    "thinking": "running",
-    "tool": "running-right",
-    "review": "running",
-    "done": "jumping",
+    "thinking": "thinking",
+    "tool": "busy",
+    "review": "review",
+    "done": "celebrate",
     "failed": "failed",
 }
 
@@ -158,11 +168,11 @@ def build_manifest(track_entries: dict[str, dict]) -> dict:
         "id": PET_ID,
         "displayName": DISPLAY_NAME,
         "description": (
-            "PC2005-cloud/dsh-pet（MIT, © 2026 PC2005-cloud）的原版蓝毛大肥鱼，"
-            "转成本仓库 frames2d 帧序列；作为 DeepSeek 家族形象。裁剪与抽帧见 docs/whale-fish-import.md。"
+            "蓝毛大肥鱼来自 PC2005-cloud/dsh-pet。原型「溟月」由上善无形创作，"
+            "女仆鲸鱼娘由 ZipZipPipe 设计。此版本按会话状态选取工作动作片段。"
         ),
         "author": "PC2005-cloud (art) / dsh-pets-multiworkers (frames2d port)",
-        "license": "MIT",
+        "license": "CC-BY-NC-SA-4.0",
         "homepage": "https://github.com/PC2005-cloud/dsh-pet",
         "renderer": "frames2d",
         "frames2d": {"dir": "frames", "defaultFrameMs": 167, "tracks": tracks, "phases": PHASES},
@@ -183,9 +193,8 @@ def build_manifest(track_entries: dict[str, dict]) -> dict:
             "sleep": {"state": "sleep-intro", "wakeState": "standup",
                       "restore": {"stat": "energy", "amount": 4, "intervalMs": 30000}},
             "dragState": "drag",
-            "dragEndState": "standup",
         },
-        "version": "1.0.0",
+        "version": "1.1.0",
         "frameDensity": 1,
     }
 
@@ -206,9 +215,6 @@ def main() -> int:
 
     target = args.out / DIR_NAME
     frames_root = target / "frames"
-    if frames_root.exists():
-        shutil.rmtree(frames_root)
-
     log(f"whale-fish  src={args.src}  out={target}  height={args.height} quality={args.quality}")
     started = time.time()
     track_entries: dict[str, dict] = {}
@@ -218,20 +224,36 @@ def main() -> int:
         if not clip.is_file():
             raise FileNotFoundError(f"missing clip {clip_name}.webm")
         decoded = decode_clip(clip)
+        frame_crop = {**vcrop, **spec.get("crop", {})}
+        if "segment" in spec:
+            first, stop = spec["segment"]
+            if stop > len(decoded):
+                raise ValueError(f"short clip {clip_name} ({len(decoded)} frames, need {stop})")
+            decoded = decoded[first:stop]
+            # Include tools and stars above the head. The slightly wider cell
+            # preserves the aspect ratio and the original screen-space baseline.
+            if spec["tracks"][0] in ("busy", "celebrate"):
+                frame_crop = {"x": 148, "w": 332, "y": 2, "h": 356}
+            x, y = frame_crop["x"], frame_crop["y"]
+            for frame in decoded:
+                alpha = frame[:, :, 3] >= ALPHA_MIN
+                if alpha.sum() != alpha[y:y+frame_crop["h"], x:x+frame_crop["w"]].sum():
+                    raise ValueError(f"work pose clipped in {clip_name}")
         stride = pick_sampling(len(decoded), args.stride)
         for track_name in spec["tracks"]:
-            entry = encode_track(decoded, frames_root / track_name, vcrop, args.height,
+            entry = encode_track(decoded, frames_root / track_name, frame_crop, args.height,
                                  args.quality, stride)
             track_entries[track_name] = {"frames": entry["frames"], "spec": spec,
                                          "outW": entry["outW"], "outH": entry["outH"]}
             total_frames += len(entry["frames"])
         if "mirrorTo" in spec:
             mirrored = {"loop": spec["loop"], "fallback": spec.get("fallback", "idle")}
-            entry = encode_track(decoded, frames_root / spec["mirrorTo"], vcrop, args.height,
+            entry = encode_track(decoded, frames_root / spec["mirrorTo"], frame_crop, args.height,
                                  args.quality, stride, mirror=True)
             track_entries[spec["mirrorTo"]] = {"frames": entry["frames"], "spec": mirrored,
                                                "outW": entry["outW"], "outH": entry["outH"]}
             total_frames += len(entry["frames"])
+        del decoded
 
     over = {n: len(e["frames"]) for n, e in track_entries.items() if len(e["frames"]) > MAX_FRAMES_PER_TRACK}
     if over:

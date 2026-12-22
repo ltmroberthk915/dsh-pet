@@ -38,6 +38,8 @@ export type ToolCategory = 'read' | 'write' | 'edit' | 'shell' | 'grep' | 'find'
 export declare const STATUS_SCENES: readonly StatusScene[];
 /** Every tool-family key, in declaration order (voice-pack key allow-list). */
 export declare const TOOL_CATEGORIES: readonly ToolCategory[];
+/** Reading command output is a lookup, including when the read blocks. */
+export declare function outputReader(name: string): boolean;
 /** Map a raw tool name onto its copy family (working-activity style regexes). */
 export declare function toolCategory(toolName: string): ToolCategory;
 /**

@@ -216,6 +216,8 @@ export interface PetDefinition {
     sequences?: Partial<Record<ActivityPhase, PetAnimation[]>>;
     /** Browser URL of the atlas (served by the host asset route). */
     atlasUrl: string;
+    /** Packed, lossless palettes are present and cover every active source cell. */
+    compactPalettes?: boolean;
     /** Browser URL of the manifest (served by the host asset route). */
     manifestUrl: string;
     /** Hover-panel chrome overrides (voice.json 'panel'; pet-center M4). */

@@ -127,7 +127,7 @@ describe('pet selection without a Host settings form', () => {
     let status = 404
     const fetch = vi.fn(async (input: RequestInfo | URL) => ({
       ok: status === 200, status,
-      json: async () => String(input).endsWith('/pets')
+      json: async () => String(input).endsWith('/pets?summary=1')
         ? [{ id: 'whale-girl', displayName: '鲸鱼娘' }, { id: 'jyn', displayName: '女仆鲸鱼娘' }]
         : { pet: { id: 'whale-girl' }, display: { visible: true } },
     }))
@@ -166,7 +166,7 @@ describe('pet selection without a Host settings form', () => {
     let selected = 'whale-girl'
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const path = String(input)
-      if (path === '/api/pet/pets') return response([{ id: 'whale-girl', displayName: '鲸鱼娘' }, { id: 'jyn', displayName: '女仆鲸鱼娘' }])
+      if (path === '/api/pet/pets?summary=1') return response([{ id: 'whale-girl', displayName: '鲸鱼娘' }, { id: 'jyn', displayName: '女仆鲸鱼娘' }])
       if (path === '/api/pet/state') return response({ pet: { id: selected } })
       if (path === '/api/pet/set-pet') {
         selected = JSON.parse(String(init?.body)).petId as string
@@ -203,7 +203,7 @@ describe('pet selection without a Host settings form', () => {
     const { scope } = unavailableForm()
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
       const path = String(input)
-      if (path === '/api/pet/pets') return response([{ id: 'whale-girl', displayName: '鲸鱼娘' }, { id: 'jyn', displayName: '女仆鲸鱼娘' }])
+      if (path === '/api/pet/pets?summary=1') return response([{ id: 'whale-girl', displayName: '鲸鱼娘' }, { id: 'jyn', displayName: '女仆鲸鱼娘' }])
       if (path === '/api/pet/state') return response({ pet: { id: 'whale-girl' } })
       if (path === '/api/pet/set-pet') return response({ ok: false, error: 'unknown-pet' })
       throw new Error('unexpected request: ' + path)
@@ -229,7 +229,7 @@ describe('pet visibility without a Host settings form', () => {
     let visible = true
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const path = String(input)
-      if (path === '/api/pet/pets') return response([{ id: 'whale-girl', displayName: '鲸鱼娘' }])
+      if (path === '/api/pet/pets?summary=1') return response([{ id: 'whale-girl', displayName: '鲸鱼娘' }])
       if (path === '/api/pet/state') return response({ pet: { id: 'whale-girl' }, display: { visible } })
       if (path === '/api/pet/set-visible') {
         visible = JSON.parse(String(init?.body)).visible as boolean
@@ -264,7 +264,7 @@ describe('pet visibility without a Host settings form', () => {
     const { scope } = unavailableForm()
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
       const path = String(input)
-      if (path === '/api/pet/pets') return response([{ id: 'whale-girl', displayName: '鲸鱼娘' }])
+      if (path === '/api/pet/pets?summary=1') return response([{ id: 'whale-girl', displayName: '鲸鱼娘' }])
       if (path === '/api/pet/state') return response({ pet: { id: 'whale-girl' }, display: { visible: true } })
       if (path === '/api/pet/set-visible') return response({ ok: false }, false)
       throw new Error('unexpected request: ' + path)
@@ -289,7 +289,7 @@ describe('pet settings card rendered without a Host settings form', () => {
     const { scope } = unavailableForm()
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
       const path = String(input)
-      if (path === '/api/pet/pets') return response([{ id: 'whale-girl', displayName: '鲸鱼娘' }])
+      if (path === '/api/pet/pets?summary=1') return response([{ id: 'whale-girl', displayName: '鲸鱼娘' }])
       if (path === '/api/pet/state') return response({ pet: { id: 'whale-girl' }, display: { visible: true } })
       throw new Error('unexpected request: ' + path)
     }))

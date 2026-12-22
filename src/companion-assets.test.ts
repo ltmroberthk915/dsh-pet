@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { loadPetRegistry, PET_ROW_ORDER, petPackageRoot, SINGLE_PET_IDS } from './registry.ts'
 import { imageDimensions } from './image-dimensions.ts'
+import { compactAtlas } from './client/compact-atlas.generated.ts'
 import { companionFramePose, whaleFramePose } from './client/whale-stability.ts'
 
 it('ships the whale and every AI sister as one curated companion set', () => {
@@ -29,19 +30,45 @@ it('ships the whale and every AI sister as one curated companion set', () => {
   expect(imageDimensions(readFileSync(join(business.dir,'spritesheet.webp')))).toEqual({width:1536,height:1152})
   const whale = registry.byId('whale-girl-refined')!
   expect(whale.columns).toBe(32)
+  expect(whale.compactPalettes).toBe(true)
+  expect(compactAtlas.frames[0]![0]).toBe(0)
+  for (const palette of ['ds','gpt','claude','glm','kimi']) {
+    const path = 'compact/' + palette + '.png'
+    expect(whale.servable).toContain(path)
+    expect(imageDimensions(readFileSync(join(whale.dir,path)))).toEqual({
+      width: compactAtlas.columns * whale.cell.width,
+      height: compactAtlas.rows * whale.cell.height,
+    })
+  }
   expect(whale.rows.reduce((sum,count)=>sum+count,0)).toBe(252)
   expect(whale.tracks.idle.durations[0]).toBeGreaterThanOrEqual(4000)
   expect(whale.tracks.idle.durations.reduce((a,b)=>a+b,0)).toBeGreaterThanOrEqual(4800)
   for (const animation of PET_ROW_ORDER) {
-    // Every action must stay in one coherent drawing cohort. Mixed original
-    // and generated frames caused alternating shape, shading and palette flicker.
+    // The refined girl still uses one drawing cohort. The business whale has
+    // a separately registered and light-matched pose for every in-between.
     expect(new Set(whale.tracks[animation].frames.map(frame=>frame%2)).size).toBe(1)
-    if (!animation.startsWith('running-')) expect(business.tracks[animation].frames.every(frame=>frame%2===0)).toBe(true)
+    const businessTrack = business.tracks[animation]
+    expect([...businessTrack.frames].sort()).toEqual([0,1,2,3,4,5,6,7])
+    const cycle = animation.startsWith('running-') ? 1280 : animation === 'waving' ? 1400
+      : animation === 'jumping' || animation === 'failed' ? 1300 : 4000
+    expect(businessTrack.durations.reduce((a,b)=>a+b,0)).toBe(cycle)
     for (const frame of whale.tracks[animation].frames) {
+      const slot = compactAtlas.frames[PET_ROW_ORDER.indexOf(animation)]![frame]!
+      expect(slot).toBeGreaterThanOrEqual(0)
+      expect(slot).toBeLessThan(compactAtlas.columns * compactAtlas.rows)
       expect(whaleFramePose(animation,frame,32).scale).toBe(1)
       expect(whaleFramePose(animation,frame,32).planted).toBe(false)
     }
-    for (const frame of business.tracks[animation].frames) expect(companionFramePose(business.id,animation,frame).scale).toBe(1)
+    for (const frame of businessTrack.frames) {
+      const pose = companionFramePose(business.id,animation,frame)
+      expect(pose.scale).toBeGreaterThanOrEqual(.95)
+      expect(pose.scale).toBeLessThanOrEqual(1.085)
+      expect(Math.abs(pose.brightness-1)).toBeLessThan(.061)
+      if (animation === 'running-right') {
+        const left = companionFramePose(business.id,'running-left',frame)
+        expect(left).toEqual({...pose,offsetX:-pose.offsetX,angle:-pose.angle})
+      }
+    }
   }
   expect(business.voice?.overrides.whispers?.categories?.thinking).toEqual([])
 })

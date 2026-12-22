@@ -51,13 +51,12 @@ export interface PetDisplayConfig {
   animationTickIntercept?: number
   desktopEnabled?: boolean
   multiPetEnabled?: boolean
-  /**
-   * Give each conversation the pet matching its model vendor (see
-   * model-pets.ts) instead of the one globally selected pet. Defaults to on:
-   * a multi-pet pool where every session shows the same character defeats the
-   * point of shipping twenty of them.
-   */
+  /** Model matching is opt-in. A manually selected pet must own the first frame. */
   perSessionModels?: boolean
+  /** Absent on legacy profiles; sharing the active playback settings is the default. */
+  sharedPlayback?: boolean
+  /** More frequent ambient interactions outside real work. */
+  companionMode?: boolean
   /** Show a persistent status bubble without loading or reserving a pet image. */
   bubbleOnly?: boolean
   /** Open the care panel on pointer hover; off by default to avoid interruptions. */
@@ -80,7 +79,7 @@ export const defaultDisplayConfig: PetDisplayConfig = {
   animationTickIntercept: DEFAULT_TICK_INTERCEPT,
   desktopEnabled: true,
   multiPetEnabled: false,
-  perSessionModels: true,
+  perSessionModels: false,
   bubbleOnly: false,
   hoverPanelEnabled: false,
 }
@@ -127,11 +126,29 @@ export function bubbleScaleFor(display: Pick<PetDisplayConfig, 'size'> & { bubbl
   return Math.round(Math.min(max, Math.max(min, scaled)) * 100) / 100
 }
 
+export type PlaybackConfig = Pick<PetDisplayConfig, 'animationFps' | 'animationRunFpsLimit' | 'animationActionFps' | 'animationRunFpsCeiling' | 'animationRunFpsFloor' | 'animationMode' | 'animationTickSlope' | 'animationTickIntercept'>
+
+export function playbackConfig(value: PlaybackConfig): PlaybackConfig {
+  return {
+    animationRunFpsLimit: optionalFps(value.animationRunFpsLimit), animationActionFps: optionalFps(value.animationActionFps),
+    animationRunFpsCeiling: value.animationRunFpsCeiling === undefined
+      ? DEFAULT_RUN_FPS_CEILING : optionalFps(value.animationRunFpsCeiling),
+    animationRunFpsFloor: value.animationRunFpsFloor === undefined
+      ? DEFAULT_RUN_FPS_FLOOR : optionalFps(value.animationRunFpsFloor),
+    animationFps: animationFps(value.animationFps), animationMode: animationMode(value.animationMode),
+    animationTickSlope: tickSlope(value.animationTickSlope), animationTickIntercept: tickIntercept(value.animationTickIntercept),
+  }
+}
+
 /** Everything persisted for the pet. */
 export interface PetPersist {
   sessionColors?: Record<string, SessionColor>
-  /** Playback preferences belong to a character, not to the whole application. */
-  playback?: Record<string, Pick<PetDisplayConfig, 'animationFps' | 'animationRunFpsLimit' | 'animationActionFps' | 'animationRunFpsCeiling' | 'animationRunFpsFloor' | 'animationMode' | 'animationTickSlope' | 'animationTickIntercept'>>
+  /** v1.7 wrote perSessionModels=true automatically even after a manual selection. */
+  modelSelectionConfirmed?: true
+  sessionPets?: Record<string, string>
+  matchedPets?: Record<string, string>
+  playback?: Record<string, PlaybackConfig>
+  sharedMotion?: PlaybackConfig
   /** Selected pet id (a registry entry; clamped at service startup). */
   petId: string
   /**
@@ -169,6 +186,13 @@ export const KEPT_SESSIONS_MAX = 512
 
 /** Session id ceiling shared with the viewed-acknowledgement API. */
 const SESSION_ID_MAX_LENGTH = 200
+
+function loadPetIds(raw: unknown): Record<string, string> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  const entries = Object.entries(raw).filter(([key, value]) => key.length > 0 && key.length <= SESSION_ID_MAX_LENGTH
+    && typeof value === 'string' && value.length > 0 && value.length <= 200)
+  return entries.length ? Object.fromEntries(entries.slice(-KEPT_SESSIONS_MAX)) : undefined
+}
 
 export function emptyPersist(): PetPersist {
   return {
@@ -338,9 +362,9 @@ export function loadPetPersist(dir: string = petHomeDir()): PetPersist {
       animationTickIntercept: tickIntercept(rawDisplay.animationTickIntercept),
       desktopEnabled: rawDisplay.desktopEnabled !== false,
       multiPetEnabled: rawDisplay.multiPetEnabled === true,
-      // Absent on older installs: default ON, matching the shipped default.
-      perSessionModels: rawDisplay.perSessionModels === undefined
-        ? base.display.perSessionModels : rawDisplay.perSessionModels === true,
+      perSessionModels: parsed.modelSelectionConfirmed === true && rawDisplay.perSessionModels === true,
+      ...(typeof rawDisplay.sharedPlayback === 'boolean' ? { sharedPlayback: rawDisplay.sharedPlayback } : {}),
+      ...(typeof rawDisplay.companionMode === 'boolean' ? { companionMode: rawDisplay.companionMode } : {}),
       bubbleOnly: rawDisplay.bubbleOnly === true,
       hoverPanelEnabled: rawDisplay.hoverPanelEnabled === true,
       bubbleScale: Math.min(BUBBLE_SCALE_MAX, Math.max(BUBBLE_SCALE_MIN, finiteNum(rawDisplay.bubbleScale, base.display.bubbleScale))),
@@ -351,16 +375,8 @@ export function loadPetPersist(dir: string = petHomeDir()): PetPersist {
     let playback: PetPersist['playback']
     if (typeof parsed.playback === 'object' && parsed.playback !== null && !Array.isArray(parsed.playback)) {
       playback = Object.fromEntries(Object.entries(parsed.playback).filter(([id, value]) => id.length > 0 && id.length <= 200
-        && typeof value === 'object' && value !== null && !Array.isArray(value)).map(([id, value]) => [id, {
-        animationRunFpsLimit: optionalFps(value.animationRunFpsLimit), animationActionFps: optionalFps(value.animationActionFps),
-        animationRunFpsCeiling: value.animationRunFpsCeiling === undefined
-          ? base.display.animationRunFpsCeiling : optionalFps(value.animationRunFpsCeiling),
-        animationRunFpsFloor: value.animationRunFpsFloor === undefined
-          ? base.display.animationRunFpsFloor : optionalFps(value.animationRunFpsFloor),
-        animationFps: animationFps(value.animationFps), animationMode: animationMode(value.animationMode),
-        animationTickSlope: tickSlope(value.animationTickSlope), animationTickIntercept: tickIntercept(value.animationTickIntercept),
-      }]))
-      if (Object.hasOwn(playback, petId)) Object.assign(display, playback[petId])
+        && typeof value === 'object' && value !== null && !Array.isArray(value)).map(([id, value]) => [id, playbackConfig(value)]))
+      if ((rawDisplay.sharedPlayback === false || !parsed.sharedMotion) && Object.hasOwn(playback, petId)) Object.assign(display, playback[petId])
     }
     const names = loadPetNames(parsed)
     // Legacy migration: pre-registry installs persisted one flat `name`
@@ -370,8 +386,14 @@ export function loadPetPersist(dir: string = petHomeDir()): PetPersist {
       names[petId] = parsed.name.trim().slice(0, PET_NAME_MAX_LENGTH)
     }
     const keptSessions = loadKeptSessions(parsed)
+    const sessionPets = loadPetIds(parsed.sessionPets)
+    const matchedPets = loadPetIds(parsed.matchedPets)
     return {
       petId,
+      ...(parsed.modelSelectionConfirmed === true ? { modelSelectionConfirmed: true } : {}),
+      ...(sessionPets ? { sessionPets } : {}),
+      ...(matchedPets ? { matchedPets } : {}),
+      ...(parsed.sharedMotion && typeof parsed.sharedMotion === 'object' ? { sharedMotion: playbackConfig(parsed.sharedMotion) } : {}),
       names,
       skins: loadPetSkins(parsed),
       sessionColors: loadSessionColors(parsed.sessionColors),

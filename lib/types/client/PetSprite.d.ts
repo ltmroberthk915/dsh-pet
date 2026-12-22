@@ -8,6 +8,8 @@ import type { PetFeedback } from './pet-store.ts';
 import { NS } from './locales.ts';
 /** Props injected by the plugin apply body (store actions + locale). */
 export interface PetSpriteProps {
+    preparedUrl?: string;
+    petChoices?: PetDefinition[];
     /** Latest host snapshot; null while loading. */
     snapshot: PetStateView | null;
     /** The selected pet's registry definition (atlas URL + geometry + tracks). */

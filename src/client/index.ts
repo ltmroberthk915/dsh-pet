@@ -92,7 +92,7 @@ const petApi: PetHttpApi = {
   markSessionViewed: (sessionId, revision) => petFetch('/api/pet/session-viewed', { sessionId, revision }),
   keptSessions: () => petFetch('/api/pet/kept-sessions'),
   setSessionKeep: (sessionId, keep) => petFetch('/api/pet/session-keep', { sessionId, keep }),
-  pets: () => petFetch('/api/pet/pets'),
+  pets: () => petFetch<PetDefinition[]>('/api/pet/pets?summary=1').catch(() => petFetch<PetDefinition[]>('/api/pet/pets')),
   interact: (kind) => petFetch('/api/pet/interact', { kind }),
   setVisible: (visible) => petFetch('/api/pet/set-visible', { visible }),
   setConfig: (patch) => petFetch('/api/pet/set-config', patch),
@@ -254,7 +254,7 @@ export function apply(ctx: ClientContext): void {
   // registry lists the available pets (built-in assets plus user dirs), so the
   // section only ever shows installed pets. Installing new pets happens in the
   // Workshop store.
-  const petSettings = new PetSettingsCardController(settingsForm)
+  const petSettings = new PetSettingsCardController(settingsForm, () => mainViewSessionId((ctx.sessions as unknown as ISessions).list.getSnapshot().byId))
   // The section entry owns the controller: unregistering it (fiber disposal,
   // hot reload) releases the form subscription through petSettings.dispose.
   ctx.slots.inject('settings.section', () => {
@@ -302,6 +302,7 @@ export function apply(ctx: ClientContext): void {
       // store scoping would only reset the pet on session switches and leave
       // it stateless on the new-conversation screen (no session to scope by).
       const petStore: PetStoreInstance = createPetStore().create()
+      const roleId = () => petStore.getSnapshot().snapshot?.pet.id
       const setSnapshot = petStore.actions.setSnapshot
       const setPets = petStore.actions.setPets
       const setState = petStore.actions.setState
@@ -370,7 +371,8 @@ export function apply(ctx: ClientContext): void {
             currentSessionId: requestedSessionId ?? '',
           }
           nativeBridge = desktopConnection(snapshot.desktop)
-          if (snapshot.desktop?.supported) publishNativeState(snapshot.desktop.active)
+          if (snapshot.desktop?.supported) publishNativeState(nativeOptions.enabled && snapshot.desktop.state !== 'error' &&
+            (snapshot.desktop.active || snapshot.desktop.state === 'starting' || snapshot.desktop.state === 'idle'))
           const pending = snapshot.desktop?.pendingOpen
           if (pending && pending.revision !== navigationRevision) {
             navigationRevision = pending.revision
@@ -386,7 +388,8 @@ export function apply(ctx: ClientContext): void {
             if (nativeOptions.enabled && !snapshot.desktop?.supported) publishNativeState(true)
             void nativeBridge.configure(nativeOptions).then(result => {
               if (uiGone || nativeSeq !== nativeRequestSeq) return
-              publishNativeState(result.active)
+              publishNativeState(result.active || !!(nativeOptions.enabled && snapshot.desktop?.supported &&
+                'state' in result && result.state === 'starting'))
               if (nativeOptions.enabled && !result.active && !snapshot.desktop?.supported) nativeOptionsKey = undefined
             }).catch(() => {
               if (uiGone || nativeSeq !== nativeRequestSeq) return
@@ -420,6 +423,30 @@ export function apply(ctx: ClientContext): void {
       refreshPet = pollNow
 
       const disposePoll = ctx.effect(() => {
+        let since = -1
+        let motionTimer: number | undefined
+        let pending: AbortController | undefined
+        const listen = async () => {
+          if (uiGone || document.visibilityState !== 'visible') return
+          const ui = petStore.getSnapshot()
+          const controller = new AbortController()
+          pending = controller
+          let delay = 1000
+          if (!ui.desktopActive && ui.snapshot?.display.visible) {
+            try {
+              const response = await fetch('/api/pet/motion-events?after=' + since, { signal: controller.signal })
+              const data = response.ok ? await response.json() : null
+              if (Number.isSafeInteger(data?.revision)) {
+                if (!controller.signal.aborted && since !== data.revision) {
+                  since = data.revision
+                  pollNow()
+                }
+                delay = 75
+              }
+            } catch { /* periodic polling remains available */ }
+          }
+          if (!controller.signal.aborted) motionTimer = window.setTimeout(listen, delay)
+        }
         // Poll only while the tab is visible: the host snapshot does not
         // change while the page is hidden, so a background interval would
         // only burn RPCs (browser throttling is an unreliable backstop).
@@ -427,6 +454,8 @@ export function apply(ctx: ClientContext): void {
         // waiting out the next 2 s cycle.
         let timer: number | undefined
         const stop = (): void => {
+          window.clearTimeout(motionTimer)
+          pending?.abort()
           if (timer !== undefined) {
             window.clearInterval(timer)
             timer = undefined
@@ -435,6 +464,7 @@ export function apply(ctx: ClientContext): void {
         const start = (): void => {
           if (timer === undefined && document.visibilityState === 'visible') {
             timer = window.setInterval(pollNow, POLL_MS)
+            motionTimer = window.setTimeout(listen, 100)
           }
         }
         const onVisibility = (): void => {
@@ -487,6 +517,28 @@ export function apply(ctx: ClientContext): void {
         return () => window.removeEventListener('dsh-pet-open-session', nativeOpenSession)
       }, 'pet: native session navigation')
 
+      const gameplayFor = (id?: string): PetInjected['gameplay'] => ({
+        touch: zone => petFetch<PetGameplayVerbResult>('/api/pet/gameplay/touch', {zone, petId: id ?? roleId()}),
+        setSkin: (skin) => petApi.setSkin(skin).then((result) => {
+          if (result.ok) pollNow()
+          return result
+        }, () => ({ ok: false, error: 'transport' })),
+
+        setMode: async (mode) => {
+          if (mode === 'work') workTickGate.reset()
+          return petFetch<PetGameplayVerbResult>('/api/pet/gameplay/mode', {mode, petId: id ?? roleId()})
+        },
+        workTick: async tickMs => {
+          // One adjudication per tick window, page-wide: suppress stale
+          // duplicate intervals (HMR) re-playing the result track. The window
+          // is the pet's own cadence, so a shorter tickMs is not downgraded.
+          if (!workTickGate.allow(tickMs ?? activeWorkTickMs(petStore))) {
+            return { ok: true } as PetGameplayVerbResult
+          }
+          return petFetch<PetGameplayVerbResult>('/api/pet/gameplay/work-tick', {petId: id ?? roleId()})
+        },
+        buy: item => petFetch<PetGameplayVerbResult>('/api/pet/gameplay/buy', {item, petId: id ?? roleId()}),
+      })
       const injected = (): PetInjected => ({
         store: petStore,
         ensure: pollNow,
@@ -541,28 +593,7 @@ export function apply(ctx: ClientContext): void {
         feedbackDone: () => {
           setFeedback(null)
         },
-        gameplay: {
-          touch: (zone) => petApi.gameplayTouch(zone),
-          setSkin: (skin) => petApi.setSkin(skin).then((result) => {
-            if (result.ok) pollNow()
-            return result
-          }, () => ({ ok: false, error: 'transport' })),
-          
-          setMode: async (mode) => {
-            if (mode === 'work') workTickGate.reset()
-            return petApi.gameplaySetMode(mode)
-          },
-          workTick: async () => {
-            // One adjudication per tick window, page-wide: suppress stale
-            // duplicate intervals (HMR) re-playing the result track. The window
-            // is the pet's own cadence, so a shorter tickMs is not downgraded.
-            if (!workTickGate.allow(activeWorkTickMs(petStore))) {
-              return { ok: true } as PetGameplayVerbResult
-            }
-            return petApi.gameplayWorkTick()
-          },
-          buy: (item) => petApi.gameplayBuy(item),
-        },
+        gameplay: gameplayFor(), gameplayFor,
       })
 
       // The pet is host-global (its state/display/interactions have no session

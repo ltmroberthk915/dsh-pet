@@ -153,6 +153,15 @@ def pick_sampling(frame_count: int, requested: int = 0) -> int:
     )
 
 
+# Small, per-action exceptions measured on the original WebMs. Keep the
+# same crop throughout an action so props cannot move the camera every frame.
+ACTION_CROPS = {
+    ("grok", "running"): {"x": 120, "w": 364},   # left edge of the laptop
+    ("grok", "jumping"): {"x": 145, "w": 338},  # right ponytail
+    ("minimax", "perk"): {"y": 0, "h": 360},   # top of the glowing ribbon
+}
+
+
 def encode_track(
     frames: list[np.ndarray],
     out_dir: Path,
@@ -303,7 +312,8 @@ def import_sister(
         stride = pick_sampling(len(decoded), stride_requested)
         for index, track_name in enumerate(spec["tracks"]):
             entry = encode_track(
-                decoded, frames_root / track_name, vcrop, out_h, quality, stride,
+                decoded, frames_root / track_name,
+                {**vcrop, **ACTION_CROPS.get((sister, track_name), {})}, out_h, quality, stride,
                 mirror=False,
             )
             track_entries[track_name] = {"frames": entry["frames"], "spec": spec,

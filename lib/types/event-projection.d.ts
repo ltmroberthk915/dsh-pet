@@ -34,6 +34,7 @@ export interface ProjectionRuntime {
     activeTools: Set<string>;
     commandTools: Set<string>;
     toolInputs: Map<string, PetStateInput>;
+    approvals: Map<string, PetStateInput>;
     fallback?: PetStateInput;
     stream?: {
         attemptId: string;

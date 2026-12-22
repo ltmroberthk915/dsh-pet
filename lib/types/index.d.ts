@@ -54,7 +54,7 @@ export declare const PET_FORM_DEFAULTS: {
     readonly animationTickIntercept: 6;
     readonly desktopEnabled: true;
     readonly multiPetEnabled: false;
-    readonly perSessionModels: true;
+    readonly perSessionModels: false;
     readonly bubbleOnly: false;
     readonly hoverPanelEnabled: false;
     readonly petId: "whale-girl-refined";
@@ -176,7 +176,9 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
  * @param committed - the profile layer's explicit display values, when known.
  * @returns the resolved settings section.
  */
-export declare function petSettingsSection(config: PetFormConfig, fallbackPetId: string, persisted?: Partial<PetDisplayConfig>, committed?: Partial<PetDisplayConfig>): PetSettingsSection;
+export declare function petSettingsSection(config: PetFormConfig, fallbackPetId: string, persisted?: Partial<PetDisplayConfig>, committed?: Partial<PetDisplayConfig> & {
+    petId?: string;
+}): PetSettingsSection;
 /** Register the pet service and its API + asset routes on the context. */
 export declare const apply: typeof applyImpl;
 /** Plugin config: the tuning block a profile may declare plus the pet's settings fields. */

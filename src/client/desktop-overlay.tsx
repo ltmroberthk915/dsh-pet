@@ -11,9 +11,11 @@ import { frames2dRenderer } from './renderers/frames2d.ts'
 import { petRenderSize } from '../../desktop/pet-layout.js'
 
 defaultPetRendererRegistry.register(frames2dRenderer)
+// A sibling only needs its own isolated bridge after native creation.
+window.opener = null
 const bridge = window.dshPetOverlay!
 const store = createPetStore().create()
-let loading = false
+let loading = false, version = 0
 let knownPets: PetDefinition[] = []
 let latest: PetStateView | undefined
 function renderState() {
@@ -27,7 +29,9 @@ async function refresh() {
   loading = true
   try {
     if (knownPets.length === 0) { knownPets = await bridge.call('pets'); store.actions.setPets(knownPets) }
-    latest = await bridge.call('state')
+    const before = version
+    const next = await bridge.call('state')
+    if (before === version) latest = next
     renderState()
     document.body.dataset.connected = 'true'
   } catch { document.body.dataset.connected = 'false' }
@@ -45,6 +49,7 @@ function interact(kind: 'pet' | 'feed') {
 function App() {
   useEffect(() => {
     const unsubscribe = bridge.subscribe(state => {
+      version++
       latest = state
       renderState()
       document.body.dataset.connected = 'true'

@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { frames2dRenderer, type Frames2dRendererHandle, type PetFrames2dConfig } from './frames2d.ts'
 import { createPhaseStream, type PhaseStream } from '../phase-stream.ts'
+import { rememberImage } from '../run-cycles.ts'
 import type { PetRendererContext } from '../../contracts/renderer.ts'
 import type { ActivityPhase } from '../../state.ts'
 
@@ -314,6 +315,135 @@ describe('frames2dRenderer canvas bitmap path', () => {
     }
     return { ctx, container }
   }
+
+  function measuredCanvas(cssHeight: number, dpi = 1) {
+    const { ctx, container } = canvasSetup()
+    vi.stubGlobal('devicePixelRatio', dpi)
+    const resize = (height: number) => {
+      Object.defineProperty(container, 'clientHeight', { configurable: true, value: height })
+    }
+    resize(cssHeight)
+    const decode = vi.fn(async (_blob: Blob, options?: ImageBitmapOptions) => {
+      const height = options?.resizeHeight ?? 200
+      const bmp = { width: Math.ceil(186 * height / 200), height, close: vi.fn() }
+      bitmaps.push(bmp)
+      return bmp
+    })
+    vi.stubGlobal('createImageBitmap', decode)
+    return { ctx: { ...ctx, petId: 'whale-fish' }, container, resize, decode }
+  }
+
+  it.each([
+    [118, 1, 120],
+    [62, 1, 64],
+    [62, 1.75, 112],
+    [118, 2, 200],
+    [1024, 1, 200],
+  ])('bounds decode size for %d CSS pixels at %sx DPI to %d px', async (cssHeight, dpi, expected) => {
+    const { ctx, container, decode } = measuredCanvas(cssHeight, dpi)
+    const handle = frames2dRenderer.mount(ctx, CONFIG)
+    await flush()
+    const canvas = container.querySelector('canvas')!
+    expect(canvas.height).toBe(expected)
+    expect(canvas.width).toBe(Math.ceil(186 * expected / 200))
+    expect(decode.mock.calls[0]?.[1]).toEqual(expected < 200
+      ? { resizeHeight: expected, resizeQuality: 'high' } : undefined)
+    handle.dispose()
+    expect(canvas.width).toBe(0)
+    expect(canvas.height).toBe(0)
+  })
+
+  it('draws a warm entry and later bitmaps on one grid, coalescing size changes without restarting the loop', async () => {
+    const { ctx, container, resize, decode } = measuredCanvas(62)
+    const first = new Image()
+    Object.defineProperties(first, { naturalHeight: { value: 200 }, naturalWidth: { value: 186 } })
+    rememberImage(CONFIG.tracks.idle!.frames[0]!, first)
+    const handle = frames2dRenderer.mount(ctx, CONFIG)
+    await flush()
+    const canvas = container.querySelector('canvas')!
+    expect(canvas.height).toBe(64)
+    expect(decode).toHaveBeenCalledTimes(1)
+    resize(63)
+    window.dispatchEvent(new Event('resize'))
+    await vi.advanceTimersByTimeAsync(130)
+    expect(decode).toHaveBeenCalledTimes(1)
+    resize(100)
+    window.dispatchEvent(new Event('resize'))
+    resize(118)
+    window.dispatchEvent(new Event('resize'))
+    await vi.advanceTimersByTimeAsync(119)
+    expect(canvas.height).toBe(64)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(canvas.height).toBe(120)
+    expect(bitmaps[0]!.close).toHaveBeenCalledOnce()
+    expect(decode).toHaveBeenCalledTimes(3)
+    const painted = draws
+    await vi.advanceTimersByTimeAsync(50)
+    expect(draws).toBe(painted + 1)
+    handle.dispose()
+    window.dispatchEvent(new Event('resize'))
+    await vi.advanceTimersByTimeAsync(250)
+    expect(decode).toHaveBeenCalledTimes(3)
+  })
+
+  it('retains the active loop across a one-shot, frees spent frames and releases the whole loop on a new activity', async () => {
+    const { ctx, decode } = measuredCanvas(62)
+    const strip = (name: string, count: number, loop = true) => ({
+      frames: Array.from({ length: count }, (_, i) => '/' + name + '/' + i + '.webp'),
+      durations: Array(count).fill(100), loop,
+    })
+    const handle = frames2dRenderer.mount(ctx, {
+      ...CONFIG, isSecondary: true,
+      tracks: { idle: strip('idle', 61), reaction: strip('reaction', 8, false), work: strip('work', 40) },
+    }) as Frames2dRendererHandle
+    await vi.advanceTimersByTimeAsync(12_200)
+    expect(decode).toHaveBeenCalledTimes(61)
+    expect(bitmaps.reduce((size,bmp) => size + bmp.width * bmp.height * 4, 0)).toBeLessThan(1024 * 1024)
+    handle.setState('reaction')
+    await vi.advanceTimersByTimeAsync(500)
+    expect(bitmaps.slice(61,66).every(bmp => bmp.close.mock.calls.length === 1)).toBe(true)
+    await vi.advanceTimersByTimeAsync(300)
+    expect(handle.currentTrack()).toBe('idle')
+    expect(decode).toHaveBeenCalledTimes(69)
+    expect(bitmaps.slice(0,61).every(bmp => !bmp.close.mock.calls.length)).toBe(true)
+    handle.setActivityTrack('work')
+    expect(bitmaps.every(bmp => bmp.close.mock.calls.length === 1)).toBe(true)
+    await vi.advanceTimersByTimeAsync(8_000)
+    expect(decode).toHaveBeenCalledTimes(109)
+    handle.dispose()
+    for (const bitmap of bitmaps) expect(bitmap.close).toHaveBeenCalledOnce()
+  })
+
+  it('cancels pending fetches and rejects late decodes across an A → B → A change', async () => {
+    const { ctx } = measuredCanvas(118)
+    const settle: Array<() => void> = []
+    vi.stubGlobal('createImageBitmap', vi.fn(() => new Promise(resolve => {
+      const bmp = { width: 112, height: 120, close: vi.fn() }
+      bitmaps.push(bmp)
+      settle.push(() => resolve(bmp))
+    })))
+    const handle = frames2dRenderer.mount(ctx, CONFIG) as Frames2dRendererHandle
+    await flush()
+    const signal = vi.mocked(fetch).mock.calls[0]![1]!.signal!
+    handle.setActivityTrack('work')
+    expect(signal.aborted).toBe(true)
+    handle.setActivityTrack('idle')
+    await flush()
+    expect(settle).toHaveLength(4)
+    settle[2]!()
+    settle[0]!()
+    await flush()
+    expect(draws).toBe(1)
+    expect(bitmaps[0]!.close).toHaveBeenCalledOnce()
+    expect(bitmaps[2]!.close).not.toHaveBeenCalled()
+    handle.dispose()
+    expect(bitmaps[2]!.close).toHaveBeenCalledOnce()
+    settle[1]!()
+    settle[3]!()
+    await flush()
+    for (const bmp of bitmaps) expect(bmp.close).toHaveBeenCalledOnce()
+    expect(draws).toBe(1)
+  })
 
   it('mounts a canvas instead of an img and paints advanced frames via drawImage', async () => {
     const { ctx, container } = canvasSetup()

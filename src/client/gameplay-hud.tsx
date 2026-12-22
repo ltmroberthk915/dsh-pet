@@ -14,6 +14,7 @@ import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { PetDefinition, PetSkinDefinition } from '../registry.ts'
 import type { PetGameplayVerbResult } from '../service.ts'
 import { sessionMotionPet } from '../animation-bindings.ts'
+import { agentWorking, availableIdleAct } from './work-motion.ts'
 import { declaredModes, modeStateOf, PET_ROAM_DIRECTIONS, touchZoneAt, type PetRoamDirection } from '../gameplay.ts'
 import type { PetStoreInstance } from './pet-store.ts'
 import type { DragStream } from './drag-stream.ts'
@@ -24,7 +25,7 @@ import styles from './pet.module.css'
 export interface GameplayApi {
   touch: (zone?: string) => Promise<PetGameplayVerbResult>
   setMode: (mode: string | null) => Promise<PetGameplayVerbResult>
-  workTick: () => Promise<PetGameplayVerbResult>
+  workTick: (tickMs?: number) => Promise<PetGameplayVerbResult>
   buy: (item: string) => Promise<PetGameplayVerbResult>
   /**
    * Persist the selected skin for the current pet (host-authoritative;
@@ -90,6 +91,14 @@ export function GameplayHud(props: {
   const ui = useSyncExternalStore(store.subscribe, store.getSnapshot)
   const def = definition.gameplay
   const hasSessionMotion = sessionMotionPet(definition.id, definition.frames2d?.tracks as Record<string, unknown> | undefined)
+  // A pending change can briefly retain the last decoded pet. Never apply the
+  // incoming pet's modes or interactions to the outgoing character.
+  const switching = ui.snapshot != null && ui.snapshot.pet.id !== definition.id
+  const working = switching || (hasSessionMotion && agentWorking(ui.snapshot))
+  const companionMode = ui.snapshot?.display.companionMode === true
+  const secondary = ui.snapshot?.primary === false
+  const awaitingView = ui.snapshot?.awaitingView !== undefined
+  const conversation = ui.snapshot?.sessionId ?? ui.snapshot?.currentSessionId
   const view = ui.snapshot?.gameplay
   // Host-persisted skin selection for this pet (undefined = default look).
   const persistedSkin = ui.snapshot?.skin
@@ -109,8 +118,10 @@ export function GameplayHud(props: {
   /** Live gameplay view for the interval loops (def identity is stable, view is not). */
   const viewRef = useRef(view)
   viewRef.current = view
-  const activityRef = useRef(ui.snapshot?.phase ?? 'idle')
-  activityRef.current = ui.snapshot?.phase ?? 'idle'
+  const workingRef = useRef(working)
+  workingRef.current = working
+  const idleSince = useRef(Date.now())
+  const napping = useRef(false)
   const draggingRef = useRef(false)
   const touchLockUntilRef = useRef(0)
   const missRef = useRef(0)
@@ -162,6 +173,8 @@ export function GameplayHud(props: {
   // default pet's shy/work reactions).
   useEffect(() => {
     if (def === undefined) return undefined
+    let touchTimer = 0
+    let active = true
     // Play a one-shot override track and lock tap input for its duration so
     // consecutive taps cannot retrigger mid-play (skin click actions and
     // default touch-zone reactions share this path).
@@ -169,8 +182,9 @@ export function GameplayHud(props: {
       yieldRoam()
       bus.setTrack?.(track)
       touchLockUntilRef.current = Date.now() + holdMs
-      window.setTimeout(() => {
-        if (Date.now() >= touchLockUntilRef.current) bus.setTrack?.(undefined)
+      window.clearTimeout(touchTimer)
+      touchTimer = window.setTimeout(() => {
+        if (Date.now() >= touchLockUntilRef.current && !workingRef.current && !modeRef.current) bus.setTrack?.(undefined)
       }, holdMs)
     }
     const speak = (phrases?: string[]): void => {
@@ -184,6 +198,13 @@ export function GameplayHud(props: {
     const trackDuration = (track: string): number =>
       definition.frames2d?.tracks[track]?.durations.reduce((sum, ms) => sum + ms, 0) ?? 0
     bus.tap = (fx, fy) => {
+      if (workingRef.current) return
+      idleSince.current = Date.now()
+      if (napping.current) {
+        napping.current = false
+        bus.setTrack?.(def.sleep?.wakeState ?? 'standup')
+        return
+      }
       // Any non-work mode ends on a tap (sleep wakes up, a bath steps out);
       // work keeps swallowing taps while its round is running.
       if (modeRef.current !== null && modeRef.current !== 'work') {
@@ -224,6 +245,7 @@ export function GameplayHud(props: {
       const zone = def.touch === undefined ? undefined : touchZoneAt(def.touch, hy)
       if (zone === undefined) return
       void api.touch(zone.name).then((result) => {
+        if (!active || workingRef.current || draggingRef.current || modeRef.current !== null) return
         applyResult(result)
         if (result.hit !== true) return
         if (result.state !== undefined) holdTrack(result.state, result.stateMs ?? 3000)
@@ -232,9 +254,14 @@ export function GameplayHud(props: {
         }
       }, () => undefined)
     }
-    return () => { bus.tap = undefined }
+    return () => {
+      active = false
+      window.clearTimeout(touchTimer)
+      touchLockUntilRef.current = 0
+      bus.tap = undefined
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one registration per pet definition
-  }, [definition.id, def])
+  }, [definition.id, def, working, conversation, bus])
 
   // Panel entry (chrome -> HUD): the hover panel's 玩法 button drives the
   // card through this channel so the chrome never needs the card's state.
@@ -279,47 +306,53 @@ export function GameplayHud(props: {
   useEffect(() => {
     return props.drag.subscribe((dragging) => {
       draggingRef.current = dragging
-      if (dragging) yieldRoam()
-      if (dragging && modeRef.current !== null && modeRef.current !== 'work') {
+      if (dragging) {
+        yieldRoam()
+        napping.current = false
+        idleSince.current = Date.now()
+      }
+      if (dragging && !workingRef.current && modeRef.current !== null && modeRef.current !== 'work') {
         void api.setMode(null).then(applyResult, () => undefined)
       }
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one subscription per drag stream
   }, [props.drag])
 
-  // Idle director: weighted rolls between staying idle and playing an act.
-  // Rolls in every phase -- an ambient act is not a waiting-room performance,
-  // and the idle phase only appears when neither the agent nor the user is busy
-  // -- but only while nothing else owns the visual: no mode, no drag, no held
-  // touch animation, no roam walk and no act already playing. maxMiss forces an
-  // act after too many idle rolls in a row.
+  // A real request preempts both ambient acts and explicit game modes. Do
+  // not spin idle rolls for a busy pet, an unseen result or a quiet secondary.
   useEffect(() => {
     const director = def?.idleDirector
     if (def === undefined || director === undefined) return undefined
-    const total = director.idleWeight + director.acts.reduce((sum, act) => sum + act.weight, 0)
-    if (total <= 0) return undefined
+    if (working || view?.mode != null || (hasSessionMotion && (awaitingView || (secondary && !companionMode)))) return
+    const staged = hasSessionMotion && !!definition.frames2d?.tracks.knock
+    const interval = staged ? Math.max(director.intervalMs, secondary ? 90_000 : companionMode ? 12_000 : 30_000) : director.intervalMs
+    idleSince.current = Date.now()
+    missRef.current = 0
     let actTimer = 0
     const timer = window.setInterval(() => {
-      if (hasSessionMotion && activityRef.current !== 'idle') return
+      if (workingRef.current || napping.current) return
       if (modeRef.current !== null || draggingRef.current) return
       if (Date.now() < touchLockUntilRef.current) return
       if (roamHeldRef.current) return // a roam walk owns the visual
       if (actHeldRef.current) return // the previous act is still playing
-      let pickedAct: { track: string; weight: number; phrases?: string[] } | undefined
-      if (missRef.current >= director.maxMiss) {
-        // Forced act: pick among the acts only.
-        const actTotal = director.acts.reduce((sum, act) => sum + act.weight, 0)
-        let actRoll = Math.random() * actTotal
-        for (const act of director.acts) {
-          actRoll -= act.weight
-          if (actRoll < 0) { pickedAct = act; break }
-        }
-      } else {
-        let roll = Math.random() * total
-        for (const act of director.acts) {
-          roll -= act.weight
-          if (roll < 0) { pickedAct = act; break }
-        }
+      const elapsed = Date.now() - idleSince.current
+      // Visual-only nap. A real job can wake a pet without changing the
+      // persisted gameplay ledger or granting sleep rewards in the background.
+      if (staged && companionMode && !secondary && elapsed >= 600_000 && def.sleep) {
+        napping.current = true
+        bus.setTrack?.(def.sleep.state)
+        return
+      }
+      const eligible = staged
+        ? director.acts.filter(act => availableIdleAct(act.track, elapsed, definition.id === 'whale-fish'))
+        : director.acts
+      if (!eligible.length) return
+      const idleWeight = missRef.current >= director.maxMiss ? 0 : director.idleWeight
+      let roll = Math.random() * eligible.reduce((sum, act) => sum + act.weight, idleWeight)
+      let pickedAct: typeof eligible[number] | undefined
+      for (const act of eligible) {
+        roll -= act.weight
+        if (roll < 0) { pickedAct = act; break }
       }
       if (pickedAct === undefined) {
         missRef.current += 1
@@ -334,27 +367,20 @@ export function GameplayHud(props: {
       window.clearTimeout(actTimer)
       actTimer = window.setTimeout(() => { actHeldRef.current = false }, holdMs > 0 ? holdMs : 3000)
       // Acts with a phrase pool speak one line while they play (miku parity).
-      if (pickedAct.phrases !== undefined && pickedAct.phrases.length > 0) {
+      if ((!staged || (companionMode && !secondary)) && pickedAct.phrases !== undefined && pickedAct.phrases.length > 0) {
         const phrase = pickedAct.phrases[Math.floor(Math.random() * pickedAct.phrases.length)]!
         store.actions.setFeedback({ text: phrase, kind: 'none', at: Date.now() })
       }
-    }, director.intervalMs)
+    }, interval)
     return () => {
       window.clearInterval(timer)
       window.clearTimeout(actTimer)
+      if (actHeldRef.current || napping.current) bus.setTrack?.(undefined)
       actHeldRef.current = false
+      napping.current = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one director per pet definition
-  }, [definition.id, def, hasSessionMotion])
-
-  // When agent work starts, relinquish an ambient idle act immediately.
-  // Explicit work/sleep modes and direct touch reactions keep their own rules.
-  useEffect(() => {
-    if (hasSessionMotion && ui.snapshot?.phase !== 'idle' && actHeldRef.current) {
-      actHeldRef.current = false
-      bus.setTrack?.(undefined)
-    }
-  }, [ui.snapshot?.phase, hasSessionMotion, bus])
+  }, [definition.id, def, hasSessionMotion, working, view?.mode, conversation, companionMode, secondary, awaitingView, bus])
 
   // Work loop: hold the work track, adjudicate one round per tick, play the
   // result track for its hold window, then resume. Leaving the mode
@@ -362,7 +388,8 @@ export function GameplayHud(props: {
   // declares gameplayTracks for the work states plays its own art instead.
   useEffect(() => {
     const work = def?.work
-    if (def === undefined || work === undefined || view?.mode !== 'work') return undefined
+    if (def === undefined || work === undefined || view?.mode !== 'work' || working || secondary || awaitingView) return undefined
+    let cancelled = false
     const skinGameplay = definition.frames2d?.skins?.find(skin => skin.id === skinIdRef.current)?.gameplayTracks
     /** The state's track, swapped for the skin's override when it declares one. */
     const trackOf = (state: string): string => skinGameplay?.[state] ?? state
@@ -371,36 +398,44 @@ export function GameplayHud(props: {
     const timer = window.setInterval(() => {
       if (busyRef.current) return
       busyRef.current = true
-      void api.workTick().then((result) => {
+      void api.workTick(work.tickMs).then((result) => {
         busyRef.current = false
         // Leaving work mode while the adjudication is in flight drops the late
         // result: writing it back would show work rewards and play the result
         // track for a mode the user has already left (#1495).
-        if (modeRef.current !== 'work') return
+        if (cancelled || workingRef.current || modeRef.current !== 'work') return
         applyResult(result)
         if (result.ok !== true || result.outcome === undefined) return
         const resultTrack = trackOf(result.outcome === 'success' ? work.successState : work.failState)
         const hold = result.outcome === 'success' ? work.resultMs?.success ?? 1300 : work.resultMs?.fail ?? 1900
         bus.setTrack?.(resultTrack)
         resultTimer = window.setTimeout(() => {
-          if (modeRef.current === 'work') bus.setTrack?.(trackOf(work.state))
+          if (!workingRef.current && modeRef.current === 'work') bus.setTrack?.(trackOf(work.state))
         }, hold)
       }, () => { busyRef.current = false })
     }, work.tickMs)
     return () => {
+      cancelled = true
       window.clearInterval(timer)
       window.clearTimeout(resultTimer)
       bus.setTrack?.(undefined)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the loop keys on the mode and the selected skin
-  }, [definition.id, def, view?.mode, skinId])
+  }, [definition.id, def, view?.mode, skinId, working, secondary, awaitingView, conversation, bus])
 
   // Mode loop: hold the active non-work mode's track (sleep, a bath, any
   // extra 'modes' entry). The stat restore is host-side (lazy settle). While a
   // skin with a matching gameplayTracks override is selected, the skin's own
   // track replaces the default one (e.g. a skin-specific doze).
+  const lastMode = useRef(view?.mode)
   useEffect(() => {
     const active = view?.mode
+    const previous = lastMode.current
+    lastMode.current = active
+    if (working || secondary || awaitingView) return
+    if (previous === 'sleep' && active === null && !draggingRef.current && def?.sleep?.wakeState) {
+      bus.setTrack?.(def.sleep.wakeState)
+    }
     if (def === undefined || active === undefined || active === null || active === 'work') return undefined
     const hold = modeStateOf(def, active)
     if (hold === undefined) return undefined
@@ -409,21 +444,14 @@ export function GameplayHud(props: {
     bus.setTrack?.(skinGameplay?.[active] ?? hold)
     return () => bus.setTrack?.(undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the loop keys on the mode value
-  }, [definition.id, def, view?.mode, skinId])
+  }, [definition.id, def, view?.mode, skinId, working, secondary, awaitingView, conversation, bus])
 
-  // Random roaming (manifest 'roam'): on a slow interval -- in any phase, as long
-  // as no mode, drag, touch animation or director act owns the pet -- roll a
-  // wander. The chrome walks the sprite and persists the new spot; this side
-  // holds the walk track for exactly the travel time.
+  // Roaming on a work-aware pet is reserved for idle companion mode.
   useEffect(() => {
     const roam = def?.roam
-    if (def === undefined || roam === undefined) return undefined
+    if (def === undefined || roam === undefined || working || (hasSessionMotion && (!companionMode || secondary || awaitingView))) return undefined
     const roll = (): void => {
-      // Every phase: a wandering pet is ambient, not a performance, so she
-      // keeps walking while the agent works (the idle director's acts stay
-      // idle-only). A mode, a drag, a touch animation and a director
-      // act all still own the pet and suppress the roll.
-      if (modeRef.current !== null || draggingRef.current) return
+      if (workingRef.current || napping.current || modeRef.current !== null || draggingRef.current) return
       if (Date.now() < touchLockUntilRef.current) return
       if (roamHeldRef.current || actHeldRef.current) return
       if (Math.random() >= roam.probability) return
@@ -456,7 +484,7 @@ export function GameplayHud(props: {
       yieldRoam()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one director per pet definition
-  }, [definition.id, def])
+  }, [definition.id, def, hasSessionMotion, working, companionMode, secondary, awaitingView])
 
   if (def === undefined || view === undefined) return null
 
@@ -547,7 +575,7 @@ export function GameplayHud(props: {
       {floats.map(entry => (
         <div key={entry.id} className={styles.gameplayFloat}>{entry.text}</div>
       ))}
-      {mode !== null && (
+      {mode !== null && !working && !secondary && !awaitingView && (
         <div className={styles.gameplayModeChip}>
           {modeChip(mode)}
         </div>

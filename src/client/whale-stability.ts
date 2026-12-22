@@ -1,4 +1,5 @@
 import type { PetAnimation } from '../state.ts'
+import { businessPoses } from './business-poses.generated.ts'
 import { companionRegistration } from './companion-registration.ts'
 
 // Alpha > 128 bounds measured from the packaged 16-column DS atlas. All five
@@ -27,11 +28,15 @@ export function whaleFramePose(animation: PetAnimation, column: number, columns 
   const pivotY = planted ? 166 : 202
   const scale = animation === 'failed' || animation === 'jumping' ? 1
     : locomotion ? (202 - 15) / (201 - top) : (pivotY - 15) / (pivotY - top)
-  return { planted, scale, pivotY, offsetX: 0, offsetY: locomotion ? scale : 0 }
+  return { planted, scale, pivotY, offsetX: 0, offsetY: locomotion ? scale : 0, brightness: 1, angle: 0 }
 }
 
-/** Register whole drawings with translation only; never resize the body or graft legs. */
+/** Transform complete drawings around the centre of their own cell. */
 export function companionFramePose(petId: string, animation: PetAnimation, column: number) {
+  if (petId === 'blue-whale-business') {
+    const [offsetX, offsetY, scale, brightness, angle] = businessPoses[animation][column] ?? businessPoses[animation][0]
+    return { planted: false, scale, pivotY: 0, offsetX, offsetY, brightness, angle }
+  }
   const [offsetX = 0, offsetY = 0] = companionRegistration[petId]?.[animation]?.[column] ?? []
-  return { planted: false, scale: 1, pivotY: 0, offsetX, offsetY }
+  return { planted: false, scale: 1, pivotY: 0, offsetX, offsetY, brightness: 1, angle: 0 }
 }

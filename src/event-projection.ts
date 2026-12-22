@@ -22,12 +22,13 @@
 
 import type { AssistantStreamFrame } from '@deepseek-ai/dsh-agent'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type { PetStateInput } from './state.ts'
+import type { PetStateInput, WorkCue } from './state.ts'
 import { commandTool } from './animation-bindings.ts'
 import {
   StatusVoice,
   toolArgHint,
   toolCategory,
+  outputReader,
   WhisperEngine,
   whisperCategoryOf,
   looksLikeTestTool,
@@ -46,6 +47,7 @@ export interface ProjectionRuntime {
   activeTools: Set<string>
   commandTools: Set<string>
   toolInputs: Map<string, PetStateInput>
+  approvals: Map<string, PetStateInput>
   fallback?: PetStateInput
   stream?: { attemptId: string; revision: number; toolNames: Map<string, string>; input?: PetStateInput }
   closedAttempts: Set<string>
@@ -79,6 +81,7 @@ export function emptyProjectionRuntime(pools?: VoicePoolsProvider): ProjectionRu
     activeTools: new Set(),
     commandTools: new Set(),
     toolInputs: new Map(),
+    approvals: new Map(),
     closedAttempts: new Set(),
     stopped: false,
     testCalls: new Set(),
@@ -110,11 +113,53 @@ export function projectOfficialEvent(
   runtime: ProjectionRuntime,
   nowMs: number = Date.now(),
 ): PetActivityTransition | undefined {
+  // Approval events belong to the optional approval plugin's SessionEventMap.
+  // They overlay the live input. Deciding a request restores the latest
+  // activity, including any tools that completed while the prompt was open.
+  const type: string = event.type
+  if (type === 'approval/asked' || type === 'approval/decided') {
+    const data = event.data as { id?: unknown }
+    if (runtime.stopped || typeof data?.id !== 'string' || !data.id) return undefined
+    if (type === 'approval/asked') {
+      runtime.approvals.set(data.id, { phase: 'waiting', workCue: 'approval', toolCategory: 'ask',
+        waveKey: 'approval:' + data.id, line: '等待你批准操作' })
+    } else if (!runtime.approvals.delete(data.id)) return undefined
+    return { input: pendingAttention(runtime) ?? runtime.stream?.input ?? runtime.fallback ?? { phase: 'idle' } }
+  }
   const transition = projectDurableEvent(event, runtime, nowMs)
   if (transition === undefined) return undefined
   runtime.fallback = transition.input
   // Late parallel tool events update the fallback without replacing live model generation.
-  return runtime.stream?.input === undefined ? transition : { ...transition, input: runtime.stream.input, whisper: undefined }
+  const priority = pendingAttention(runtime) ?? runtime.stream?.input
+  return priority === undefined ? transition : { ...transition, input: priority, whisper: undefined }
+}
+
+function pendingAttention(runtime: ProjectionRuntime): PetStateInput | undefined {
+  if (runtime.approvals.size) return runtime.approvals.values().next().value
+  if (!runtime.toolInputs.size) return undefined
+  const current = currentTool(runtime)
+  return current?.workCue === 'ask' ? current : undefined
+}
+
+function toolCue(name: string, category: ReturnType<typeof toolCategory>, isTest: boolean): WorkCue | undefined {
+  if (category === 'ask') return 'ask'
+  if (category === 'wait') return 'wait-agent'
+  if (category === 'subagent') return 'delegate'
+  if (category === 'memory') return 'recall'
+  if (category === 'read' && outputReader(name)) return 'read-output'
+  if (category === 'read' || category === 'grep' || category === 'find' || category === 'ls') return 'read-files'
+  if (category === 'shell' || commandTool(name)) return isTest ? 'test' : 'command'
+  return undefined
+}
+
+/** Prefer an outstanding user question over any parallel machine work. */
+function currentTool(runtime: ProjectionRuntime): PetStateInput | undefined {
+  let latest: PetStateInput | undefined
+  for (const input of runtime.toolInputs.values()) {
+    if (input.workCue === 'ask') return input
+    latest = input
+  }
+  return latest
 }
 
 function closeStream(runtime: ProjectionRuntime): void {
@@ -126,28 +171,68 @@ function closeStream(runtime: ProjectionRuntime): void {
 }
 
 function projectDurableEvent(event: SessionEvent, runtime: ProjectionRuntime, nowMs: number): PetActivityTransition | undefined {
+  // Merge-extended events can be present without the corresponding plugin
+  // installed in the build environment. Use only their structured fields.
+  const extension: string = event.type
+  // A cancelled command can finish after turn/end. Its result is no longer
+  // evidence of live work, even when the last frame was a user prompt.
+  if (runtime.stopped && (extension === 'tool/result' || extension === 'tool/call' || extension === 'assistant/message')) return undefined
+  if (!runtime.stopped && (extension === 'llm/retry' || extension === 'llm/retry-started')) {
+    if (runtime.activeTools.size || runtime.stream?.input) return undefined
+    return { input: { phase: 'waiting', workCue: 'retry', line: '等待模型重试' } }
+  }
+  if ((extension === 'compaction/start' || extension === 'compaction/summary')
+    && (!runtime.stopped || (event.data as { turn?: number | null })?.turn === null)) {
+    return { input: { phase: 'thinking', toolKind: 'result', workCue: 'compact', line: '整理对话上下文' } }
+  }
+  if (extension === 'compaction/end' && runtime.fallback?.workCue === 'compact') {
+    if ((event.data as { turn?: number | null })?.turn === null) return { input: currentTool(runtime) ?? { phase: 'idle' } }
+    return { input: currentTool(runtime) ?? { phase: 'waiting', workCue: 'first-token', line: runtime.voice.scene('waiting', nowMs) } }
+  }
+  if (!runtime.stopped && (extension === 'tool/ptc-dispatch-start' || extension === 'tool/ptc-dispatch')) {
+    // Programmatic calls have their own IDs. A nested lookup must not
+    // masquerade as the command that launched it or close the parent call.
+    const data = event.data as { subCallId?: unknown; name?: unknown }
+    if (typeof data?.subCallId !== 'string' || typeof data.name !== 'string') return undefined
+    const id = 'nested:' + data.subCallId
+    if (extension === 'tool/ptc-dispatch-start') {
+      const category = toolCategory(data.name)
+      runtime.toolInputs.set(id, {
+        phase: category === 'wait' ? 'waiting' : 'tool', toolCategory: category,
+        workCue: toolCue(data.name, category, false),
+        ...(category === 'ask' || category === 'subagent' ? { waveKey: id } : {}),
+        line: runtime.voice.tool(data.name, displayToolName(data.name), '', nowMs),
+      })
+      runtime.activeTools.add(id)
+    } else if (!runtime.activeTools.delete(id)) return undefined
+    else runtime.toolInputs.delete(id)
+    return { input: currentTool(runtime) ?? { phase: 'thinking', toolKind: 'result', workCue: 'review-result', line: runtime.voice.scene('toolResult', nowMs) } }
+  }
   switch (event.type) {
     case 'turn/start':
       closeStream(runtime)
       runtime.stopped = false
+      runtime.approvals.clear()
       runtime.toolInputs.clear()
       runtime.activeTools.clear()
       runtime.commandTools.clear()
       runtime.testCalls.clear()
       runtime.stepHadFailure = false
-      return { input: { phase: 'waiting', line: runtime.voice.scene('prepare', nowMs) } }
+      return { input: { phase: 'waiting', workCue: 'prepare', line: runtime.voice.scene('prepare', nowMs) } }
     case 'step/start':
       closeStream(runtime)
       runtime.stopped = false
+      runtime.approvals.clear()
       runtime.toolInputs.clear()
       runtime.activeTools.clear()
       runtime.commandTools.clear()
+      runtime.testCalls.clear()
       runtime.stepHadFailure = false
-      return { input: { phase: 'waiting', line: runtime.voice.scene('waiting', nowMs) } }
+      return { input: { phase: 'waiting', workCue: 'first-token', line: runtime.voice.scene('waiting', nowMs) } }
     case 'assistant/message':
       // The durable message is committed before the stream's end notification.
       if (runtime.stream) runtime.stream.input = undefined
-      return { input: { phase: 'review', line: runtime.voice.scene('review', nowMs) } }
+      return { input: currentTool(runtime) ?? { phase: 'review', workCue: 'review-result', line: runtime.voice.scene('review', nowMs) } }
     case 'tool/call': {
       const callId = String(event.data.callId)
       runtime.activeTools.add(callId)
@@ -159,13 +244,14 @@ function projectDurableEvent(event: SessionEvent, runtime: ProjectionRuntime, no
       const whisper = runtime.whispers.feed(whisperCategoryOf(category), nowMs)
       const input: PetStateInput = {
         phase: category === 'wait' ? 'waiting' : 'tool', toolCategory: category,
+        workCue: toolCue(event.data.name, category, runtime.testCalls.has(callId)),
         ...(runtime.commandTools.has(callId) ? { toolKind: 'command' as const } : {}),
         ...(category === 'ask' || category === 'subagent' ? { waveKey: callId } : {}),
         line: runtime.voice.tool(event.data.name, displayToolName(event.data.name), toolArgHint(event.data.name, event.data.arguments), nowMs),
       }
       runtime.toolInputs.set(callId, input)
       return {
-        input,
+        input: currentTool(runtime) ?? input,
         ...(whisper === undefined ? {} : { whisper }),
       }
     }
@@ -187,22 +273,23 @@ function projectDurableEvent(event: SessionEvent, runtime: ProjectionRuntime, no
           : undefined
       const whisperSpread = whisper === undefined ? {} : { whisper }
       if (runtime.activeTools.size > 0) {
-        const remaining = runtime.toolInputs.get([...runtime.activeTools].at(-1)!)
+        const remaining = currentTool(runtime)
         return {
           input: {
             phase: 'tool', ...remaining,
-            line: remaining?.toolCategory === 'wait' ? remaining.line : runtime.voice.toolRemaining(runtime.activeTools.size, nowMs),
+            line: remaining?.toolCategory === 'wait' || remaining?.toolCategory === 'ask' ? remaining.line : runtime.voice.toolRemaining(runtime.activeTools.size, nowMs),
           },
           ...whisperSpread,
         }
       }
       return runtime.stepHadFailure
-        ? { input: { phase: 'failed', line: runtime.voice.scene('toolFailed', nowMs) }, ...whisperSpread }
-        : { input: { phase: 'thinking', toolKind: 'result', line: runtime.voice.scene('toolResult', nowMs) }, ...whisperSpread }
+        ? { input: { phase: 'failed', workCue: 'tool-error', line: runtime.voice.scene('toolFailed', nowMs) }, ...whisperSpread }
+        : { input: { phase: 'thinking', toolKind: 'result', workCue: 'review-result', line: runtime.voice.scene('toolResult', nowMs) }, ...whisperSpread }
     }
     case 'turn/end': {
       closeStream(runtime)
       runtime.stopped = true
+      runtime.approvals.clear()
       runtime.toolInputs.clear()
       runtime.activeTools.clear()
       runtime.commandTools.clear()
@@ -228,7 +315,7 @@ function projectDurableEvent(event: SessionEvent, runtime: ProjectionRuntime, no
         case 'interrupted':
           return { input: { phase: 'failed', line: runtime.voice.scene('interrupted', nowMs) } }
         case 'blocked':
-          return { input: { phase: 'waiting', line: runtime.voice.scene('blocked', nowMs) } }
+          return { input: { phase: 'waiting', workCue: 'blocked', line: runtime.voice.scene('blocked', nowMs) } }
         case 'aborted':
           // A stopped session settles to idle without a bubble: the pet
           // visibly calms down and the session drops out of the bubble stack.
@@ -256,16 +343,20 @@ export function projectAssistantStreamFrame(
   runtime: ProjectionRuntime,
   nowMs: number = Date.now(),
 ): PetActivityTransition | undefined {
+  const transition = projectStream(frame, runtime, nowMs)
+  const attention = pendingAttention(runtime)
+  return transition && attention ? { input: attention } : transition
+}
+
+function projectStream(frame: AssistantStreamFrame, runtime: ProjectionRuntime, nowMs: number): PetActivityTransition | undefined {
   const attemptId = String(frame.attemptId ?? 'legacy')
   if (frame.type === 'start') {
     if (runtime.closedAttempts.has(attemptId) || runtime.stream?.attemptId === attemptId) return undefined
     closeStream(runtime)
     runtime.stopped = false
     runtime.stream = { attemptId, revision: frame.revision, toolNames: new Map() }
-    runtime.fallback = runtime.activeTools.size > 0
-      ? runtime.toolInputs.get([...runtime.activeTools].at(-1)!)
-      : { phase: 'waiting', line: runtime.voice.scene('waiting', nowMs) }
-    return { input: runtime.fallback! }
+    runtime.fallback = currentTool(runtime) ?? { phase: 'waiting', workCue: 'first-token', line: runtime.voice.scene('waiting', nowMs) }
+    return { input: runtime.fallback }
   }
   if (runtime.stopped || runtime.closedAttempts.has(attemptId)) return undefined
   if (!runtime.stream) {

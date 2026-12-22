@@ -9,13 +9,14 @@
  * @module dsh-pets-multiworkers/client/renderers/Frames2dVisualMount
  */
 
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { PetDefinition } from '../../registry.ts'
 import type { ActivityPhase } from '../../state.ts'
 import type { PetStateView } from '../../service.ts'
 import type { PetFeedback } from '../pet-store.ts'
 import { sessionMotionPet } from '../../animation-bindings.ts'
+import { agentWorking, resolveWorkTrack, waitingForUser } from '../work-motion.ts'
 import { createPhaseStream, type PhaseStream } from '../phase-stream.ts'
 import type { DragStream } from '../drag-stream.ts'
 import type { PetRendererContext } from '../../contracts/renderer.ts'
@@ -44,22 +45,25 @@ export function Frames2dVisualMount(props: {
   const streamRef = useRef<PhaseStream | null>(null)
   const handleRef = useRef<Frames2dRendererHandle | null>(null)
   const [invalid, setInvalid] = useState(false)
-  const palette = props.snapshot?.color?.palette
-  // MIKU's prebuilt palette siblings are no longer packaged, so a frames2d pet
-  // renders its own frames directly; the session colour is applied by the
-  // renderer's own rules rather than by rewriting asset URLs.
+  // Portraits use their native colors. Session palette and focus changes must
+  // leave decoded frames and stride phase intact.
   const frames2d = useMemo(() => props.definition.frames2d === undefined ? undefined
     : { ...props.definition.frames2d, frameDensity: props.definition.frameDensity },
-  // `palette` is listed so the memo still invalidates when the session colour
-  // changes, even though the frames no longer depend on it.
-  [props.definition, palette])
+  [props.definition])
   // Session motion is a capability: any frames2d pet that declares both run
   // directions gets phase binding and token-speed pacing, not just the three
   // original companions.
   const hasSessionMotion = sessionMotionPet(props.definition.id, frames2d?.tracks as Record<string, unknown> | undefined)
+  const workTrack = frames2d && resolveWorkTrack(props.definition.id, frames2d.tracks, props.snapshot)
+  const working = hasSessionMotion && agentWorking(props.snapshot)
+  const workingRef = useRef(working)
+  workingRef.current = working
+  const tickMode = props.snapshot?.display?.animationMode === 'tick'
+  const isSecondary = props.snapshot?.primary === false
+  const sessionId = props.snapshot?.sessionId ?? props.snapshot?.currentSessionId ?? ''
 
   // One activation per pet definition: build the contract context and mount.
-  useEffect(() => {
+  useLayoutEffect(() => {
     setInvalid(false)
     const container = containerRef.current
     if (container === null || frames2d === undefined) return undefined
@@ -75,13 +79,14 @@ export function Frames2dVisualMount(props: {
     }
     let handle: Frames2dRendererHandle
     try {
-      handle = defaultPetRendererRegistry.mount('frames2d', ctx, frames2d) as Frames2dRendererHandle
+      handle = defaultPetRendererRegistry.mount('frames2d', ctx, {
+        ...frames2d, initialTrack: workTrack, isSecondary, tickMode,
+      }) as Frames2dRendererHandle
     } catch {
       setInvalid(true)
       return () => { for (const fn of cleanups.splice(0)) fn() }
     }
     handleRef.current = handle
-    handle.setPlaybackFps?.(props.fps, props.runLimit, props.actionFps)
     // The gameplay HUD steers one shared override slot through the bus;
     // mode rules (work blocks drag, sleep wakes on it) keep the two
     // producers from fighting over the slot.
@@ -90,7 +95,7 @@ export function Frames2dVisualMount(props: {
       gameplayBus.setTrack = (track) => {
         // An earlier ambient act or an async wake-up can finish after grab.
         // Its cleanup must not replace the held pose with a fall/standup act.
-        if (!props.drag.get()) handleRef.current?.setState(track)
+        if (!props.drag.get() && !workingRef.current) handleRef.current?.setState(track)
       }
       gameplayBus.setIdleTrack = (track) => { handleRef.current?.setIdleTrack(track) }
       // The HUD latches the wanted base idle (skin selection, restored from the
@@ -103,8 +108,7 @@ export function Frames2dVisualMount(props: {
       })
     }
     // The drag gesture drives the conventional 'drag' track when declared.
-    // On release, a declared gameplay.dragEndState (miku: standup) plays
-    // once; its fallback auto-releases the override back to the phase map.
+    // On the imported pets "standup" is wake-up, not a landing gesture.
     const dragTrack = props.definition.gameplay?.dragState ?? (frames2d.tracks.drag === undefined ? undefined : 'drag')
     const offDrag = props.drag.subscribe((dragging) => {
       if (dragTrack === undefined) return
@@ -112,7 +116,9 @@ export function Frames2dVisualMount(props: {
         handle.setState(dragTrack)
         return
       }
-      handle.setState(props.definition.gameplay?.dragEndState)
+      const landing = props.definition.gameplay?.dragEndState
+      const wakeUp = frames2d.tracks.knock && landing === 'standup'
+      handle.setState(workingRef.current || wakeUp ? undefined : landing)
     })
     cleanups.push(offDrag)
     if (props.drag.get() && dragTrack !== undefined) handle.setState(dragTrack)
@@ -126,32 +132,53 @@ export function Frames2dVisualMount(props: {
 
   // Footer statistics change timing in-place; they must never restart a stride
   // or throw away the decoded-frame cache on each host poll.
-  useEffect(() => { handleRef.current?.setPlaybackFps?.(props.fps, props.runLimit, props.actionFps) }, [props.fps, props.runLimit, props.actionFps, frames2d])
+  useLayoutEffect(() => { handleRef.current?.setPlaybackFps?.(props.fps, props.runLimit, props.actionFps, tickMode) }, [props.fps, props.runLimit, props.actionFps, tickMode, frames2d])
+  useLayoutEffect(() => { handleRef.current?.setSecondary?.(isSecondary) }, [isSecondary, frames2d])
 
-  useEffect(() => {
-    const animation = hasSessionMotion ? props.snapshot?.animation : undefined
-    handleRef.current?.setActivityTrack?.(animation !== undefined && frames2d?.tracks[animation] !== undefined ? animation : undefined)
-  }, [props.snapshot?.animation, hasSessionMotion, frames2d])
+  const wasWorking = useRef(false)
+  useLayoutEffect(() => {
+    const handle = handleRef.current
+    handle?.setActivityTrack?.(workTrack)
+    // Set the base first, then relinquish any stale game/interaction override.
+    // Clearing in the opposite order flashes the previous idle or work pose.
+    if ((working || wasWorking.current) && !props.drag.get()) handle?.setState(undefined)
+    wasWorking.current = working
+  }, [workTrack, working, sessionId, props.snapshot?.workCue, props.snapshot?.waveKey, props.snapshot?.generation, frames2d, props.drag])
 
   const seenWaves = useRef(new Set<string>())
-  const waveKey = props.feedback?.kind === 'pet' ? 'pet:' + props.feedback.at : props.snapshot?.waveKey
-  const waveBlocked = props.snapshot?.generation !== undefined || props.phase === 'done' || props.phase === 'failed'
-    || props.snapshot?.gameplay?.mode != null
+  const waveKey = props.snapshot?.waveKey ?? (props.feedback?.kind === 'pet' ? 'pet:' + props.feedback.at : undefined)
+  const waveBlocked = working ? !props.snapshot?.waveKey || !!props.snapshot?.generation : props.snapshot?.gameplay?.mode != null
   useEffect(() => {
     if (!hasSessionMotion) return
     const handle = handleRef.current
     if (waveBlocked && handle?.currentTrack() === 'waving') handle.setState(undefined)
-    if (waveKey === undefined || seenWaves.current.has(waveKey)) return
-    seenWaves.current.add(waveKey)
+    if (waveKey === undefined) return
+    const key = sessionId + '/' + waveKey
+    if (seenWaves.current.has(key)) return
+    seenWaves.current.add(key)
     if (seenWaves.current.size > 32) seenWaves.current.delete(seenWaves.current.values().next().value!)
-    if (!waveBlocked && handle !== null && ['idle', 'waiting', 'review', 'running', 'running-right', 'running-left'].includes(handle.currentTrack())) {
+    if (!waveBlocked && handle !== null && !props.drag.get() && frames2d?.tracks.waving) {
       handle.setState('waving')
     }
-  }, [waveKey, waveBlocked, hasSessionMotion, frames2d])
+  }, [sessionId, waveKey, waveBlocked, hasSessionMotion, frames2d, props.drag])
+
+  const attention = waitingForUser(props.snapshot)
+  const startedAt = props.snapshot?.animationStartedAt
+  useEffect(() => {
+    if (!attention || !hasSessionMotion || !frames2d?.tracks.knock) return
+    const elapsed = startedAt ? Math.max(0, Date.now() - startedAt) : 0
+    // Returning to an old conversation should not replay an old notification.
+    if (elapsed > 16_000) return
+    const timer = window.setTimeout(() => {
+      if (!props.drag.get()) handleRef.current?.setState('knock')
+    }, Math.max(0, 15_000 - elapsed))
+    return () => window.clearTimeout(timer)
+  }, [sessionId, attention, startedAt, props.snapshot?.waveKey, hasSessionMotion, frames2d, props.drag])
 
   useEffect(() => {
-    if (hasSessionMotion && !props.drag.get() && props.feedback?.kind === 'feed' && props.snapshot?.gameplay?.mode == null) {
-      handleRef.current?.setState('eat')
+    if (hasSessionMotion && !working && !props.drag.get() && props.feedback?.kind === 'feed' && props.snapshot?.gameplay?.mode == null) {
+      const reaction = frames2d?.tracks.eat ? 'eat' : frames2d?.tracks.perk ? 'perk' : 'waving'
+      handleRef.current?.setState(reaction)
     }
   }, [props.feedback?.at, props.feedback?.kind, hasSessionMotion, frames2d])
 

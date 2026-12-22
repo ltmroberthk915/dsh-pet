@@ -17,3 +17,10 @@ it('leaves frames2d pets on their own frames regardless of session colour', () =
       .toBe('/pet/' + pet + '/frames/idle/1.webp')
   }
 })
+
+it('uses the packed sheet only for a registered refined whale with the correct layout', () => {
+  const base='/pet/whale-girl-refined/spritesheet.webp'
+  expect(paletteAtlas(base,'whale-girl-refined',{ palette: 'kimi' },true)).toBe('/pet/whale-girl-refined/compact/kimi.png')
+  expect(paletteAtlas(base,'whale-girl-refined',{ palette: 'kimi' })).toBe('/pet/whale-girl-refined/palettes/kimi.png')
+  expect(paletteAtlas(base,'whale-girl-refined',undefined,true)).toBe(base)
+})

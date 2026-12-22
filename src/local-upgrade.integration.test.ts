@@ -41,11 +41,25 @@ describe('installed desktop plugin integration', () => {
     expect(single.decorations?.length).toBeGreaterThan(0)
   })
   it('persists FPS, Tick and desktop settings through the real route', async () => {
-    const patch={animationFps:24,animationMode:'tick',animationTickSlope:0.1,animationTickIntercept:4,desktopEnabled:true,bubbleScale:1.2}
+    const patch={animationFps:24,animationMode:'tick',animationTickSlope:0.1,animationTickIntercept:4,animationRunFpsFloor:8,animationRunFpsCeiling:24,desktopEnabled:true,bubbleScale:1.2,companionMode:false,sharedPlayback:true}
     const r=await fetch(base+'/api/pet/set-config',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(patch)})
     expect(r.status).toBe(200)
     expect((await r.json() as any).display).toMatchObject(patch)
     expect(JSON.parse(readFileSync(join(dir,'pet.json'),'utf8')).display).toMatchObject(patch)
+  })
+  it('loads compact picker choices and resolves only the requested full manifest', async () => {
+    const choices = await (await fetch(base + '/api/pet/pets?summary=1')).json()
+    expect(choices).toHaveLength(registry.entries.length)
+    for (const choice of choices) {
+      expect(choice.displayName).toBeTruthy()
+      expect(choice.frames2d).toBeUndefined()
+      expect(choice.gameplay).toBeUndefined()
+    }
+    const role = await (await fetch(base + '/api/pet/pets?id=gemini')).json()
+    expect(role).toHaveLength(1)
+    expect(role[0].id).toBe('gemini')
+    expect(role[0].frames2d.tracks.idle).toBeDefined()
+    expect(await (await fetch(base + '/api/pet/pets?id=missing-character')).json()).toEqual([])
   })
   it('defaults hover panels off and persists both switch positions across reload', async () => {
     expect(service.display().hoverPanelEnabled).toBe(false)
@@ -66,7 +80,7 @@ describe('installed desktop plugin integration', () => {
       expect(response.status).toBe(200)
       expect((await response.json()).display).toMatchObject(patch)
       expect(loadPetPersist(dir).display).toMatchObject(patch)
-      expect(loadPetPersist(dir).playback?.[service.selectedPetId()]).toMatchObject(patch)
+      expect(loadPetPersist(dir).sharedMotion).toMatchObject(patch)
     }
     for (const value of [-1, .5, '60', null]) {
       for (const key of ['animationRunFpsLimit', 'animationActionFps']) {
@@ -177,6 +191,7 @@ describe('installed desktop plugin integration', () => {
     expect(registry.byId('whale-girl-refined')!.sequences?.idle).toEqual(['idle', 'running', 'idle', 'running', 'idle'])
   })
   it('keeps other characters mappings and restores their own speeds after switching and restarting', async () => {
+    await service.setConfig({ sharedPlayback: false })
     await service.setPetId('whale-girl')
     await service.setConfig({ animationMode: 'fixed', animationFps: 8, animationTickSlope: 0.1, animationTickIntercept: 4 })
     await service.setPetId('whale-girl-refined')

@@ -747,3 +747,27 @@
     animation: none;
   }
 }
+
+.petSelect {
+  position: relative;
+  pointer-events: auto;
+  height: 26px;
+  width: 100%;
+  max-width: 202px;
+  border: 1px solid #456579;
+  border-radius: 6px;
+  padding: 2px 6px;
+  background: #16243a;
+  color: #d9f2ff;
+  font-size: 12px;
+}
+.petSelect:disabled { opacity: .7; }
+.loadError {
+  position: fixed;
+  inset: auto 8px 12px auto;
+  font: 12px system-ui;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #182338;
+  color: white;
+}

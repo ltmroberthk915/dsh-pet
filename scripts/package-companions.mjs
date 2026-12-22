@@ -28,7 +28,7 @@ delete manifest.exports['./src/*']
 // 'assets/decorations' is not a pet id, so it is listed explicitly.
 const includes = ['desktop',...petAssetDirs,'assets/decorations',
   'contracts','docs/install-desktop-windows.md','docs/fresh-install-v1.3.3.md','docs/miku-business-pets.md','docs/palettes.png',
-  'docs/release-notes/v' + manifest.version + '.md',
+  'docs/release-notes/v1.8.0.md', 'docs/release-notes/v' + manifest.version + '.md',
   'scripts/migrate-profile.mjs','scripts/migrate-profile.ps1','scripts/migrate-profile.cmd',
   'icon.svg','cordis.patch.yml','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','README.md','README.zh.md']
 manifest.files = ['lib',...includes]
@@ -40,6 +40,9 @@ const copy = (relative,filter) => {
 try {
   for (const relative of includes) copy(relative,file=>{
     if (file.endsWith('.test.ts') || file.endsWith('.test.tsx')) return false
+    // The full-size source palettes are inputs to pack-refined-atlas.mjs.
+    // Keep the fallback sheet and all five lossless runtime palettes.
+    if (file === join(root, 'assets/whale-refined/palettes')) return false
     return true
   })
   // Include every runtime chunk/vendor bundle. A fixed list of entrypoints
@@ -61,6 +64,11 @@ try {
   runPetInvariants()
   const registry = loadPetRegistry({packageRoot:installed,singlePet:true,petsDir:'',dshPetsDir:''})
   if (registry.warnings.length) throw new Error(registry.warnings.join('\n'))
+  const refined = registry.byId('whale-girl-refined')
+  if (!refined?.compactPalettes || refined.servable.filter(f => f.startsWith('compact/')).length !== 5 ||
+      existsSync(join(installed, 'assets/whale-refined/palettes'))) {
+    throw new Error('Expected all five compact whale palettes and no duplicate source palettes')
+  }
   const ids = registry.entries.map(entry=>entry.id).sort()
   // Compare against the curated list instead of a literal, so adding or removing a
   // companion updates the expectation in one place.

@@ -16,6 +16,8 @@ import { useEffect, useRef, useSyncExternalStore, type ReactElement } from 'reac
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { PetDisplayConfig } from '../persist.ts'
 import type { PetStoreInstance } from './pet-store.ts'
+import { agentWorking } from './work-motion.ts'
+import { useReadyPet } from './ready-pet.ts'
 import { PetSprite } from './PetSprite.tsx'
 import { PetRendererSwitch } from './renderers/PetRendererSwitch.tsx'
 import { createDragStream, type DragStream } from './drag-stream.ts'
@@ -52,6 +54,7 @@ export interface PetInjected {
   feedbackDone: () => void
   /** Gameplay verb API (miku-pet generalization); wired but unused for pets without a gameplay block. */
   gameplay: GameplayApi
+  gameplayFor?: (id: string) => GameplayApi
 }
 
 /** Composed props of the global pet entry (locale + injected; no slot runtime share). */
@@ -80,9 +83,10 @@ const DEFAULT_DISPLAY: PetDisplayConfig = { visible: true, size: 160, right: 24,
 export function PetDockEntry(props: PetDockEntryProps): ReactElement {
   const { store, ensure } = props
   const ui = useSyncExternalStore(store.subscribe, store.getSnapshot)
-  const snapshot = ui.snapshot
+  const prepared = useReadyPet(ui.pets, ui.snapshot)
+  const { snapshot } = prepared
+  const definition = prepared.definition ?? null
   const feedback = ui.feedback
-  const definition = ui.pets.find(entry => entry.id === snapshot?.pet.id) ?? null
   const visible = snapshot?.display.visible ?? true
 
   useEffect(() => {
@@ -112,10 +116,12 @@ export function PetDockEntry(props: PetDockEntryProps): ReactElement {
       : {}
     return (
       <span data-pet-dock data-testid="pet-dock">
+        {prepared.failed && <span role="status" className={styles.loadError}>形象加载失败，正在重试</span>}
         {snapshot === null || definition === null
           ? null
           : (
             <PetRendererSwitch
+              key={definition.id}
               definition={definition}
               phase={snapshot?.phase ?? 'idle'}
               onPet={props.pet}
@@ -124,6 +130,8 @@ export function PetDockEntry(props: PetDockEntryProps): ReactElement {
             >
               <PetSprite
                 snapshot={snapshot}
+                preparedUrl={prepared.preparedUrl}
+                petChoices={ui.pets}
                 definition={definition}
                 display={snapshot.display}
                 feedback={feedback}
@@ -135,7 +143,7 @@ export function PetDockEntry(props: PetDockEntryProps): ReactElement {
                 onOpenSession={props.openSession}
                 onFeedbackDone={props.feedbackDone}
                 portalTarget={props.portalTarget}
-                dragDisabled={snapshot.gameplay?.mode === 'work'}
+                dragDisabled={snapshot.gameplay?.mode === 'work' && !agentWorking(snapshot)}
                 {...(aux === null ? {} : { bus: aux.bus })}
                 {...(gameplay === undefined || aux === null
                   ? {}

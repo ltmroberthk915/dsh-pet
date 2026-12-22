@@ -11,9 +11,9 @@ async function body(req) {
   for await (const chunk of req) { size += chunk.length; if (size > 4096) throw Error('Desktop message too large'); chunks.push(chunk); }
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
-const privatePost = new Set(['/api/pet/set-name', '/api/pet/interact', '/api/pet/set-visible', '/api/pet/set-skin',
+const privatePost = new Set(['/api/pet/session-pet', '/api/pet/session-keep', '/api/pet/set-name', '/api/pet/interact', '/api/pet/set-visible', '/api/pet/set-skin',
   '/api/pet/gameplay/touch', '/api/pet/gameplay/mode', '/api/pet/gameplay/work-tick', '/api/pet/gameplay/buy']);
-const privateGet = new Set(['/api/pet/state', '/api/pet/pets', '/api/pet/runtime/live2d-vendor.js', '/api/pet/runtime/live2dcubismcore.min.js']);
+const privateGet = new Set(['/api/pet/motion-events', '/api/pet/state', '/api/pet/pets', '/api/pet/runtime/live2d-vendor.js', '/api/pet/runtime/live2dcubismcore.min.js']);
 
 function createCompanion(options) {
   const appExecutable = options.appExecutable ?? nativeDesktopExecutable();
@@ -90,7 +90,7 @@ function createCompanion(options) {
                 idleTimer = setTimeout(() => {
                   idleTimer = undefined;
                   if (!effective().enabled) { generation++; stopChild(); state = 'idle'; message = undefined; }
-                }, 5000);
+                }, 1500);
                 idleTimer.unref();
               }
               json(res, 200, { options: control, resetRevision }); return;
@@ -118,7 +118,7 @@ function createCompanion(options) {
               } else { json(res, 400, { error: 'invalid-event' }); return; }
               json(res, 200, { ok: true }); return;
             }
-            const allowed = req.method === 'GET' && (privateGet.has(url.pathname) || url.pathname.startsWith('/pet/') || url.pathname.startsWith('/api/pet/decoration/'))
+            const allowed = req.method === 'GET' && (privateGet.has(url.pathname) || url.pathname.startsWith('/api/pet/original/') || url.pathname.startsWith('/pet/') || url.pathname.startsWith('/api/pet/decoration/'))
               || req.method === 'POST' && privatePost.has(url.pathname);
             if (!allowed) { json(res, 404, { error: 'not-found' }); return; }
             const route = options.routes().find(route => route.kind === 'exact' && route.path === url.pathname)
@@ -133,8 +133,8 @@ function createCompanion(options) {
         if (disposed || run !== generation) { stopChild(); return; }
         const port = privateServer.address().port;
         const bootstrap = { module: options.entry ?? join(options.pluginDir, 'desktop/companion-main.cjs'), port, token,
-          dataDir: join(options.cacheDir, 'window-data'), version, appExecutable };
-        const running = spawn(executable, [], { cwd: dirname(executable), env: { ...childEnvironment(), DSH_PET_BOOTSTRAP: JSON.stringify(bootstrap) }, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+          dataDir: join(options.cacheDir, 'window-data'), version, appExecutable, gpu: process.env.DSH_PET_GPU === '1' };
+        const running = spawn(executable, ['--js-flags=--optimize-for-size'], { cwd: dirname(executable), env: { ...childEnvironment(), DSH_PET_BOOTSTRAP: JSON.stringify(bootstrap) }, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
         child = running;
         heartbeatAt = Date.now(); healthySince = 0;
         running.stderr.on('data', chunk => options.diagnostic?.(chunk.toString()));

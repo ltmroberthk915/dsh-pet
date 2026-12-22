@@ -44,6 +44,7 @@ export interface PetInjected {
     feedbackDone: () => void;
     /** Gameplay verb API (miku-pet generalization); wired but unused for pets without a gameplay block. */
     gameplay: GameplayApi;
+    gameplayFor?: (id: string) => GameplayApi;
 }
 /** Composed props of the global pet entry (locale + injected; no slot runtime share). */
 export type PetDockEntryProps = PetInjected & PropsLocale<typeof NS> & {
