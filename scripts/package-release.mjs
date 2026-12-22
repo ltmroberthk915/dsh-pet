@@ -11,8 +11,10 @@ const archive = fs.readFileSync(path.join(root, 'output', canonical))
 if (receipt.status !== 'passed' || receipt.version !== pkg.version || receipt.name !== pkg.name || receipt.sha256 !== hash(archive)) throw Error('A matching, verified package is required')
 const dest = path.join(root, 'output/release-v' + pkg.version)
 fs.mkdirSync(dest, { recursive: true })
-fs.writeFileSync(path.join(dest, canonical), archive)
-fs.writeFileSync(path.join(dest, 'dsh-session-pet.tgz'), archive)
+// The market follows releases/latest/download/<name>.tgz and matches older
+// <name>-<version>.tgz installs to that stable filename.
+const archives = [canonical, pkg.name + '.tgz', 'dsh-session-pet.tgz']
+for (const file of archives) fs.writeFileSync(path.join(dest, file), archive)
 
 // A small, dependency-free ZIP (stored UTF-8 entries), readable by Windows
 // Explorer/Expand-Archive without installing a separate developer runtime.
@@ -45,7 +47,7 @@ const zip = entries => {
 const migration = 'dsh-pet-profile-migration-' + pkg.version + '.zip'
 const paths = ['scripts/migrate-profile.mjs', 'scripts/migrate-profile.ps1', 'scripts/migrate-profile.cmd', 'docs/fresh-install-v1.5.0.md']
 fs.writeFileSync(path.join(dest, migration), zip(paths.map(file => [path.basename(file), fs.readFileSync(path.join(root, file))])))
-const names = [canonical, 'dsh-session-pet.tgz', migration]
+const names = [...archives, migration]
 const sums = names.map(file => hash(fs.readFileSync(path.join(dest, file))) + '  ' + file).join('\n') + '\n'
 fs.writeFileSync(path.join(dest, 'SHA256SUMS.txt'), sums)
 fs.copyFileSync(path.join(root, 'docs/release-notes/v' + pkg.version + '.md'), path.join(dest, 'release-notes.md'))
