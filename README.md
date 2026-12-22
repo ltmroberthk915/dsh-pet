@@ -28,7 +28,7 @@ These captures use the desktop renderer from the 1.7.5 market release with sampl
 
 ## Installation
 
-In **Settings → Plugins → Add plugin**, enter `dsh-pets-multiworkers` or download the prebuilt archive from [GitHub Releases](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.1). Native windows require DSH Desktop on Windows.
+In **Settings → Plugins → Add plugin**, enter `dsh-pets-multiworkers@1.8.1` or download the prebuilt archive from [GitHub Releases](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.1). Native windows require DSH Desktop on Windows.
 
 This fork of [zhu1090093659/dsh-pet](https://github.com/zhu1090093659/dsh-pet) is maintained by ltmroberthk915 under Apache-2.0 with artwork credits preserved. Both plugins share the `pet` slot, so install only one. Use it in a trusted environment.
 
