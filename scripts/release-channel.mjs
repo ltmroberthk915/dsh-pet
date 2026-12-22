@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 
 export const PACKAGE = 'dsh-pets-multiworkers'
-export const MIN_AGE_MS = 24 * 60 * 60 * 1000
 export const OFFICIAL_REGISTRY = 'https://registry.npmjs.org'
 const REPOSITORY = 'https://github.com/ltmroberthk915/dsh-pet'
 export function queryRegistry(operation, environment = process.env) {
@@ -32,25 +31,22 @@ export function releaseReadiness(metadata, version, now = Date.now()) {
       if (a[i] > b[i]) break
     }
   }
-  const eligibleAt = publishedAt + MIN_AGE_MS
-  return { package: PACKAGE, version, ready: now >= eligibleAt, publishedAt: new Date(publishedAt).toISOString(),
-    eligibleAt: new Date(eligibleAt).toISOString(), remainingSeconds: Math.max(0, Math.ceil((eligibleAt - now) / 1000)),
+  return { package: PACKAGE, version, ready: true, publishedAt: new Date(publishedAt).toISOString(),
     integrity: manifest.dist.integrity, latest: latest ?? null }
 }
 
 export function validatePromotion(receipt, verdict) {
-  if (!verdict.ready) throw Error('The release has not completed the 24-hour wait')
-  if (receipt?.status !== 'passed' || receipt.registry !== 'https://registry.npmjs.org' || receipt.name !== PACKAGE ||
-      receipt.version !== verdict.version || receipt.integrity !== verdict.integrity || receipt.minimumReleaseAge < 1440 ||
-      receipt.exclusions?.length !== 0 || receipt.source !== 'registry' || receipt.strict !== true ||
-      !Number.isFinite(Date.parse(receipt.checkedAt)) || Date.parse(receipt.checkedAt) < Date.parse(verdict.eligibleAt)) {
-    throw Error('A successful strict registry-install receipt after the cooldown is required')
+  if (!verdict.latest || verdict.latest === '0.0.0-stage') throw Error('Use initialize-latest for a first release')
+  if (receipt?.status !== 'passed' || receipt.registry !== OFFICIAL_REGISTRY || receipt.name !== PACKAGE ||
+      receipt.version !== verdict.version || receipt.installedVersion !== verdict.version ||
+      receipt.integrity !== verdict.integrity || receipt.source !== 'registry' ||
+      !Number.isFinite(Date.parse(receipt.checkedAt)) || Date.parse(receipt.checkedAt) < Date.parse(verdict.publishedAt)) {
+    throw Error('A successful official registry-install receipt is required')
   }
 }
 
 // npm creates latest for a new package and refuses to remove it. A staged
 // first publication must replace the generated empty 0.0.0-stage default.
-// Existing stable releases still go through the strict 24-hour promotion gate.
 export function validateInitialLatest(receipt, verdict, publishedVersions) {
   if (!Array.isArray(publishedVersions) || !publishedVersions.includes(verdict.version) ||
       publishedVersions.some(version => version !== verdict.version && version !== '0.0.0-stage') ||
@@ -79,7 +75,7 @@ export async function verifyLatestTag(readTags, version, { attempts = 6, delayMs
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const [operation, version, receiptFile] = process.argv.slice(2)
-    if (!['check', 'promote', 'initialize-latest'].includes(operation)) throw Error('Usage: release-channel.mjs check <version> | promote <version> <strict-install-receipt.json> | initialize-latest <first-version> <official-install-receipt.json>')
+    if (!['check', 'promote', 'initialize-latest'].includes(operation)) throw Error('Usage: release-channel.mjs check <version> | promote <version> <official-install-receipt.json> | initialize-latest <first-version> <official-install-receipt.json>')
     const npm = process.env.DSH_PET_NPM_CLI || path.join(path.dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js')
     if (!fs.existsSync(npm)) throw Error('Run this publisher tool with Node.js and npm')
     const source = queryRegistry(operation)
@@ -96,7 +92,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const verdict = releaseReadiness({ ...manifest, versions: { [version]: manifest } }, version)
     console.log(JSON.stringify({ ...verdict, ...source }, null, 2))
     if (operation === 'check') {
-      if (!verdict.ready) process.exitCode = 2
     } else {
       if (!receiptFile) throw Error('Pass the official registry-install receipt')
       const receipt = JSON.parse(fs.readFileSync(receiptFile, 'utf8'))

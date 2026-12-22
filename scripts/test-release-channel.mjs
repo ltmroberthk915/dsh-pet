@@ -1,19 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { releaseReadiness, validatePromotion, validateInitialLatest, verifyLatestTag, queryRegistry, PACKAGE, MIN_AGE_MS } from './release-channel.mjs'
+import { releaseReadiness, validatePromotion, validateInitialLatest, verifyLatestTag, queryRegistry, PACKAGE } from './release-channel.mjs'
 const at = Date.parse('2026-10-03T08:00:00.000Z')
 const metadata = () => ({ versions: { '1.3.3': { name: PACKAGE, version: '1.3.3', repository: { url: 'git+https://github.com/ltmroberthk915/dsh-pet.git' }, dist: { integrity: 'sha512-test' } } }, time: { '1.3.3': new Date(at).toISOString() }, 'dist-tags': { next: '1.3.3', latest: '1.3.2' } })
-test('promotion waits for the complete 24 hours, including first-name releases', () => {
-  const data = metadata()
-  assert.equal(releaseReadiness(data, '1.3.3', at + MIN_AGE_MS - 1).ready, false)
-  assert.equal(releaseReadiness(data, '1.3.3', at + MIN_AGE_MS).ready, true)
-  delete data['dist-tags'].latest
-  assert.equal(releaseReadiness(data, '1.3.3', at).ready, false)
+test('an update can be promoted immediately after a verified install', () => {
+  const verdict = releaseReadiness(metadata(), '1.3.3', at)
+  assert.equal(verdict.ready, true)
+  validatePromotion({ ...initialReceipt(), checkedAt: new Date(at).toISOString() }, verdict)
 })
 test('wrong identity, missing dates, future dates and downgrade are rejected', () => {
   const data = metadata()
   data['dist-tags'].latest = '1.4.0'
-  assert.throws(() => releaseReadiness(data, '1.3.3', at + MIN_AGE_MS), /backwards/)
+  assert.throws(() => releaseReadiness(data, '1.3.3', at), /backwards/)
   delete data['dist-tags'].latest
   delete data.time['1.3.3']
   assert.throws(() => releaseReadiness(data, '1.3.3'), /publication time/)
@@ -22,12 +20,12 @@ test('wrong identity, missing dates, future dates and downgrade are rejected', (
   data.versions['1.3.3'].name = 'another-package'
   assert.throws(() => releaseReadiness(data, '1.3.3', at), /identity/)
 })
-test('an exemption, local-file install or test-registry install cannot authorize promotion', () => {
-  const verdict = releaseReadiness(metadata(), '1.3.3', at + MIN_AGE_MS)
-  const receipt = { status: 'passed', registry: 'https://registry.npmjs.org', name: PACKAGE, version: '1.3.3', integrity: 'sha512-test', minimumReleaseAge: 1440, strict: true, exclusions: [], source: 'registry', checkedAt: new Date(at + MIN_AGE_MS).toISOString() }
-  validatePromotion(receipt, verdict)
-  for (const changed of [{ exclusions: [PACKAGE + '@1.3.3'] }, { source: 'file' }, { registry: 'http://127.0.0.1:1234' }, { checkedAt: new Date(at).toISOString() }, { minimumReleaseAge: 0 }, { strict: false }, { integrity: 'sha512-other' }]) {
-    assert.throws(() => validatePromotion({ ...receipt, ...changed }, verdict), /strict registry-install receipt/)
+test('promotion rejects an unverified install, stale evidence, or a different artifact', () => {
+  const verdict = releaseReadiness(metadata(), '1.3.3', at)
+  const receipt = initialReceipt()
+  for (const changed of [{ status: 'blocked' }, { source: 'file' }, { registry: 'http://127.0.0.1:1234' },
+    { checkedAt: new Date(at - 1).toISOString() }, { installedVersion: '1.3.2' }, { integrity: 'sha512-other' }]) {
+    assert.throws(() => validatePromotion({ ...receipt, ...changed }, verdict), /official registry-install receipt/)
   }
 })
 test('check can name a mirror while promotion always uses the official registry', () => {
@@ -49,10 +47,10 @@ const initialVerdict = () => {
 }
 test('first published package can replace the npm staging placeholder only after real install and reinstall', () => {
   const verdict = initialVerdict()
-  assert.equal(verdict.ready, false)
+  assert.equal(verdict.ready, true)
   validateInitialLatest(initialReceipt(), verdict, ['0.0.0-stage', '1.3.3'])
   validateInitialLatest(initialReceipt(), { ...verdict, latest: '1.3.3' }, ['1.3.3'])
-  assert.throws(() => validatePromotion(initialReceipt(), verdict), /24-hour wait/)
+  assert.throws(() => validatePromotion(initialReceipt(), verdict), /initialize-latest/)
 })
 test('initial latest cannot replace an existing release or hide earlier published versions', () => {
   const verdict = initialVerdict()

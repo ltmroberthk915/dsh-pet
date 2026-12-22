@@ -1,7 +1,6 @@
 name: Stage npm release
 # Deliberately manual: a Git tag is not proof of a successful npm publication.
-# Publish next first. Use release-channel.mjs promote only after the cooldown
-# and a strict official-registry install receipt from the real DSH runtime.
+# Publish next, verify the official registry install, then promote the same version.
 on:
   workflow_dispatch:
     inputs:

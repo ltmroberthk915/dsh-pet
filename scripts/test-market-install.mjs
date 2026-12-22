@@ -55,8 +55,6 @@ const server = createServer((req, res) => {
     const metadata = { name: matching[0][1].pkg.name, 'dist-tags': { latest: matching.at(-1)[0] }, versions: {}, time: {} }
     for (const [version, release] of matching) {
       metadata.versions[version] = { ...release.pkg, dist: { tarball: registry + 'pet-' + version + '.tgz', integrity: release.integrity } }
-      // Test fixture releases are aged; real publication still obeys the user's
-      // minimumReleaseAge policy. No local or global exemption is installed.
       metadata.time[version] = '2020-01-01T00:00:00.000Z'
     }
     res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(metadata)); return

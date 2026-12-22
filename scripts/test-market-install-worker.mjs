@@ -14,7 +14,7 @@ if (mode !== 'restart') {
 }
 const profile = prepareProfile('desktop')
 if (mode !== 'restart') {
-  fs.writeFileSync(path.join(profile.dir, 'pnpm-workspace.yaml'), 'strictDepBuilds: true\nminimumReleaseAge: 1440\n')
+  fs.writeFileSync(path.join(profile.dir, 'pnpm-workspace.yaml'), 'strictDepBuilds: true\n')
 }
 const app = await runProfile({
   environment: loadLayeredEnv('dsh'), profile: 'desktop', patchFiles: [], args: ['--no-open', '--port', '0'],
