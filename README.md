@@ -4,31 +4,33 @@
 
 Work on a fix in one conversation while another runs tests. The focused pet stays large, and smaller pets keep acting out what the other sessions are doing. Click a status bubble to return to its conversation.
 
-[中文说明](README.zh.md) · [Download 1.8.1](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.1) · [Source for this release](https://github.com/ltmroberthk915/dsh-pet/tree/v1.8.1)
+[中文说明](README.zh.md) · [Download 1.8.2](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.2) · [Source for this release](https://github.com/ltmroberthk915/dsh-pet/tree/v1.8.2)
 
-## Screenshots
+## A workday with Claude Fish
 
-![Five conversations running together with the focused blue maid running npm test](docs/screenshots/sessions.png)
+![Claude Fish thinks, generates a command, reads files and jumps for joy when the task finishes](https://raw.githubusercontent.com/ltmroberthk915/dsh-pet/ee0de4415fe899eff6587015b1a1472973c0c285/docs/screenshots/claude-fish.gif)
 
-**Follow a task from start to finish.** Here is Claude at three moments in the same conversation. While the model generates content, the running animation can follow that conversation’s tokens per second. You can set minimum and maximum frame rates.
+**Watch the direction and pace.** Claude Fish runs one way while thinking and the other while generating a command. The pace follows that conversation’s token rate, within the frame limits you set. Click a bubble to reopen its conversation.
 
-![Claude thinking, running a test command and jumping to celebrate completion](docs/screenshots/work-phases.png)
+![Three sessions with Claude Fish in focus while Doubao runs a command and Gemini waits for approval](https://raw.githubusercontent.com/ltmroberthk915/dsh-pet/ee0de4415fe899eff6587015b1a1472973c0c285/docs/screenshots/sessions.gif)
 
-**Keep an important conversation on screen.** Right-click the pet and select **保持对话专宠** to keep it visible after you read the result and move on. You can also switch to status bubbles alone.
+**Keep a conversation in view.** Right-click its pet and select **保持对话专宠** to keep it visible when you switch away. You can also show just the status bubbles.
 
-![The business whale’s panel with buttons for energy, keeping the conversation and hiding the pet](docs/screenshots/business-whale.png)
+![The compact Claude Fish panel switches to Play and back to the main controls](https://raw.githubusercontent.com/ltmroberthk915/dsh-pet/ee0de4415fe899eff6587015b1a1472973c0c285/docs/screenshots/panel.gif)
 
-**Choose from 19 companions.** The business whale, whale girl and blue maid join 16 AI sisters. Your chosen character stays fixed by default. Enable model matching to choose a character automatically and override it for individual conversations.
+**Right-click for quick controls.** Click the gear or press `Alt + ,` while the pet has focus to open settings. Find the original animations under Play.
 
-![All 19 characters labeled with their names in DSH](docs/screenshots/characters.png)
+![Move Claude Fish during a work round and release to resume at the new spot](https://raw.githubusercontent.com/ltmroberthk915/dsh-pet/ee0de4415fe899eff6587015b1a1472973c0c285/docs/screenshots/drag.gif)
 
-These captures use the desktop renderer from the 1.7.5 market release with sample conversations on a demo wallpaper. The stages and characters are arranged side by side for comparison. Version 1.8.1 updates the work animations and panel.
+**Move a pet during a work round.** Drag Claude Fish to a new spot and release to continue. The timer and rewards stay intact.
 
-**Release notes.** [1.8.0](https://github.com/ltmroberthk915/dsh-pet/blob/v1.8.1/docs/release-notes/v1.8.0.md) keeps the chosen character by default and adds work animations and the original action library. [1.8.1](https://github.com/ltmroberthk915/dsh-pet/blob/v1.8.1/docs/release-notes/v1.8.1.md) reduces memory use across multiple windows.
+Recorded with the 1.8.2 renderer and sample conversations on a demo background with added captions. Keep your chosen pet, match characters to models or pick one per conversation.
+
+[All 19 characters](docs/screenshots/characters.png) · [Business whale panel](https://raw.githubusercontent.com/ltmroberthk915/dsh-pet/v1.8.2/docs/screenshots/business-whale.png) · [Release notes](docs/release-notes/v1.8.2.md)
 
 ## Installation
 
-In **Settings → Plugins → Add plugin**, enter `dsh-pets-multiworkers@1.8.1` or download the prebuilt archive from [GitHub Releases](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.1). Native windows require DSH Desktop on Windows.
+In **Settings → Plugins → Add plugin**, enter `dsh-pets-multiworkers@1.8.2` or download the prebuilt archive from [GitHub Releases](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.2). Native windows require DSH Desktop on Windows.
 
 This fork of [zhu1090093659/dsh-pet](https://github.com/zhu1090093659/dsh-pet) is maintained by ltmroberthk915 under Apache-2.0 with artwork credits preserved. Both plugins share the `pet` slot, so install only one. Use it in a trusted environment.
 
@@ -39,10 +41,10 @@ $dsh = "$env:LOCALAPPDATA/Programs/DeepSeek Harness/resources/runtime/cli/bin/ds
 & $dsh plugin --profile desktop why dsh-pets-multiworkers
 ```
 
-For a custom installation, point $dsh to its resources/runtime/cli/bin/dsh.cmd. Do not add resources/runtime/bin to the global PATH. Download `dsh-pets-multiworkers-1.8.1.tgz`, verify SHA256SUMS.txt, then install a named local target, replacing the example path:
+For a custom installation, point $dsh to its resources/runtime/cli/bin/dsh.cmd. Do not add resources/runtime/bin to the global PATH. Download `dsh-pets-multiworkers-1.8.2.tgz`, verify SHA256SUMS.txt, then install a named local target, replacing the example path:
 
 ```powershell
-& $dsh plugin --profile desktop add 'dsh-pets-multiworkers@file:C:/Downloads/dsh-pets-multiworkers-1.8.1.tgz'
+& $dsh plugin --profile desktop add 'dsh-pets-multiworkers@file:C:/Downloads/dsh-pets-multiworkers-1.8.2.tgz'
 ```
 
 Users need not pack the repository or install pnpm. Use web for a web host. First-time bundle additions can hot-load. Fully quit and reopen DSH for a loaded-version replacement, restart-required receipt or stale client UI; successful hot-loading does not itself need a restart. Native companions use the existing Desktop runtime without patching app.asar or installing another Node/Electron/PowerShell runtime.
@@ -55,7 +57,7 @@ The tool validates real Host composition, backs up the patch, and changes only m
 
 ## Publishing
 
-Publish the verified archive to `next`. Install the exact version from the official npm registry and check its identity, installed version and integrity. Run `node scripts/release-channel.mjs promote 1.8.1 <install-receipt.json>` and confirm `latest`. Use `initialize-latest` for a new package name.
+Publish the verified archive to `next`. Install the exact version from the official npm registry and check its identity, installed version and integrity. Run `node scripts/release-channel.mjs promote 1.8.2 <install-receipt.json>` and confirm `latest`. Use `initialize-latest` for a new package name.
 
 ## Development
 
