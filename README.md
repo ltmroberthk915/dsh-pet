@@ -4,7 +4,7 @@
 
 Work on a fix in one conversation while another runs tests. The focused pet stays large, and smaller pets keep acting out what the other sessions are doing. Click a status bubble to return to its conversation.
 
-[中文说明](README.zh.md) · [Download 1.8.2](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.2) · [Source for this release](https://github.com/ltmroberthk915/dsh-pet/tree/v1.8.2)
+[中文说明](README.zh.md) · [Download 1.8.3](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.3) · [Source for this release](https://github.com/ltmroberthk915/dsh-pet/tree/v1.8.3)
 
 ## A workday with Claude Fish
 
@@ -26,11 +26,13 @@ Work on a fix in one conversation while another runs tests. The focused pet stay
 
 Recorded with the 1.8.2 renderer and sample conversations on a demo background with added captions. Keep your chosen pet, match characters to models or pick one per conversation.
 
-[All 19 characters](docs/screenshots/characters.png) · [Business whale panel](https://raw.githubusercontent.com/ltmroberthk915/dsh-pet/v1.8.2/docs/screenshots/business-whale.png) · [Release notes](docs/release-notes/v1.8.2.md)
+**[New in 1.8.3](docs/release-notes/v1.8.3.md)** Multi-pet mode adds 12 hair and outfit combinations that preserve skin tones. Each conversation keeps its own look.
+
+[All 19 characters](docs/screenshots/characters.png) · [Business whale panel](https://raw.githubusercontent.com/ltmroberthk915/dsh-pet/v1.8.2/docs/screenshots/business-whale.png) · [Release notes](docs/release-notes/v1.8.3.md)
 
 ## Installation
 
-In **Settings → Plugins → Add plugin**, enter `dsh-pets-multiworkers@1.8.2` or download the prebuilt archive from [GitHub Releases](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.2). Native windows require DSH Desktop on Windows.
+Download the prebuilt archive from [GitHub Releases](https://github.com/ltmroberthk915/dsh-pet/releases/tag/v1.8.3) and follow the local installation steps below. Once 1.8.3 is available on npm, you can also enter `dsh-pets-multiworkers@1.8.3` in **Settings → Plugins → Add plugin**. Native windows require DSH Desktop on Windows.
 
 This fork of [zhu1090093659/dsh-pet](https://github.com/zhu1090093659/dsh-pet) is maintained by ltmroberthk915 under Apache-2.0 with artwork credits preserved. Both plugins share the `pet` slot, so install only one. Use it in a trusted environment.
 
@@ -41,10 +43,10 @@ $dsh = "$env:LOCALAPPDATA/Programs/DeepSeek Harness/resources/runtime/cli/bin/ds
 & $dsh plugin --profile desktop why dsh-pets-multiworkers
 ```
 
-For a custom installation, point $dsh to its resources/runtime/cli/bin/dsh.cmd. Do not add resources/runtime/bin to the global PATH. Download `dsh-pets-multiworkers-1.8.2.tgz`, verify SHA256SUMS.txt, then install a named local target, replacing the example path:
+For a custom installation, point $dsh to its resources/runtime/cli/bin/dsh.cmd. Do not add resources/runtime/bin to the global PATH. Download `dsh-pets-multiworkers-1.8.3.tgz`, verify SHA256SUMS.txt, then install a named local target, replacing the example path:
 
 ```powershell
-& $dsh plugin --profile desktop add 'dsh-pets-multiworkers@file:C:/Downloads/dsh-pets-multiworkers-1.8.2.tgz'
+& $dsh plugin --profile desktop add 'dsh-pets-multiworkers@file:C:/Downloads/dsh-pets-multiworkers-1.8.3.tgz'
 ```
 
 Users need not pack the repository or install pnpm. Use web for a web host. First-time bundle additions can hot-load. Fully quit and reopen DSH for a loaded-version replacement, restart-required receipt or stale client UI; successful hot-loading does not itself need a restart. Native companions use the existing Desktop runtime without patching app.asar or installing another Node/Electron/PowerShell runtime.
@@ -57,7 +59,7 @@ The tool validates real Host composition, backs up the patch, and changes only m
 
 ## Publishing
 
-Publish the verified archive to `next`. Install the exact version from the official npm registry and check its identity, installed version and integrity. Run `node scripts/release-channel.mjs promote 1.8.2 <install-receipt.json>` and confirm `latest`. Use `initialize-latest` for a new package name.
+Publish the verified archive to `next`. Install the exact version from the official npm registry and check its identity, installed version and integrity. Run `node scripts/release-channel.mjs promote 1.8.3 <install-receipt.json>` and confirm `latest`. Use `initialize-latest` for a new package name.
 
 ## Development
 
