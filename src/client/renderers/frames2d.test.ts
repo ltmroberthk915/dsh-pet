@@ -386,6 +386,56 @@ describe('frames2dRenderer canvas bitmap path', () => {
     expect(decode).toHaveBeenCalledTimes(3)
   })
 
+  it('dyes warm and decoded frames once per outfit and releases replaced bitmaps', async () => {
+    const { ctx, decode } = measuredCanvas(62)
+    const first = new Image()
+    Object.defineProperties(first, { naturalHeight: { value: 200 }, naturalWidth: { value: 186 } })
+    rememberImage(CONFIG.tracks.idle!.frames[0]!, first)
+    const dyed: typeof bitmaps = []
+    const getImageData = vi.fn((_x: number, _y: number, width: number, height: number) =>
+      ({ data: new Uint8ClampedArray(width * height * 4), width, height }))
+    const putImageData = vi.fn()
+    vi.stubGlobal('OffscreenCanvas', class {
+      constructor(public width: number, public height: number) {}
+      getContext() {
+        return { canvas: this, drawImage: vi.fn(), clearRect: vi.fn(), getImageData, putImageData }
+      }
+      transferToImageBitmap() {
+        const bmp = { width: this.width, height: this.height, close: vi.fn() }
+        dyed.push(bmp)
+        return bmp
+      }
+    })
+    const config = frames2dRenderer.validateConfig({ ...CONFIG, outfit: 'chestnut' })
+    const handle = frames2dRenderer.mount(ctx, config) as Frames2dRendererHandle
+    await vi.advanceTimersByTimeAsync(600)
+    expect(draws).toBeGreaterThan(4)
+    expect(getImageData).toHaveBeenCalledTimes(2)
+    expect(dyed).toHaveLength(2)
+    expect(bitmaps[0]!.close).toHaveBeenCalledOnce()
+
+    handle.setOutfit?.('chestnut')
+    await vi.advanceTimersByTimeAsync(400)
+    expect(decode).toHaveBeenCalledTimes(1)
+    expect(getImageData).toHaveBeenCalledTimes(2)
+    for (const bmp of dyed) expect(bmp.close).not.toHaveBeenCalled()
+
+    handle.setOutfit?.('jade')
+    for (const bmp of dyed) expect(bmp.close).toHaveBeenCalledOnce()
+    await vi.advanceTimersByTimeAsync(600)
+    expect(getImageData).toHaveBeenCalledTimes(4)
+    expect(putImageData).toHaveBeenCalledTimes(4)
+    expect(dyed).toHaveLength(4)
+    for (const bmp of dyed.slice(2)) expect(bmp.close).not.toHaveBeenCalled()
+    handle.setOutfit?.(undefined)
+    await vi.advanceTimersByTimeAsync(400)
+    expect(getImageData).toHaveBeenCalledTimes(4)
+    for (const bmp of dyed) expect(bmp.close).toHaveBeenCalledOnce()
+    for (const bmp of bitmaps.slice(-2)) expect(bmp.close).not.toHaveBeenCalled()
+    handle.dispose()
+    for (const bmp of [...bitmaps, ...dyed]) expect(bmp.close).toHaveBeenCalledOnce()
+  })
+
   it('retains the active loop across a one-shot, frees spent frames and releases the whole loop on a new activity', async () => {
     const { ctx, decode } = measuredCanvas(62)
     const strip = (name: string, count: number, loop = true) => ({

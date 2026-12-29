@@ -29,6 +29,13 @@ import type { ActivityPhase } from '../../state.ts'
 import { animationFps, optionalFps, playbackFrameDuration } from '../../animation.ts'
 import { calibrated, isRun, physicalTrack, workFrames, takeImage } from '../run-cycles.ts'
 import { applyEnvelopeTrack, petEnvelopes } from '../pet-hit-envelope.ts'
+import { OUTFITS, type Outfit } from '../../session-colors.ts'
+import { dyeFrame } from '../outfit-colors.ts'
+
+export function canDyeFrames() {
+  return typeof createImageBitmap === 'function' && typeof fetch === 'function'
+    && typeof OffscreenCanvas === 'function' && typeof OffscreenCanvas.prototype.transferToImageBitmap === 'function'
+}
 
 /** One track as served inside the pet definition (browser URLs). */
 export interface Frames2dTrackConfig {
@@ -40,6 +47,7 @@ export interface Frames2dTrackConfig {
 
 /** The frames2d block as served inside the pet definition. */
 export interface PetFrames2dConfig {
+  outfit?: Outfit
   initialTrack?: string
   isSecondary?: boolean
   tickMode?: boolean
@@ -70,6 +78,7 @@ export interface Frames2dSkinClickActionConfig {
 }
 
 export interface Frames2dRendererHandle extends PetRendererHandle {
+  setOutfit?(outfit?: Outfit): void
   /** Force a track id (gameplay override); undefined returns to phase mapping. */
   setState(track: string | undefined): void
   /**
@@ -166,6 +175,7 @@ function validateFrames2dConfig(config: unknown): PetFrames2dConfig {
   const frameDensity = Number.isInteger(config.frameDensity) && (config.frameDensity as number) >= 1 && (config.frameDensity as number) <= 4
     ? config.frameDensity as number : 1
   return { tracks, frameDensity,
+    ...(OUTFITS.includes(config.outfit as Outfit) ? { outfit: config.outfit as Outfit } : {}),
     ...(typeof config.initialTrack === 'string' && tracks[config.initialTrack] !== undefined ? { initialTrack: config.initialTrack } : {}),
     ...(config.isSecondary === true ? { isSecondary: true } : {}),
     ...(config.tickMode === true ? { tickMode: true } : {}), phases: phases as PetFrames2dConfig['phases'], ...(skins === undefined ? {} : { skins }) }
@@ -252,6 +262,32 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
     let decodedBytes = 0, requestedUrl: string | undefined
     const closeFrame = (frame: DecodedFrame): void => {
       try { (frame.source as { close?: () => void }).close?.() } catch { /* already released */ }
+    }
+    // Transfer the recolored bitmap into the existing LRU. Nothing runs on
+    // a cache hit and switching outfits doesn't retain an extra set of frames.
+    let outfit = config.outfit
+    let scratch: OffscreenCanvasRenderingContext2D | null | undefined
+    const colorFrame = (frame: DecodedFrame): DecodedFrame => {
+      if (!outfit || scratch === null) return frame
+      const { width, height } = frame
+      try {
+        if (!scratch) scratch = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true })
+        if (!scratch) return frame
+        const buffer = scratch.canvas
+        if (buffer.width !== width) buffer.width = width
+        if (buffer.height !== height) buffer.height = height
+        // transferToImageBitmap leaves a blank backing store for the next frame.
+        scratch.drawImage(frame.source, 0, 0, width, height)
+        const pixels = scratch.getImageData(0, 0, width, height)
+        dyeFrame(pixels.data, width, height, ctx.petId, outfit)
+        scratch.putImageData(pixels, 0, 0)
+        const source = buffer.transferToImageBitmap()
+        closeFrame(frame)
+        return { source, width, height }
+      } catch {
+        scratch = null // A blocked canvas read must not interrupt playback.
+        return frame
+      }
     }
     const releaseFrame = (url: string): void => {
       decoding.delete(url)
@@ -341,7 +377,7 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
       }
       const warm = jump && !decoding.has(url) ? takeImage(url) : undefined
       if (warm) {
-        const decoded = { source: warm, width: warm.naturalWidth, height: warm.naturalHeight }
+        const decoded = colorFrame({ source: warm, width: warm.naturalWidth, height: warm.naturalHeight })
         decodedFrames.set(url, decoded)
         decodedBytes += decoded.width * decoded.height * 4
         decoding.set(url, Promise.resolve(decoded))
@@ -361,7 +397,7 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
           if (disposed || decoding.get(url) !== job) return undefined
           const controller = new AbortController()
           inFlight.set(url, controller)
-          const frame = await decodeFrame(url, controller.signal)
+          let frame = await decodeFrame(url, controller.signal)
           // createImageBitmap cannot be cancelled. A late result for the
           // same URL must never evict a newer decode or paint over it.
           if (decoding.get(url) !== job) {
@@ -370,6 +406,7 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
           }
           inFlight.delete(url)
           if (!frame) { decoding.delete(url); return undefined }
+          frame = colorFrame(frame)
           decodedFrames.set(url, frame)
           decodedBytes += frame.width * frame.height * 4
           trimFrames(url)
@@ -635,6 +672,7 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
       if (watchdog !== undefined) clearInterval(watchdog)
       // No outstanding fetch or decode should pin the rest of the cache.
       releaseExcept()
+      scratch = undefined
       if (canvas) { canvas.width = 0; canvas.height = 0 }
       canvas?.remove()
       img?.remove()
@@ -643,6 +681,14 @@ export const frames2dRenderer: PetRenderer<PetFrames2dConfig> = {
 
     return {
       dispose,
+      setOutfit(next): void {
+        if (disposed || outfit === next) return
+        outfit = next
+        if (!next) scratch = undefined
+        releaseExcept()
+        lastDrawnUrl = undefined
+        show(track, frameIndex)
+      },
       setState(next: string | undefined): void {
         if (disposed) return
         if (next === undefined) {

@@ -5,7 +5,9 @@ import { agentWorking } from './work-motion.ts'
 import { sessionMotionPet } from '../animation-bindings.ts'
 import { compactAtlas } from './compact-atlas.generated.ts'
 import { createBlinkFilter } from './blink-frequency.ts'
-import { paletteAtlas, paletteFilter } from './palette.ts'
+import { paletteAtlas } from './palette.ts'
+import { OutfitFilter, petOutfit } from './OutfitFilter.tsx'
+import type { Outfit } from '../session-colors.ts'
 import { companionFramePose, whaleFramePose } from './whale-stability.ts'
 /**
  * Pet sprite companion component — the browser half's centerpiece. Renders a
@@ -19,7 +21,7 @@ import { companionFramePose, whaleFramePose } from './whale-stability.ts'
  * @module dsh-pets-multiworkers/client/PetSprite
  */
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactElement, ReactNode, ReactPortal } from 'react'
 import { createPortal } from 'react-dom'
 import clsx from 'clsx'
@@ -81,6 +83,8 @@ export interface PetSpriteProps {
    * renders inside the sprite box, and the atlas load + frame loop skip.
    */
   visual?: ReactNode
+  /** Already colored during frame decoding. Only a video needs the SVG fallback. */
+  frameOutfit?: Outfit
   /**
    * Gameplay overlay (miku-pet generalization): rendered inside the float
    * container so hover containment and stacking work unchanged. Absent for
@@ -265,6 +269,9 @@ function UsageAnnouncementBubble(props: { announcement: PetAnnouncement }): Reac
 export function PetSprite(props: PetSpriteProps): ReactPortal {
   const { snapshot, definition, display, feedback } = props
   const bubbleOnly = display.bubbleOnly === true
+  const outfit = props.frameOutfit ?? petOutfit(definition.id, snapshot?.color, display.multiPetEnabled ? snapshot?.sessionId : undefined)
+  const filterId = 'dsh-pet-outfit-' + useId().replace(/:/g, '')
+  const filter = outfit ? `url(#${filterId})` : undefined
   const hitEnvelope = petHitEnvelope(definition)
   const spriteRef = useRef<HTMLDivElement | null>(null)
   const whaleUpperRef = useRef<HTMLDivElement | null>(null)
@@ -875,6 +882,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
         className={styles.spriteWrap}
         style={{ width: spriteWidth, height: spriteHeight }}
       >
+        {outfit && (!props.frameOutfit || clipUrl) && <OutfitFilter id={filterId} petId={definition.id} outfit={outfit} />}
         <div
           ref={spriteRef}
           className={styles.sprite}
@@ -897,7 +905,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
                 }
               : {}),
             cursor: dragRef.current === null ? 'grab' : 'grabbing',
-            filter: paletteFilter(snapshot?.color),
+            filter: props.frameOutfit ? undefined : filter,
             ...(facingRight ? { transform: 'scaleX(-1)' } : {}),
           }}
           onPointerDown={onPointerDown}
@@ -937,7 +945,7 @@ export function PetSprite(props: PetSpriteProps): ReactPortal {
         {clipUrl && original !== undefined && !busy && <video ref={clipRef} key={clipUrl} muted autoPlay playsInline src={clipUrl}
           data-dsh-original={original} onPlaying={() => setShowClip(true)}
           onEnded={() => setOriginal(undefined)} onError={() => { setOriginal(undefined); setClipFailure(true) }}
-          style={{ position: 'absolute', left: '50%', bottom: 0, height: '104.65%', width: 'auto',
+          style={{ filter, position: 'absolute', left: '50%', bottom: 0, height: '104.65%', width: 'auto',
             maxWidth: 'none', transform: 'translateX(-50%)', pointerEvents: 'none', opacity: showClip ? 1 : 0 }} />}
       </div>}
       {!bubbleOnly && props.hud && <GameplaySlot.Provider value={gameSlot}>{props.hud}</GameplaySlot.Provider>}

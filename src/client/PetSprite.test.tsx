@@ -7,6 +7,8 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { PetSprite, type PetSpriteProps } from './PetSprite.tsx'
+import { OutfitFilter, petOutfit } from './OutfitFilter.tsx'
+import { OUTFITS } from '../session-colors.ts'
 import { t } from './locales.ts'
 import type { PetStateView } from '../service.ts'
 import type { PetDefinition, PetTrackDef } from '../registry.ts'
@@ -111,6 +113,82 @@ function petProps(overrides: Partial<PetSpriteProps> = {}): PetSpriteProps {
     ...overrides,
   }
 }
+
+it('maps legacy brown hair to a local skin-protecting filter on frames and sheets', () => {
+  const color = { palette: 'ds' as const, hue: 169 }
+  const props = petProps({ snapshot: { ...snapshot, color } })
+  const maid: PetDefinition = { ...props.definition, id: 'whale-fish', renderer: 'frames2d' }
+  const view = render(<PetSprite {...props} definition={maid} visual={<canvas />} />)
+  const sprite = () => document.querySelector<HTMLElement>('[data-dsh-pet-animation]')!
+  expect(sprite().querySelector('canvas')).toBeTruthy()
+  const mask = document.querySelector('svg filter')!
+  expect(sprite().style.filter).toContain('#' + mask.id)
+  expect(mask.querySelector('[operator="atop"]')?.getAttribute('in2')).toBe('SourceGraphic')
+  expect(mask.querySelector('[type="hueRotate"]')).toBeNull()
+  const brown = mask.querySelector('feFuncR')?.getAttribute('tableValues')
+  expect(brown).toBeTruthy()
+
+  const whale = { ...props.definition, id: 'whale-girl-refined', atlasUrl: '/pet/whale-girl-refined/spritesheet.webp' }
+  const sheet = '/pet/whale-girl-refined/palettes/ds.png'
+  view.rerender(<PetSprite {...props} definition={whale} preparedUrl={sheet}
+    snapshot={{ ...snapshot, color: { palette: 'gpt', outfit: 'chestnut' } }} />)
+  expect(sprite().style.backgroundImage).toContain(sheet)
+  expect(sprite().style.filter).toContain('#' + mask.id)
+  expect(document.querySelector('svg filter feFuncR')?.getAttribute('tableValues')).toBe(brown)
+  view.rerender(<PetSprite {...props} definition={whale} snapshot={snapshot} />)
+  expect(document.querySelector('svg filter')).toBeNull()
+  expect(sprite().style.filter).toBe('')
+})
+
+it('excludes irises from the SVG clip mask only for GLM in jade', () => {
+  const view = render(<OutfitFilter id="sample" petId="glm" outfit="jade" />)
+  expect(view.container.querySelector('[result="withoutEyes"]')?.getAttribute('operator')).toBe('out')
+  expect(view.container.querySelector('[in2="withoutEyes"]')).toBeTruthy()
+  view.rerender(<OutfitFilter id="sample" petId="glm" outfit="mist" />)
+  expect(view.container.querySelector('[result="withoutEyes"]')).toBeNull()
+  view.rerender(<OutfitFilter id="sample" petId="grok" outfit="jade" />)
+  expect(view.container.querySelector('[result="withoutEyes"]')).toBeNull()
+})
+
+it.each(['whale-fish', 'whale-girl-refined', 'claude', 'grok', 'minimax'])('protects cheeks, blush and hands in %s', petId => {
+  const view = render(<OutfitFilter id="sample" petId={petId} outfit="mist" />)
+  // Evaluate the three selection channels from the actual SVG on samples
+  // taken from the idle drawings, including the reported brown-hair pose.
+  const m = view.container.querySelector('feColorMatrix')!.getAttribute('values')!.trim().split(/\s+/).map(Number)
+  const selected = (r: number, g: number, b: number) => [0, 5, 10].some(i =>
+    (r * m[i]! + g * m[i + 1]! + b * m[i + 2]!) / 255 + m[i + 3]! + m[i + 4]! > 0)
+  expect(selected(242, 219, 209)).toBe(false)
+  expect(selected(230, 162, 159)).toBe(false)
+  expect(selected(248, 210, 238)).toBe(false)
+  expect(selected(204, 180, 160)).toBe(false)
+  expect(selected(255, 255, 255)).toBe(false)
+  expect(selected(75, 95, 152)).toBe(true)
+  expect(selected(50, 72, 131)).toBe(true)
+})
+
+it('gives base-only frame records a stable look without changing single mode or overriding saved choices', () => {
+  const base = { palette: 'ds' as const }
+  const lookup = (session: string) => petOutfit('whale-fish', base, session)
+  const sessions = Array.from({ length: OUTFITS.length + 1 }, (_, i) => 'session-' + String.fromCharCode(65 + i))
+  const first = sessions.map(lookup)
+  expect(new Set(first)).toEqual(new Set([undefined, ...OUTFITS]))
+  expect([...sessions].reverse().map(lookup).reverse()).toEqual(first)
+  expect(petOutfit('whale-fish', base)).toBeUndefined()
+  expect(petOutfit('whale-girl-refined', base, 's0')).toBeUndefined()
+  for (const outfit of OUTFITS) expect(petOutfit('whale-fish', { ...base, outfit }, 's0')).toBe(outfit)
+})
+
+it('isolates simultaneous outfits and leaves the business whale and custom pets alone', () => {
+  for (const [id, outfit] of [['whale-fish', 'lilac'], ['claude', 'mist'], ['blue-whale-business', 'rose'], ['custom', 'rose']] as const) {
+    const props = petProps({ snapshot: { ...snapshot, color: { palette: 'ds', outfit } } })
+    render(<PetSprite {...props} definition={{ ...props.definition, id }} visual={<canvas />} />)
+  }
+  const masks = document.querySelectorAll('svg filter')
+  expect(masks).toHaveLength(2)
+  expect(masks[0]!.id).not.toBe(masks[1]!.id)
+  const filters = Array.from(document.querySelectorAll<HTMLElement>('[data-dsh-pet-animation]'), el => el.style.filter)
+  expect(filters).toEqual([expect.stringContaining('#' + masks[0]!.id), expect.stringContaining('#' + masks[1]!.id), '', ''])
+})
 
 describe('bubble-only status and mouse actions', () => {
   it('keeps a ready bubble without loading an image or reserving the sprite box, then restores the image', () => {

@@ -12,6 +12,7 @@ import { type ReactElement } from 'react';
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots';
 import type { PetDefinition } from '../../registry.ts';
 import type { ActivityPhase } from '../../state.ts';
+import type { Outfit } from '../../session-colors.ts';
 import type { PetStateView } from '../../service.ts';
 import type { PetFeedback } from '../pet-store.ts';
 import type { DragStream } from '../drag-stream.ts';
@@ -20,6 +21,7 @@ import type { NS } from '../locales.ts';
 /** Mount the frames2d renderer as the sprite's visual (inside the chrome). */
 export declare function Frames2dVisualMount(props: {
     definition: PetDefinition;
+    outfit?: Outfit;
     fps?: number;
     runLimit?: number;
     actionFps?: number;

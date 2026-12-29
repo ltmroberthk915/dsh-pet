@@ -25,6 +25,8 @@
  */
 import { type PetRenderer, type PetRendererHandle } from '../../contracts/renderer.ts';
 import type { ActivityPhase } from '../../state.ts';
+import { type Outfit } from '../../session-colors.ts';
+export declare function canDyeFrames(): boolean;
 /** One track as served inside the pet definition (browser URLs). */
 export interface Frames2dTrackConfig {
     frames: string[];
@@ -34,6 +36,7 @@ export interface Frames2dTrackConfig {
 }
 /** The frames2d block as served inside the pet definition. */
 export interface PetFrames2dConfig {
+    outfit?: Outfit;
     initialTrack?: string;
     isSecondary?: boolean;
     tickMode?: boolean;
@@ -63,6 +66,7 @@ export interface Frames2dSkinClickActionConfig {
     phrases?: string[];
 }
 export interface Frames2dRendererHandle extends PetRendererHandle {
+    setOutfit?(outfit?: Outfit): void;
     /** Force a track id (gameplay override); undefined returns to phase mapping. */
     setState(track: string | undefined): void;
     /**

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { Context } from '@deepseek-ai/cordis'
 import { PetService } from './service.ts'
 import { loadPetRegistry, petPackageRoot } from './registry.ts'
-import { chooseSessionColor, loadSessionColors, modelPalette, type SessionColor } from './session-colors.ts'
+import { chooseSessionColor, loadSessionColors, modelPalette, OUTFITS, type SessionColor } from './session-colors.ts'
 import { effectiveFps, DEFAULT_RUN_FPS_CEILING } from './animation.ts'
 
 afterEach(() => vi.useRealTimers())
@@ -294,10 +294,41 @@ describe('palette allocation', () => {
     expect(modelPalette('anthropic/claude-opus', 'deepseek')).toBe('claude')
     expect(loadSessionColors({ a: { palette: '../../bad' }, b: { palette: 'ds', hue: Infinity }, c: { palette: 'glm' } })).toEqual({ c: { palette: 'glm' } })
   })
-  it('uses five distinct base colors before choosing widely separated extra hues', () => {
+  it('reuses the least-used packaged colors, preferring the model on ties', () => {
     const colors: SessionColor[] = []
-    for (let n = 0; n < 12; n++) colors.push(chooseSessionColor('gpt', colors, () => 0.42))
-    expect(new Set(colors.slice(0, 5).map(c => c.palette)).size).toBe(5)
-    expect(new Set(colors.slice(5).map(c => c.hue)).size).toBe(7)
+    for (let n = 0; n < 15; n++) colors.push(chooseSessionColor('gpt', colors, () => 0.42))
+    for (let start = 0; start < colors.length; start += 5) {
+      expect(colors[start]?.palette).toBe('gpt')
+      expect(colors.slice(start, start + 5).map(c => c.palette).sort()).toEqual(['claude', 'ds', 'glm', 'gpt', 'kimi'])
+    }
+    expect(colors[0]).toEqual({ palette: 'gpt' })
+  })
+  it('preserves all twelve named outfits when loading saved conversations', () => {
+    expect(OUTFITS).toEqual([
+      'lilac', 'rose', 'chestnut', 'mist', 'honey', 'cherry',
+      'jade', 'pearl', 'peach', 'violet', 'cocoa', 'sapphire',
+    ])
+    const saved = Object.fromEntries(OUTFITS.map((outfit, i) => ['session-' + i, { palette: 'ds', outfit }]))
+    expect(loadSessionColors(saved)).toEqual(saved)
+  })
+  it('uses every named outfit before repeating one for the same model', () => {
+    const colors: SessionColor[] = [{ palette: 'ds' }]
+    for (let round = 0; round < 2; round++) {
+      const start = colors.length
+      for (let i = 0; i < OUTFITS.length; i++) colors.push(chooseSessionColor('ds', colors, () => 0.42))
+      expect(new Set(colors.slice(start).map(c => c.outfit))).toEqual(new Set(OUTFITS))
+    }
+    expect(chooseSessionColor('ds', [{ palette: 'ds' }], () => 0).outfit)
+      .not.toBe(chooseSessionColor('ds', [{ palette: 'ds' }], () => 0.99).outfit)
+  })
+  it('maps old angles to a limited selection and never stores a rotation', () => {
+    const legacy = Object.fromEntries(Array.from({ length: 360 }, (_, hue) => [hue, { palette: 'ds', hue }]))
+    const colors = Object.values(loadSessionColors(legacy))
+    expect(colors).toHaveLength(360)
+    expect(colors[0]).toEqual({ palette: 'ds' })
+    expect(colors[169]).toEqual({ palette: 'ds', outfit: 'chestnut' })
+    expect(colors.every(c => c.hue === undefined && c.palette === 'ds')).toBe(true)
+    expect(colors.slice(1).every(c => c.outfit !== undefined && OUTFITS.includes(c.outfit))).toBe(true)
+    expect(loadSessionColors({ a: { palette: 'ds', outfit: 'neon' } })).toEqual({ a: { palette: 'ds' } })
   })
 })

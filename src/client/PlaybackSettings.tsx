@@ -308,7 +308,7 @@ export function PlaybackSettings({ hasPetPicker = false, sessionId, choices = []
         .map(pet => <option key={pet.id} value={pet.id}>{pet.displayName}</option>)}
     </select></label>}
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>{[['#c7edcc','GPT · 豆沙绿'],['#d97941','Claude · 橙'],['#24262d','Kimi · 黑'],['#570763','GLM · 暗清华紫'],['#6c9cda','DS · 原色']].map(([color,label]) => <span key={label}><i style={{ display: 'inline-block', width: 12, height: 12, borderRadius: '50%', background: color, border: '1px solid #888', marginRight: 4 }} />{label}</span>)}</div>
-    <div style={{ opacity: .8 }}>优先使用模型对应色；已占用时先分配空闲色，第六只起随机分配并尽量拉开色差。关闭多宠物模式不会清除已分配颜色。</div>
+    <div style={{ opacity: .8 }}>多宠物模式下，蓝毛大肥鱼和 AI 姐妹从原色和 12 套发色与服装搭配中随机选取，保留原画肤色。同一对话保持同一配色。鲸鱼娘优先用模型对应色，撞色时也会换装。商务小蓝鲸沿用五套基础色。</div>
     <div style={{ opacity: .8, lineHeight: 1.6 }}>所有宠物共享累计：喂食次数、亲密度和小鱼干统一记录。各对话的完成奖励汇入同一份记录，切换对话、开关多宠物或重启都不会拆分或重置。</div>
     <label><input type="checkbox" checked={desktop} onChange={e => setDesktop(e.target.checked)} /> 独立桌面宠物</label>
     <div style={{ opacity: .8 }}>主窗口隐藏或最小化后继续显示；退出 DSH 后关闭。独立窗口异常时自动重试恢复，仍可手动重试或归位。</div>

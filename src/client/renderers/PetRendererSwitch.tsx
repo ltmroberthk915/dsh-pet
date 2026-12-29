@@ -19,6 +19,8 @@ import type { GameplayBus } from '../gameplay-hud.tsx'
 import { defaultPetRendererRegistry } from './registry.ts'
 import { Live2dVisualMount } from './live2d/Live2dVisualMount.tsx'
 import { Frames2dVisualMount } from './Frames2dVisualMount.tsx'
+import { canDyeFrames } from './frames2d.ts'
+import { petOutfit } from '../OutfitFilter.tsx'
 import type { NS } from '../locales.ts'
 
 /** Dispatch one pet definition to its renderer; unknown kinds get a card. */
@@ -46,9 +48,14 @@ export function PetRendererSwitch(props: {
   if (isValidElement<PetSpriteProps>(props.children) && props.children.props.display?.bubbleOnly === true) return <>{props.children}</>
   if (renderer === 'sprite2d') return <>{props.children}</>
   if (renderer === 'frames2d' && defaultPetRendererRegistry.has('frames2d') && isValidElement<PetSpriteProps>(props.children)) {
+    const { snapshot, display } = props.children.props
+    const frameOutfit = canDyeFrames()
+      ? petOutfit(props.definition.id, snapshot?.color, display.multiPetEnabled ? snapshot?.sessionId : undefined)
+      : undefined
     const visual = (
       <Frames2dVisualMount
         definition={props.definition}
+        outfit={frameOutfit}
         fps={effectiveFps(props.children.props.display, props.children.props.snapshot?.performance?.tokensPerSecond)}
         runLimit={props.children.props.display.animationRunFpsLimit}
         actionFps={props.children.props.display.animationActionFps}
@@ -61,7 +68,7 @@ export function PetRendererSwitch(props: {
         t={props.t}
       />
     )
-    return cloneElement(props.children, { visual, onDraggingChange: (dragging: boolean) => drag.push(dragging) })
+    return cloneElement(props.children, { visual, frameOutfit, onDraggingChange: (dragging: boolean) => drag.push(dragging) })
   }
   if (renderer === 'live2d' && defaultPetRendererRegistry.has('live2d') && isValidElement<PetSpriteProps>(props.children)) {
     const visual = (

@@ -1,3 +1,4 @@
+import type { Outfit } from '../session-colors.ts';
 import type { ReactNode, ReactPortal } from 'react';
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots';
 import { type PetDisplayConfig } from '../persist.ts';
@@ -47,6 +48,8 @@ export interface PetSpriteProps {
      * renders inside the sprite box, and the atlas load + frame loop skip.
      */
     visual?: ReactNode;
+    /** Already colored during frame decoding. Only a video needs the SVG fallback. */
+    frameOutfit?: Outfit;
     /**
      * Gameplay overlay (miku-pet generalization): rendered inside the float
      * container so hover containment and stacking work unchanged. Absent for

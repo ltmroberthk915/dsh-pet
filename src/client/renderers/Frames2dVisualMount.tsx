@@ -13,6 +13,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElemen
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { PetDefinition } from '../../registry.ts'
 import type { ActivityPhase } from '../../state.ts'
+import type { Outfit } from '../../session-colors.ts'
 import type { PetStateView } from '../../service.ts'
 import type { PetFeedback } from '../pet-store.ts'
 import { sessionMotionPet } from '../../animation-bindings.ts'
@@ -28,6 +29,7 @@ import type { NS } from '../locales.ts'
 /** Mount the frames2d renderer as the sprite's visual (inside the chrome). */
 export function Frames2dVisualMount(props: {
   definition: PetDefinition
+  outfit?: Outfit
   fps?: number
   runLimit?: number
   actionFps?: number
@@ -45,8 +47,7 @@ export function Frames2dVisualMount(props: {
   const streamRef = useRef<PhaseStream | null>(null)
   const handleRef = useRef<Frames2dRendererHandle | null>(null)
   const [invalid, setInvalid] = useState(false)
-  // Portraits use their native colors. Session palette and focus changes must
-  // leave decoded frames and stride phase intact.
+  // Focus changes must leave decoded frames and stride phase intact.
   const frames2d = useMemo(() => props.definition.frames2d === undefined ? undefined
     : { ...props.definition.frames2d, frameDensity: props.definition.frameDensity },
   [props.definition])
@@ -82,7 +83,7 @@ export function Frames2dVisualMount(props: {
     let handle: Frames2dRendererHandle
     try {
       handle = defaultPetRendererRegistry.mount('frames2d', ctx, {
-        ...frames2d, initialTrack: workTrack, isSecondary, tickMode,
+        ...frames2d, outfit: props.outfit, initialTrack: workTrack, isSecondary, tickMode,
       }) as Frames2dRendererHandle
     } catch {
       setInvalid(true)
@@ -141,6 +142,7 @@ export function Frames2dVisualMount(props: {
   // or throw away the decoded-frame cache on each host poll.
   useLayoutEffect(() => { handleRef.current?.setPlaybackFps?.(props.fps, props.runLimit, props.actionFps, tickMode) }, [props.fps, props.runLimit, props.actionFps, tickMode, frames2d])
   useLayoutEffect(() => { handleRef.current?.setSecondary?.(isSecondary) }, [isSecondary, frames2d])
+  useLayoutEffect(() => { handleRef.current?.setOutfit?.(props.outfit) }, [props.outfit, frames2d])
 
   const wasWorking = useRef(false)
   useLayoutEffect(() => {
