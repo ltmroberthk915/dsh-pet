@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "packageName": "dsh-pets-multiworkers",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "hostVersion": "0.2.0-rc.2",
   "files": {
     "pet-main.js": "05df20d19fa05cd352d7a550ce84233556e313fddfba1330ca32a6e763a8f78a",

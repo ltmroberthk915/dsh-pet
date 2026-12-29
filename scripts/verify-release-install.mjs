@@ -28,7 +28,7 @@ export async function verifyInstall(options) {
     XDG_CACHE_HOME: path.join(dir, 'xdg-cache'), XDG_STATE_HOME: path.join(dir, 'xdg-state'),
     PNPM_HOME: path.join(dir, 'pnpm-home'), npm_config_userconfig: path.join(dir, 'empty.npmrc'), DSH_TELEMETRY_DISABLED: '1' }
   ctx.provide('profileContext', { name: 'desktop', dir, home: env.DSH_HOME, cwd: dir,
-    patchPath: path.join(dir, 'cordis.patch.yml'), installAnchor: path.join(runtime, 'package.json'), startedBundles: [],
+    patchPath: path.join(dir, 'cordis.patch.yml'), installAnchor: path.join(runtime, 'package.json'), startedBundles: [], overlayPaths: [],
     packageManager: { command: desktopExecutable, args: ['--expose-internals', pnpm], env } })
   ctx.provide('loader', { entries: () => [] })
   const manager = new PluginManager(ctx, PluginManager.Config({ registry, fallbackRegistries: [], idleTimeoutMs: 120000 }))
